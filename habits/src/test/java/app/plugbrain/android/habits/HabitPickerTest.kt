@@ -1,11 +1,15 @@
 package app.plugbrain.android.habits
 
+import java.time.LocalTime
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** Which habit unlocks the apps: the current level's, today's pending ones first, at random. */
+private val NOON = LocalTime.NOON
+private val DUHA = TimeWindow(LocalTime.of(9, 0), LocalTime.of(11, 30))
+
+/** Which habit unlocks the apps: an open time slot's, else the current level's, pending first, at random. */
 class HabitPickerTest {
     private val picker = HabitPicker(Random(seed = 42))
 
@@ -18,14 +22,16 @@ class HabitPickerTest {
     private fun confirm(
         id: String,
         level: Int,
-    ) = Habit(id = id, name = id, level = level, task = HabitTask.Confirm(text = id))
+        window: TimeWindow? = null,
+    ) = Habit(id = id, name = id, level = level, task = HabitTask.Confirm(text = id), window = window)
 
     private fun HabitPicker.pickedIds(
         habits: List<Habit>,
         level: Int,
         doneToday: Map<String, Int> = emptyMap(),
+        time: LocalTime = NOON,
         times: Int = 200,
-    ): Set<String?> = (1..times).map { pick(habits, level, doneToday)?.habit?.id }.toSet()
+    ): Set<String?> = (1..times).map { pick(habits, level, doneToday, time)?.habit?.id }.toSet()
 
     @Test
     fun picksOnlyHabitsOfTheCurrentLevel() {
@@ -88,8 +94,8 @@ class HabitPickerTest {
 
     @Test
     fun noHabitLeftGivesNull() {
-        assertNull(picker.pick(emptyList(), level = 0, doneToday = emptyMap()))
-        assertNull(picker.pick(listOf(confirm("dhuhr", 0)), level = 0, doneToday = mapOf("dhuhr" to 1)))
+        assertNull(picker.pick(emptyList(), level = 0, doneToday = emptyMap(), time = NOON))
+        assertNull(picker.pick(listOf(confirm("dhuhr", 0)), level = 0, doneToday = mapOf("dhuhr" to 1), time = NOON))
     }
 
     @Test
@@ -97,7 +103,7 @@ class HabitPickerTest {
         val habits = listOf(counter("a", 1), counter("b", 1))
 
         repeat(50) {
-            assertEquals("b", picker.pick(habits, level = 1, doneToday = emptyMap(), lastHabitId = "a")?.habit?.id)
+            assertEquals("b", picker.pick(habits, level = 1, doneToday = emptyMap(), time = NOON, lastHabitId = "a")?.habit?.id)
         }
     }
 
@@ -105,15 +111,52 @@ class HabitPickerTest {
     fun theLastHabitIsAskedAgainWhenItIsTheOnlyOne() {
         val habits = listOf(counter("a", 1))
 
-        assertEquals("a", picker.pick(habits, level = 1, doneToday = emptyMap(), lastHabitId = "a")?.habit?.id)
+        assertEquals("a", picker.pick(habits, level = 1, doneToday = emptyMap(), time = NOON, lastHabitId = "a")?.habit?.id)
     }
 
     @Test
     fun thePickedChallengeKnowsTodaysProgress() {
-        val challenge = picker.pick(listOf(counter("a", 0)), level = 0, doneToday = mapOf("a" to 60))
+        val challenge = picker.pick(listOf(counter("a", 0)), level = 0, doneToday = mapOf("a" to 60), time = NOON)
 
         assertEquals(60, challenge?.doneToday)
         assertEquals(60, challenge?.startProgress()?.count)
+    }
+
+    @Test
+    fun aHabitDueInItsOpenSlotComesBeforeTheLevel() {
+        val habits = listOf(counter("tasbih", 2), confirm("duha", 0, window = DUHA))
+
+        assertEquals(setOf<String?>("duha"), picker.pickedIds(habits, level = 2, time = LocalTime.of(10, 0)))
+    }
+
+    @Test
+    fun aHabitIsNotAskedOutsideItsSlot() {
+        val habits = listOf(counter("tasbih", 2), confirm("duha", 0, window = DUHA))
+
+        assertEquals(setOf<String?>("tasbih"), picker.pickedIds(habits, level = 0, time = LocalTime.of(14, 0)))
+        assertNull(picker.pick(listOf(confirm("duha", 0, window = DUHA)), 0, emptyMap(), time = LocalTime.of(14, 0)))
+    }
+
+    @Test
+    fun aHabitDoneInItsSlotLeavesTheRestToTheLevel() {
+        val habits = listOf(counter("tasbih", 2), confirm("duha", 0, window = DUHA))
+
+        assertEquals(
+            setOf<String?>("tasbih"),
+            picker.pickedIds(habits, level = 2, doneToday = mapOf("duha" to 1), time = LocalTime.of(10, 0)),
+        )
+    }
+
+    @Test
+    fun twoOpenSlotsAlternate() {
+        val habits = listOf(confirm("duha", 0, window = DUHA), confirm("morning-wird", 3, window = DUHA))
+
+        repeat(20) {
+            assertEquals(
+                "morning-wird",
+                picker.pick(habits, 0, emptyMap(), time = LocalTime.of(10, 0), lastHabitId = "duha")?.habit?.id,
+            )
+        }
     }
 
     @Test

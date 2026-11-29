@@ -31,25 +31,28 @@ habits/                      new pure-Kotlin module (no Android, unit tested)
   Habit, HabitTask           Counter(text, target, minMillisPerStep) | Confirm(text)
   TaskProgress               immutable step counter; drops steps closer than minMillisPerStep (400 ms default)
   HabitChallenge             a Habit as a Challenge; resumes today's unfinished round (60/100 → 60)
-  HabitPicker                level + pending-first + random + no immediate repeat
-  StarterHabits              8 adhkar on levels 0–2 until your Loop data is imported
+  TimeWindow                 a daily time slot (can cross midnight); Habit.window, null = any time
+  HabitPicker                open slot first, else level + pending-first + random + no immediate repeat
+  MyHabits                   the v1 habits picked from the Loop export (see below)
   loop/LoopHabitsCsv         reads Loop's Habits.csv (quotes, Arabic digits, older column sets)
   loop/LoopHabit.toHabit     YES_NO → Confirm, NUMERICAL ≥ target → Counter, level from Loop "Category"
 datastore/HabitsDataManager  today's progress per habit ("day:count"), last habit asked
 app/
   repository/ChallengeSource      interface the challenge ViewModel now depends on
   repository/HabitChallengeRepository  habits first, falls back to math when nothing is left to ask
-  repository/HabitRepository      the habit list (starter set for now)
-  ui/challenges/compose/HabitChallengeScreen  card + big round counter with progress ring
+  repository/HabitRepository      the habit list (MyHabits for now)
+  ui/challenges/compose/HabitChallengeScreen  card + big round counter with progress ring; "Until 11:30" for timed habits
   ChallengeActivity               shows HabitChallenge, volume keys count a step
 ```
 
 ### How a block plays out
 
 1. The time limit runs out on a blocked app, so `MathLockService` opens `ChallengeActivity`.
-2. `HabitChallengeRepository` reads the current level and today's progress, then `HabitPicker`
-   chooses:
-   - **Level.** Habits at the current level. If none, the closest level below. If the current level
+2. `HabitChallengeRepository` reads the current level, today's progress and the time of day, then
+   `HabitPicker` chooses:
+   - **Time slots.** A habit with a time slot (a نافلة prayer) is only asked inside it. While the
+     slot is open and the habit isn't done today, it comes first, whatever the level.
+   - **Level.** Otherwise, habits at the current level. If none, the closest level below. If the current level
      is below every habit, the lowest one.
    - **Pending first.** Within that level, habits not done today come first. Next come counters
      already done today, for another round. Confirmations already done (a prayer) never come back
@@ -86,12 +89,37 @@ The import screen (next step) should let you untick them.
 (`LoopDBImporter`). So a later version can add the gate completions to your backup and hand it back
 to Loop to import. The HabitBull CSV importer isn't suitable for this: it always creates new habits.
 
+## v1: three habits from the Loop export
+
+The export (Loop's "Export as CSV", 2026-11-29) has 21 daily yes/no habits, in four colors:
+
+| Color in Loop | Habits | Fit as a gate |
+| --- | --- | --- |
+| Green | the five prayers at the masjid, الورد الأول / الثاني | Confirmations. Prayers depend on being at the masjid, so they make poor gates. |
+| Orange | three "no bread" habits; نافلة الضحى / الظهر / المغرب / العشاء, قيام الليل | The نوافل fit, each in its time slot. "Avoid" habits don't. |
+| Olive | أذكار الصباح / المساء | Good later, as a read-through task in the morning and evening slots. |
+| Blue | وحده لا شريك له, سبحان الله وبحمده, أستغفر الله العظيم, الصلاة على النبي | The best fit: done on the spot, on a counter. |
+
+What the CSV doesn't have: counts (they're all yes/no in Loop), levels (no Category column), and
+reminder times. So targets, levels and time slots are set in `MyHabits` for now.
+
+The v1 picks:
+
+| Habit | Task | When | Level |
+| --- | --- | --- | --- |
+| 📿 سبحان الله وبحمده | Counter ×100, ≥ 0.4 s per count | Any time | 0 |
+| 📿 أستغفر الله العظيم | Counter ×100 of the full phrase, ≥ 1 s per count | Any time | 1 |
+| 🛐 نافلة الضحى | Confirm («صلِّ ركعتي الضحى») | 09:00–11:30, fixed for now | 0 (first in its slot) |
+
+Ids are `loop:` + the exact Loop name, checked against the export, so completions can go back to
+the same Loop habits later.
+
 ## Verified here, and what wasn't
 
 This cloud session can't reach `dl.google.com`, so the Android Gradle build (AGP, AndroidX, SDK)
 can't configure here.
 
-- ✅ `:habits` (40 tests) and `:challenges` (74 tests): compiled and passed with Kotlin 2.4.21 in a
+- ✅ `:habits` (50 tests) and `:challenges` (74 tests): compiled and passed with Kotlin 2.4.21 in a
   stand-alone JVM build.
 - ✅ ktlint 1.0.1 and detekt 1.23.8 (+ compose rules), with the repo's config, on every new or
   changed file in `app`, `datastore`, `habits`: clean.
@@ -111,18 +139,20 @@ On the PC, first run:
 1. **Build on the PC.** Fix anything the first compile finds, record the screenshots, install, and
    try a real block.
 2. **Import.** In Loop, export the full backup (`.db`). Then build an import screen: file picker,
-   read `Habits`, tick which habits act as gates, set their levels. Persist the habits (Room or a
-   JSON file) in place of `StarterHabits`.
-3. **Levels.** Remap the onboarding presets (Beginner 0 / Intermediate 5 / Expert 10 are math
+   read `Habits`, tick which habits act as gates, set their levels, targets and time slots. Persist
+   the habits (Room or a JSON file) in place of `MyHabits`.
+3. **Prayer-time slots.** Work out each نافلة's slot from the day's prayer times (e.g. the Adhan
+   library) for a city typed once, in place of fixed times. قيام الليل crosses midnight, so its
+   "day" has to end at Fajr rather than at midnight.
+4. **Levels.** Remap the onboarding presets (Beginner 0 / Intermediate 5 / Expert 10 are math
    levels) to habit levels. Today Intermediate/Expert just sit on the top habit level. Then update
    the dashboard ("Next challenge: level X of Y" and the sample challenge still read math).
-4. **Rebrand the copy.** "Let's slow down", the onboarding and accessibility texts mention math. Add
+5. **Rebrand the copy.** "Let's slow down", the onboarding and accessibility texts mention math. Add
    Arabic strings (the app already has `values-ar`).
-5. **Task polish.** Per-habit `minMillisPerStep` (long adhkar deserve a slower floor). An optional
-   full-screen dark "energy saver" counter, like your second screenshot. Hold-to-confirm for
-   `Confirm` tasks.
-6. **Write-back to Loop** through the `.db` merge described above.
-7. **Day boundaries.** Progress resets at local midnight. Weekly habits (3/7) are asked daily for now,
+6. **Task polish.** An optional full-screen dark "energy saver" counter, like your second
+   screenshot. Hold-to-confirm for `Confirm` tasks.
+7. **Write-back to Loop** through the `.db` merge described above.
+8. **Day boundaries.** Progress resets at local midnight. Weekly habits (3/7) are asked daily for now,
    so use Loop's frequency to tell when a habit is really due.
 
 ## Things to keep in mind

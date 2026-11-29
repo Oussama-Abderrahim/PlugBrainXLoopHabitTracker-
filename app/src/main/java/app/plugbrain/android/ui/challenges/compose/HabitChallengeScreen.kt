@@ -51,6 +51,8 @@ import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.TaskProgress
 import app.plugbrain.android.ui.designsystem.components.button.PlugButtonPrimary
 import app.plugbrain.android.ui.theme.PlugBrainTheme
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import kotlinx.coroutines.delay
 
 // Lets the full ring register before the unlock sheet covers it.
@@ -87,6 +89,7 @@ fun HabitChallengeScreen(
     taskText = challenge.habit.task.text,
     isConfirmation = challenge.habit.task is HabitTask.Confirm,
     progress = progress,
+    availableUntil = challenge.habit.window?.end?.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)),
     onStep = {
       haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
       onStep()
@@ -114,6 +117,7 @@ internal fun HabitChallengeContent(
   onStep: () -> Unit,
   onExitChallenge: () -> Unit,
   modifier: Modifier = Modifier,
+  availableUntil: String? = null,
 ) {
   val entrance = rememberEntranceState()
 
@@ -138,7 +142,12 @@ internal fun HabitChallengeContent(
         verticalArrangement = Arrangement.spacedBy(32.dp),
       ) {
         EntranceItem(entrance, order = 2) {
-          HabitTextCard(name = habitName, text = taskText, modifier = Modifier.fillMaxWidth())
+          HabitTextCard(
+            name = habitName,
+            text = taskText,
+            availableUntil = availableUntil,
+            modifier = Modifier.fillMaxWidth(),
+          )
         }
         EntranceItem(entrance, order = 3) {
           HabitCounter(progress = progress, isConfirmation = isConfirmation, onStep = onStep)
@@ -156,12 +165,14 @@ internal fun HabitChallengeContent(
   }
 }
 
-// The habit's name, and the phrase to repeat or what to confirm when it says more than the name.
+// The habit's name, the phrase to repeat or what to confirm when it says more than the name, and
+// when its time slot ends, for a habit that has one.
 @Composable
 private fun HabitTextCard(
   name: String,
   text: String,
   modifier: Modifier = Modifier,
+  availableUntil: String? = null,
 ) {
   OutlinedCard(
     modifier = modifier,
@@ -187,6 +198,14 @@ private fun HabitTextCard(
           text = text,
           style = MaterialTheme.typography.headlineSmall,
           color = MaterialTheme.colorScheme.onSurface,
+          textAlign = TextAlign.Center,
+        )
+      }
+      if (availableUntil != null) {
+        Text(
+          text = stringResource(R.string.habit_challenge_until, availableUntil),
+          style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
           textAlign = TextAlign.Center,
         )
       }
@@ -232,21 +251,21 @@ private fun HabitCounter(
         modifier = Modifier
           .fillMaxSize()
           .padding(28.dp)
-          .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+          .background(MaterialTheme.colorScheme.primary, CircleShape),
         contentAlignment = Alignment.Center,
       ) {
         if (progress.isComplete || isConfirmation) {
           Icon(
             imageVector = Icons.Rounded.Check,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            tint = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier.size(72.dp),
           )
         } else {
           Text(
             text = progress.count.toString(),
             style = MaterialTheme.typography.displayLarge,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = MaterialTheme.colorScheme.onPrimary,
           )
         }
       }
@@ -271,8 +290,8 @@ private fun HabitCounter(
 
 private val PreviewHabit = Habit(
   id = "istighfar",
-  name = "استغفار",
-  level = 2,
+  name = "📿 أستغفر الله العظيم",
+  level = 1,
   task = HabitTask.Counter(text = "أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه", target = 100),
 )
 
@@ -291,15 +310,16 @@ private fun HabitChallengeScreenPreview() {
   }
 }
 
-@Preview(name = "Confirmation", showSystemUi = true)
+@Preview(name = "Timed confirmation", showSystemUi = true)
 @Composable
 private fun HabitChallengeConfirmationPreview() {
   PlugBrainTheme(dynamicColor = false) {
     HabitChallengeContent(
-      habitName = "الظهر 🕌",
-      taskText = "الظهر 🕌",
+      habitName = "🛐 نافلة الضحى",
+      taskText = "صلِّ ركعتي الضحى",
       isConfirmation = true,
       progress = TaskProgress(count = 0, target = 1),
+      availableUntil = "11:30",
       onStep = {},
       onExitChallenge = {},
     )

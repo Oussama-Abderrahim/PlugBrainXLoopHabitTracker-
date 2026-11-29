@@ -26,8 +26,8 @@ class HabitChallengeScreenScreenshotTest {
     private val istighfar =
         Habit(
             id = "istighfar",
-            name = "استغفار",
-            level = 2,
+            name = "📿 أستغفر الله العظيم",
+            level = 1,
             task = HabitTask.Counter(text = "أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه", target = 100),
         )
 
@@ -50,10 +50,11 @@ class HabitChallengeScreenScreenshotTest {
         paparazzi.snapshotWithLargeFont {
             screenshotTheme {
                 HabitChallengeContent(
-                    habitName = "الظهر 🕌",
-                    taskText = "الظهر 🕌",
+                    habitName = "🛐 نافلة الضحى",
+                    taskText = "صلِّ ركعتي الضحى",
                     isConfirmation = true,
                     progress = TaskProgress(count = 0, target = 1),
+                    availableUntil = "11:30",
                     onStep = {},
                     onExitChallenge = {},
                 )

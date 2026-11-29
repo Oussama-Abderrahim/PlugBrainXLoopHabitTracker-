@@ -42,6 +42,7 @@
     <string name="habit_challenge_counter_hint">Tap the circle or press a volume key for each one</string>
     <string name="habit_challenge_confirm_hint">Tap the circle once it\'s done</string>
     <string name="habit_challenge_count_one">Count one</string>
+    <string name="habit_challenge_until">Until %s</string>
     <string name="welcome_title">Plug your brain back in.</string>
     <string name="welcome_feature_one_title">Focus your attention</string>
     <string name="welcome_feature_one_description">Spend less time on apps that distract you.</string>
