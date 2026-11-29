@@ -60,6 +60,15 @@ today's unlocks, so nothing about it is saved: a restart or a killed service wor
 The rules live in `:blocking` (`AppLimit`, `LimitRules`, `BlockingEngine`); the limits and today's
 unlocks in `datastore/AppLimitsDataManager`.
 
+### Heads-ups before the gate
+
+Toasts over the app in use, like Digital Wellbeing's: **"YouTube: 5 minutes left"** and **"…1
+minute left"** before its gate, and **"YouTube: 40 minutes today"** every 20 minutes of use. Each
+shows once; opening an app already inside the 5 minutes says how many are left; nothing shows right
+after an unlock (its sheet just gave the minutes), and the 5/1 minute warnings count down again for
+the unlocked minutes. The background check wakes at the next warning, not only at the gate. The
+defaults are `UsageWarnings` in `:blocking`, ready for a settings screen.
+
 ### How a block plays out
 
 1. A blocked app reaches its allowance for today, so `MathLockService` opens `ChallengeActivity` for
@@ -142,7 +151,7 @@ the same Loop habits later.
 ## Checks
 
 All of these pass: `./gradlew ktlintCheck detekt test verifyPaparazziDebug :app:lintRelease assembleDebug`
-(607 unit tests, screenshots recorded for every new screen).
+(620 unit tests, screenshots recorded for every new screen).
 
 The instrumented tests (`app/src/androidTest`, they need an emulator) still compile but drive the
 old math gate and the old shared interval, so they need rewriting for habits and daily limits.

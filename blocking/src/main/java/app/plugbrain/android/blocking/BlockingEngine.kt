@@ -23,6 +23,8 @@ class BlockingEngine(
   var challengedApp: String? = null
     private set
 
+  private val warningTracker = WarningTracker()
+
   // The challenge visit (its challengeOnScreenAt) and the time of the last counted calculator use.
   private var countedCalculatorVisit: Long? = null
   private var countedCalculatorUseAt: Long? = null
@@ -63,13 +65,31 @@ class BlockingEngine(
     challengedApp?.let { it in state.limits && usageLimit.minutesLeft(it, state, now) <= 0 } ?: false
 
   private fun usageDecision(packageName: String, state: BlockingState, now: Long): Decision {
-    val minutesLeft = usageLimit.minutesLeft(packageName, state, now)
-    return if (minutesLeft <= 0) {
-      challengedApp = packageName
-      Decision.ShowChallenge(packageName)
-    } else {
-      Decision.InUse(at = now, minutesLeft = minutesLeft)
+    val usage = usageLimit.usage(packageName, state, now)
+    return when {
+      usage == null -> Decision.Ignore
+      usage.minutesLeft <= 0 -> {
+        challengedApp = packageName
+        Decision.ShowChallenge(packageName)
+      }
+      else -> inUse(packageName, usage, state, now)
     }
+  }
+
+  // Within its allowance: the warning due now, and the next check at the gate or the next warning.
+  private fun inUse(packageName: String, usage: AppUsage, state: BlockingState, now: Long): Decision.InUse {
+    val check = warningTracker.check(packageName, state.today, usage, isFromUnlock(packageName, usage, state), state.warnings)
+    return Decision.InUse(
+      at = now,
+      checkAgainInMinutes = minOf(usage.minutesLeft, check.nextInMinutes ?: Long.MAX_VALUE),
+      warning = check.warning,
+    )
+  }
+
+  // Whether today's allowance is an unlock's minutes rather than the daily limit.
+  private fun isFromUnlock(packageName: String, usage: AppUsage, state: BlockingState): Boolean {
+    val limit = state.limits[packageName] ?: return false
+    return usage.allowedMinutes > limit.dailyLimitMinutes
   }
 
   /**

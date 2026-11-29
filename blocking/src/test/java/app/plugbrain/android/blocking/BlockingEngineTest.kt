@@ -19,6 +19,7 @@ private const val LAUNCHER = "com.example.launcher"
 private const val PLUGBRAIN = "app.plugbrain.android"
 private const val CALCULATOR = "com.android.calculator2"
 private const val GRACE = BlockingEngine.CHALLENGE_SWITCH_GRACE_MILLIS
+private val NO_WARNINGS = UsageWarnings(minutesLeft = emptyList(), usedEveryMinutes = 0)
 
 class BlockingEngineTest {
     // Minutes used today by app.
@@ -36,7 +37,8 @@ class BlockingEngineTest {
     private fun state(
         unlocks: Map<String, Unlocks> = emptyMap(),
         challengeOnScreenAt: Long? = null,
-    ) = BlockingState(limits, unlocks, TODAY, DAY_START, challengeOnScreenAt)
+        warnings: UsageWarnings = NO_WARNINGS,
+    ) = BlockingState(limits, unlocks, TODAY, DAY_START, challengeOnScreenAt, warnings)
 
     private fun window(
         packageName: String,
@@ -65,7 +67,7 @@ class BlockingEngineTest {
     fun `an app under its daily limit is free to use, with a check when the limit comes`() {
         used[VIDEO] = 12
 
-        assertEquals(InUse(at = NOW, minutesLeft = 18), window(VIDEO))
+        assertEquals(InUse(at = NOW, checkAgainInMinutes = 18), window(VIDEO))
     }
 
     @Test
@@ -81,7 +83,7 @@ class BlockingEngineTest {
         used[VIDEO] = 20
         used[SOCIAL] = 20
 
-        assertEquals(InUse(at = NOW, minutesLeft = 10), window(VIDEO))
+        assertEquals(InUse(at = NOW, checkAgainInMinutes = 10), window(VIDEO))
         assertEquals(ShowChallenge(SOCIAL), window(SOCIAL))
     }
 
@@ -98,7 +100,7 @@ class BlockingEngineTest {
         used[VIDEO] = 31
         val unlocked = state(unlocks = mapOf(VIDEO to Unlocks(TODAY, count = 1, allowedMinutes = 40)))
 
-        assertEquals(InUse(at = NOW, minutesLeft = 9), window(VIDEO, unlocked))
+        assertEquals(InUse(at = NOW, checkAgainInMinutes = 9), window(VIDEO, unlocked))
         used[VIDEO] = 40
         assertEquals(ShowChallenge(VIDEO), window(VIDEO, unlocked))
     }
@@ -116,6 +118,43 @@ class BlockingEngineTest {
         val strict = BlockingState(mapOf(VIDEO to AppLimit(0, 5)), today = TODAY, dayStart = DAY_START)
 
         assertEquals(ShowChallenge(VIDEO), window(VIDEO, strict))
+    }
+
+    @Test
+    fun `five minutes before the limit the app in use gets a warning`() {
+        used[VIDEO] = 25
+
+        // The 1 minute warning comes next, in 4 minutes.
+        assertEquals(
+            InUse(at = NOW, checkAgainInMinutes = 4, warning = Warning.MinutesLeft(VIDEO, 5)),
+            window(VIDEO, state(warnings = UsageWarnings())),
+        )
+    }
+
+    @Test
+    fun `the check is scheduled for the next milestone of use, which gets its warning`() {
+        val warned = state(warnings = UsageWarnings())
+        used[VIDEO] = 10
+        assertEquals(InUse(at = NOW, checkAgainInMinutes = 10), window(VIDEO, warned))
+
+        used[VIDEO] = 20
+        assertEquals(
+            InUse(at = NOW, checkAgainInMinutes = 5, warning = Warning.MinutesUsed(VIDEO, 20)),
+            engine.checkUsage(warned, NOW),
+        )
+    }
+
+    @Test
+    fun `right after an unlock the warnings stay silent until the next one is crossed`() {
+        val unlocked = state(unlocks = mapOf(VIDEO to Unlocks(TODAY, count = 1, allowedMinutes = 40)), warnings = UsageWarnings())
+        used[VIDEO] = 38
+        assertEquals(InUse(at = NOW, checkAgainInMinutes = 1), window(VIDEO, unlocked))
+
+        used[VIDEO] = 39
+        assertEquals(
+            InUse(at = NOW, checkAgainInMinutes = 1, warning = Warning.MinutesLeft(VIDEO, 1)),
+            engine.checkUsage(unlocked, NOW),
+        )
     }
 
     @Test

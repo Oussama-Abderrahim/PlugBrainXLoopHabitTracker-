@@ -11,6 +11,9 @@ sealed interface Decision {
   /** A calculator was opened during a challenge: ask whether to go back to the challenge. */
   data object CalculatorUsed : Decision
 
-  /** A distracting app is in use within its allowance: save [at] as its last use, check again in [minutesLeft]. */
-  data class InUse(val at: Long, val minutesLeft: Long) : Decision
+  /**
+   * A distracting app is in use within its allowance: save [at] as its last use, show [warning] if
+   * there is one, and check again in [checkAgainInMinutes], at the gate or the next warning.
+   */
+  data class InUse(val at: Long, val checkAgainInMinutes: Long, val warning: Warning? = null) : Decision
 }

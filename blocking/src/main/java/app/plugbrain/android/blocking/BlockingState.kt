@@ -14,6 +14,8 @@ data class BlockingState(
    * closed. Only a calculator opened right around this time counts as used for the challenge.
    */
   val challengeOnScreenAt: Long? = null,
+  /** When to give a heads-up before the gate and along the day's use. */
+  val warnings: UsageWarnings = UsageWarnings(),
 ) {
   val distractiveApps: Set<String> get() = limits.keys
 }

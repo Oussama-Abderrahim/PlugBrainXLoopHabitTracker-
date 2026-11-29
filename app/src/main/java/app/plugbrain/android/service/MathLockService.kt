@@ -55,6 +55,8 @@ class MathLockService : AccessibilityService() {
   private val clock: Clock by inject()
   private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+  private val warningToasts by lazy { WarningToasts(this) }
+
   private var limits: Map<String, AppLimit> = emptyMap()
   private var unlocks: Map<String, Unlocks> = emptyMap()
 
@@ -136,7 +138,8 @@ class MathLockService : AccessibilityService() {
       Decision.CalculatorUsed -> showCalculatorDialog()
       is Decision.InUse -> {
         serviceScope.launch { dataStore.setLastUsageTime(decision.at) }
-        scheduleAppUsageCheck(decision.minutesLeft)
+        decision.warning?.let(warningToasts::show)
+        scheduleAppUsageCheck(decision.checkAgainInMinutes)
       }
     }
   }
