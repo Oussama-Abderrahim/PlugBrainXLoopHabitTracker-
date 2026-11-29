@@ -2,17 +2,18 @@ package app.plugbrain.android.main
 
 import app.plugbrain.android.appsusage.InstalledAppsRepository
 import app.plugbrain.android.appsusage.model.InstalledApp
+import app.plugbrain.android.blocking.AppLimit
+import app.plugbrain.android.datastore.DEFAULT_DAILY_LIMIT_MINUTES
 import app.plugbrain.android.datastore.addDistractiveApp
-import app.plugbrain.android.datastore.setBlockInterval
-import app.plugbrain.android.datastore.setLastBlockTime
+import app.plugbrain.android.datastore.setAppLimit
 import app.plugbrain.android.datastore.setSelectedMinimalDifficulty
-import app.plugbrain.android.datastore.updateBlockAppsToggle
 import app.plugbrain.android.repository.PermissionsRepository
 import app.plugbrain.android.repository.model.PermissionsState
 import app.plugbrain.android.testing.RecordingAppsUsageStats
 import app.plugbrain.android.testing.ViewModelTestRule
 import app.plugbrain.android.testing.awaitMatching
 import app.plugbrain.android.testing.levelChallengeFactory
+import app.plugbrain.android.ui.main.presentation.AppToday
 import app.plugbrain.android.ui.main.presentation.DashboardStatus
 import app.plugbrain.android.ui.main.presentation.MainScreenState
 import app.plugbrain.android.ui.main.presentation.MainScreenViewModel
@@ -29,7 +30,8 @@ import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 
-private const val ONE_HOUR = 60 * 60_000L
+private const val ONE_MINUTE = 60_000L
+private const val ONE_DAY = 24 * 60 * ONE_MINUTE
 private const val MAX_LEVEL = 5
 
 class MainScreenViewModelTest {
@@ -49,7 +51,7 @@ class MainScreenViewModelTest {
         )
 
     private val permissions = MutableStateFlow(allGranted)
-    private val usage = RecordingAppsUsageStats(usedMinutes = 3)
+    private val usage = RecordingAppsUsageStats()
 
     private val viewModel by lazy {
         rule.cleared(
@@ -70,32 +72,38 @@ class MainScreenViewModelTest {
     }
 
     @Test
-    fun `shows the blocked apps and the minutes used since the last block`() {
+    fun `shows each blocked app's use today against its limit`() {
         runBlocking {
             rule.dataStore.addDistractiveApp(instagram.packageName)
             rule.dataStore.addDistractiveApp(youtube.packageName)
-            rule.dataStore.setBlockInterval(15)
-            rule.dataStore.setLastBlockTime(1_234L)
+            rule.dataStore.setAppLimit(youtube.packageName, AppLimit(dailyLimitMinutes = 30, unlockMinutes = 10))
+            usage.usageByPackage = mapOf(instagram.packageName to 3 * ONE_MINUTE, youtube.packageName to 12 * ONE_MINUTE)
 
             val state = refreshAndAwait { it.blockedApps.size == 2 }
 
             assertEquals(listOf(instagram, youtube), state.blockedApps)
-            assertEquals(DashboardStatus.Active(3, 15, 0, MAX_LEVEL), state.status)
+            assertEquals(
+                listOf(
+                    AppToday(instagram, AppLimit(DEFAULT_DAILY_LIMIT_MINUTES, 5), usedMinutes = 3, allowedMinutes = 15),
+                    AppToday(youtube, AppLimit(30, 10), usedMinutes = 12, allowedMinutes = 30),
+                ),
+                state.appsToday,
+            )
+            assertEquals(DashboardStatus.Active(15, 45, 0, MAX_LEVEL), state.status)
             val query = usage.queries.last()
-            assertEquals(1_234L, query.startTime)
             assertEquals(setOf(instagram.packageName, youtube.packageName), query.filterPackages)
         }
     }
 
     @Test
-    fun `before the first block, usage is counted over the last hour`() {
+    fun `usage is counted from the start of the day`() {
         runBlocking {
             rule.dataStore.addDistractiveApp(instagram.packageName)
 
             refreshAndAwait { it.blockedApps.isNotEmpty() }
 
             val query = usage.queries.last()
-            assertEquals(ONE_HOUR, query.endTime - query.startTime)
+            assertTrue(query.endTime - query.startTime in 0 until ONE_DAY)
         }
     }
 
@@ -104,16 +112,16 @@ class MainScreenViewModelTest {
         runBlocking {
             val state = refreshAndAwait()
 
-            assertEquals(DashboardStatus.NothingToBlock(5), state.status)
+            assertEquals(DashboardStatus.NothingToBlock(DEFAULT_DAILY_LIMIT_MINUTES), state.status)
             assertTrue(state.blockedApps.isEmpty())
         }
     }
 
     @Test
-    fun `blocked apps show the current challenge level`() {
+    fun `every app over its limit locks the apps and shows the habit level`() {
         runBlocking {
             rule.dataStore.addDistractiveApp(instagram.packageName)
-            rule.dataStore.updateBlockAppsToggle(true)
+            usage.usageByPackage = mapOf(instagram.packageName to 20 * ONE_MINUTE)
 
             val state = refreshAndAwait { it.status is DashboardStatus.AppsLocked }
 
@@ -146,14 +154,14 @@ class MainScreenViewModelTest {
     }
 
     @Test
-    fun `challenge timing is saved and shown`() {
+    fun `an app's limit is saved and shown`() {
         runBlocking {
-            refreshAndAwait()
+            rule.dataStore.addDistractiveApp(instagram.packageName)
+            refreshAndAwait { it.appsToday.isNotEmpty() }
 
-            viewModel.updateChallengeTiming(interval = 10, challengeOnAppOpen = true)
+            viewModel.updateAppLimit(instagram.packageName, AppLimit(dailyLimitMinutes = 60, unlockMinutes = 15))
 
-            val state = viewModel.mainScreenState.awaitMatching { it != null && it.blockInterval == 10 && it.challengeOnAppOpen }
-            assertEquals(DashboardStatus.NothingToBlock(10), state?.status)
+            viewModel.mainScreenState.awaitMatching { it?.appsToday?.firstOrNull()?.limit == AppLimit(60, 15) }
         }
     }
 

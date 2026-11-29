@@ -6,25 +6,21 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.plugbrain.android.blocking.DifficultyDecay
 import app.plugbrain.android.challenges.Challenge
-import app.plugbrain.android.datastore.DEFAULT_BLOCK_INTERVAL
 import app.plugbrain.android.datastore.decrementProgressiveDifficulty
 import app.plugbrain.android.datastore.getTimestamps
 import app.plugbrain.android.datastore.getUserSettings
 import app.plugbrain.android.datastore.incrementProgressiveDifficulty
 import app.plugbrain.android.datastore.setLastChallengeTime
 import app.plugbrain.android.datastore.setLastUnblockTime
-import app.plugbrain.android.datastore.updateBlockAppsToggle
 import app.plugbrain.android.habits.HabitChallenge
 import app.plugbrain.android.habits.TaskProgress
+import app.plugbrain.android.repository.AppUnlocks
 import app.plugbrain.android.repository.ChallengeSource
 import app.plugbrain.android.util.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 // Keeps its name from the math-only days; it now serves habit challenges too.
@@ -32,6 +28,7 @@ class ArithChallengeViewModel(
   private val dataStore: DataStore<Preferences>,
   private val challengeSource: ChallengeSource,
   private val clock: Clock,
+  private val appUnlocks: AppUnlocks,
 ) : ViewModel() {
   private val _challenge: MutableStateFlow<Challenge?> = MutableStateFlow(null)
   val challenge: StateFlow<Challenge?> = _challenge
@@ -41,17 +38,22 @@ class ArithChallengeViewModel(
   /** How far the habit task on screen got, or null when the challenge isn't a habit. */
   val habitProgress: StateFlow<TaskProgress?> = _habitProgress
 
-  // How long, in minutes, a correct answer unlocks the apps for.
-  val blockInterval: StateFlow<Int> = dataStore.getUserSettings()
-    .map { it.blockInterval }
-    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DEFAULT_BLOCK_INTERVAL)
+  // The app this gate is for; null when it was opened without one.
+  private var gatedApp: String? = null
+
+  private val _unlockMinutes = MutableStateFlow(0)
+
+  /** How long, in minutes, finishing the challenge unlocks the gated app for. */
+  val unlockMinutes: StateFlow<Int> = _unlockMinutes
 
   // Only the first call generates a challenge, so leaving and coming back to the
   // challenge screen neither re-rolls it nor applies the difficulty decay again.
-  fun generateChallenge() {
+  fun generateChallenge(packageName: String? = null) {
     if (_challenge.value != null) return
+    gatedApp = packageName
     viewModelScope.launch {
       decreaseDifficulty()
+      packageName?.let { _unlockMinutes.value = appUnlocks.nextUnlockMinutes(it) }
       show(challengeSource.nextChallenge())
     }
   }
@@ -101,16 +103,15 @@ class ArithChallengeViewModel(
   }
 
   /**
-   * Saves the solve, then calls [onUnblocked]. Leave the challenge screen only from there: once it's
-   * gone, MathLockService sees the blocked app again and reopens the challenge if it still reads
-   * the apps as blocked.
+   * Saves the solve and unlocks the gated app, then calls [onUnblocked]. Leave the challenge screen
+   * only from there: once it's gone, MathLockService sees the app again and reopens the gate if the
+   * app is still over its allowance.
    */
   fun unblockApps(onUnblocked: () -> Unit = {}) {
     viewModelScope.launch {
       val now = clock.now()
-      dataStore.updateBlockAppsToggle(false)
+      gatedApp?.let { appUnlocks.unlock(it) }
       dataStore.setLastChallengeTime(now)
-      // Read by MathLockService so an app isn't challenged again on open right after a solve.
       dataStore.setLastUnblockTime(now)
       dataStore.incrementProgressiveDifficulty(challengeSource.maxDifficulty())
       onUnblocked()

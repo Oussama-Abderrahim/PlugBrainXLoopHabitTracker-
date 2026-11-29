@@ -4,47 +4,39 @@ import app.plugbrain.android.blocking.Decision.CalculatorUsed
 import app.plugbrain.android.blocking.Decision.Ignore
 import app.plugbrain.android.blocking.Decision.InUse
 import app.plugbrain.android.blocking.Decision.ShowChallenge
-import app.plugbrain.android.blocking.UsageDecision.AlreadyBlocked
-import app.plugbrain.android.blocking.UsageDecision.Block
-import app.plugbrain.android.blocking.UsageDecision.CheckAgainIn
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private const val MINUTE = 60_000L
-private const val NOW = 100 * MINUTE
-private const val INTERVAL = 5
+private const val TODAY = 20_000L
+private const val DAY_START = 1_000 * MINUTE
+private const val NOW = DAY_START + 600 * MINUTE
 private const val VIDEO = "com.example.video"
+private const val SOCIAL = "com.example.social"
 private const val LAUNCHER = "com.example.launcher"
 private const val PLUGBRAIN = "app.plugbrain.android"
 private const val CALCULATOR = "com.android.calculator2"
 private const val GRACE = BlockingEngine.CHALLENGE_SWITCH_GRACE_MILLIS
 
 class BlockingEngineTest {
-    private var usedMinutes = 0L
+    // Minutes used today by app.
+    private val used = mutableMapOf<String, Long>()
 
     private val engine =
         BlockingEngine(
-            usageLimit = UsageLimit { _, _, _ -> usedMinutes },
+            usageLimit = UsageLimit { packages, _, _ -> packages.sumOf { used[it] ?: 0L } },
             calculatorPackages = setOf(CALCULATOR),
             ignoredPackages = { setOf(PLUGBRAIN, "com.android.systemui") },
         )
 
+    private val limits = mapOf(VIDEO to AppLimit(dailyLimitMinutes = 30, unlockMinutes = 10), SOCIAL to AppLimit(15, 5))
+
     private fun state(
-        isBlocked: Boolean? = false,
-        challengeOnAppOpen: Boolean = false,
-        lastUnblock: Long? = null,
+        unlocks: Map<String, Unlocks> = emptyMap(),
         challengeOnScreenAt: Long? = null,
-    ) = BlockingState(
-        setOf(VIDEO),
-        INTERVAL,
-        challengeOnAppOpen,
-        isBlocked,
-        lastBlock = null,
-        lastUnblock = lastUnblock,
-        challengeOnScreenAt = challengeOnScreenAt,
-    )
+    ) = BlockingState(limits, unlocks, TODAY, DAY_START, challengeOnScreenAt)
 
     private fun window(
         packageName: String,
@@ -52,9 +44,16 @@ class BlockingEngineTest {
         now: Long = NOW,
     ) = engine.onWindowChanged(packageName, state, now)
 
+    // Puts VIDEO over its limit, so its gate is due.
+    private fun gateVideo(): BlockingState {
+        used[VIDEO] = 30
+        assertEquals(ShowChallenge(VIDEO), window(VIDEO))
+        return state()
+    }
+
     @Test
     fun `nothing happens before the saved state is read`() {
-        assertEquals(Ignore, window(VIDEO, BlockingState(blockIntervalMinutes = INTERVAL)))
+        assertEquals(Ignore, window(VIDEO, BlockingState()))
     }
 
     @Test
@@ -63,30 +62,131 @@ class BlockingEngineTest {
     }
 
     @Test
-    fun `a blocked app shows the challenge on every window change`() {
-        val blocked = state(isBlocked = true)
+    fun `an app under its daily limit is free to use, with a check when the limit comes`() {
+        used[VIDEO] = 12
 
-        assertEquals(ShowChallenge, window(VIDEO, blocked))
-        assertEquals(ShowChallenge, window(VIDEO, blocked, NOW + 1))
+        assertEquals(InUse(at = NOW, minutesLeft = 18), window(VIDEO))
     }
 
     @Test
-    fun `a calculator opened from the challenge counts as a use`() {
-        val onScreen = state(isBlocked = true, challengeOnScreenAt = NOW)
+    fun `reaching the daily limit shows the gate for that app`() {
+        used[VIDEO] = 30
 
-        assertEquals(CalculatorUsed, window(CALCULATOR, onScreen))
+        assertEquals(ShowChallenge(VIDEO), window(VIDEO))
+        assertEquals(VIDEO, engine.challengedApp)
     }
 
     @Test
-    fun `a calculator opened moments after leaving the challenge still counts`() {
-        val justLeft = state(isBlocked = true, challengeOnScreenAt = NOW - GRACE)
+    fun `each app has its own limit`() {
+        used[VIDEO] = 20
+        used[SOCIAL] = 20
 
-        assertEquals(CalculatorUsed, window(CALCULATOR, justLeft))
+        assertEquals(InUse(at = NOW, minutesLeft = 10), window(VIDEO))
+        assertEquals(ShowChallenge(SOCIAL), window(SOCIAL))
     }
 
     @Test
-    fun `more calculator windows in the same trip from the challenge count once`() {
-        val left = state(isBlocked = true, challengeOnScreenAt = NOW - 1_000)
+    fun `an app over its limit shows the gate on every window change`() {
+        used[VIDEO] = 45
+
+        assertEquals(ShowChallenge(VIDEO), window(VIDEO))
+        assertEquals(ShowChallenge(VIDEO), window(VIDEO, now = NOW + 1))
+    }
+
+    @Test
+    fun `an unlock lets the app run until the minutes it allowed are used`() {
+        used[VIDEO] = 31
+        val unlocked = state(unlocks = mapOf(VIDEO to Unlocks(TODAY, count = 1, allowedMinutes = 40)))
+
+        assertEquals(InUse(at = NOW, minutesLeft = 9), window(VIDEO, unlocked))
+        used[VIDEO] = 40
+        assertEquals(ShowChallenge(VIDEO), window(VIDEO, unlocked))
+    }
+
+    @Test
+    fun `yesterday's unlocks don't count today`() {
+        used[VIDEO] = 31
+        val yesterday = state(unlocks = mapOf(VIDEO to Unlocks(TODAY - 1, count = 3, allowedMinutes = 90)))
+
+        assertEquals(ShowChallenge(VIDEO), window(VIDEO, yesterday))
+    }
+
+    @Test
+    fun `a daily limit of zero asks for a habit from the first open`() {
+        val strict = BlockingState(mapOf(VIDEO to AppLimit(0, 5)), today = TODAY, dayStart = DAY_START)
+
+        assertEquals(ShowChallenge(VIDEO), window(VIDEO, strict))
+    }
+
+    @Test
+    fun `a scheduled check gates the app in front once its limit is reached`() {
+        used[VIDEO] = 10
+        window(VIDEO)
+        used[VIDEO] = 30
+
+        assertEquals(ShowChallenge(VIDEO), engine.checkUsage(state(), NOW + 20 * MINUTE))
+    }
+
+    @Test
+    fun `a scheduled check does nothing once the user left the app`() {
+        window(VIDEO)
+        window(LAUNCHER)
+        used[VIDEO] = 99
+
+        assertEquals(Ignore, engine.checkUsage(state(), NOW))
+    }
+
+    @Test
+    fun `the gate is shown again only over a distracting app that is over its allowance`() {
+        used[VIDEO] = 30
+        assertFalse(engine.shouldShowChallengeAgain(state(), NOW))
+
+        window(LAUNCHER)
+        assertFalse(engine.shouldShowChallengeAgain(state(), NOW))
+
+        window(VIDEO)
+        assertTrue(engine.shouldShowChallengeAgain(state(), NOW))
+        val unlocked = state(unlocks = mapOf(VIDEO to Unlocks(TODAY, count = 1, allowedMinutes = 40)))
+        assertFalse(engine.shouldShowChallengeAgain(unlocked, NOW))
+    }
+
+    @Test
+    fun `the gate is still due until a habit unlocks its app`() {
+        assertFalse(engine.isChallengeDue(state(), NOW))
+
+        val gated = gateVideo()
+        assertTrue(engine.isChallengeDue(gated, NOW))
+
+        val unlocked = state(unlocks = mapOf(VIDEO to Unlocks(TODAY, count = 1, allowedMinutes = 40)))
+        assertFalse(engine.isChallengeDue(unlocked, NOW))
+    }
+
+    @Test
+    fun `coming back from the gate keeps the same app in front`() {
+        gateVideo()
+        window(PLUGBRAIN)
+
+        // The gate doesn't change the app in front, so the scheduled check still sees the video app.
+        assertEquals(ShowChallenge(VIDEO), engine.checkUsage(state(), NOW + 1))
+    }
+
+    @Test
+    fun `a calculator opened from the gate counts as a use`() {
+        val gated = gateVideo()
+
+        assertEquals(CalculatorUsed, window(CALCULATOR, gated.copy(challengeOnScreenAt = NOW)))
+    }
+
+    @Test
+    fun `a calculator opened moments after leaving the gate still counts`() {
+        val gated = gateVideo()
+
+        assertEquals(CalculatorUsed, window(CALCULATOR, gated.copy(challengeOnScreenAt = NOW - GRACE)))
+    }
+
+    @Test
+    fun `more calculator windows in the same trip from the gate count once`() {
+        val left = gateVideo().copy(challengeOnScreenAt = NOW - 1_000)
 
         assertEquals(CalculatorUsed, window(CALCULATOR, left))
         assertEquals(Ignore, window(CALCULATOR, left, NOW + 1_000))
@@ -94,7 +194,7 @@ class BlockingEngineTest {
 
     @Test
     fun `coming back to the calculator from the PlugBrain dialog doesn't count again`() {
-        val left = state(isBlocked = true, challengeOnScreenAt = NOW - 1_000)
+        val left = gateVideo().copy(challengeOnScreenAt = NOW - 1_000)
         assertEquals(CalculatorUsed, window(CALCULATOR, left))
 
         assertEquals(Ignore, window(PLUGBRAIN, left, NOW + 500))
@@ -102,164 +202,44 @@ class BlockingEngineTest {
     }
 
     @Test
-    fun `going back to the challenge and to the calculator again is a new use`() {
-        assertEquals(CalculatorUsed, window(CALCULATOR, state(isBlocked = true, challengeOnScreenAt = NOW)))
+    fun `going back to the gate and to the calculator again is a new use`() {
+        val gated = gateVideo()
+        assertEquals(CalculatorUsed, window(CALCULATOR, gated.copy(challengeOnScreenAt = NOW)))
 
         val secondTrip = NOW + 10_000
+        assertEquals(CalculatorUsed, window(CALCULATOR, gated.copy(challengeOnScreenAt = secondTrip - 1_000), secondTrip))
+    }
+
+    @Test
+    fun `a calculator floating over the gate counts at most once per grace period`() {
+        val gated = gateVideo()
+        // The gate stays on screen, so every event brings a new on screen time.
+        assertEquals(CalculatorUsed, window(CALCULATOR, gated.copy(challengeOnScreenAt = NOW)))
+        assertEquals(Ignore, window(CALCULATOR, gated.copy(challengeOnScreenAt = NOW + GRACE), NOW + GRACE))
         assertEquals(
             CalculatorUsed,
-            window(CALCULATOR, state(isBlocked = true, challengeOnScreenAt = secondTrip - 1_000), secondTrip),
+            window(CALCULATOR, gated.copy(challengeOnScreenAt = NOW + GRACE + 1), NOW + GRACE + 1),
         )
     }
 
     @Test
-    fun `a calculator floating over the challenge counts at most once per grace period`() {
-        // The challenge stays on screen, so every event brings a new on screen time.
-        assertEquals(CalculatorUsed, window(CALCULATOR, state(isBlocked = true, challengeOnScreenAt = NOW)))
-        assertEquals(
-            Ignore,
-            window(CALCULATOR, state(isBlocked = true, challengeOnScreenAt = NOW + GRACE), NOW + GRACE),
-        )
-        assertEquals(
-            CalculatorUsed,
-            window(CALCULATOR, state(isBlocked = true, challengeOnScreenAt = NOW + GRACE + 1), NOW + GRACE + 1),
-        )
+    fun `a calculator opens normally when no gate is on screen`() {
+        val gated = gateVideo()
+
+        assertEquals(Ignore, window(CALCULATOR, gated.copy(challengeOnScreenAt = null)))
+        assertEquals(Ignore, window(CALCULATOR, gated.copy(challengeOnScreenAt = NOW - GRACE - 1)))
     }
 
     @Test
-    fun `a calculator opens normally while blocked if no challenge is on screen`() {
-        assertEquals(Ignore, window(CALCULATOR, state(isBlocked = true, challengeOnScreenAt = null)))
-    }
-
-    @Test
-    fun `a calculator opens normally once the challenge left the screen a while ago`() {
-        val leftLongAgo = state(isBlocked = true, challengeOnScreenAt = NOW - GRACE - 1)
-
-        assertEquals(Ignore, window(CALCULATOR, leftLongAgo))
-    }
-
-    @Test
-    fun `a calculator opens normally when no challenge is due`() {
-        assertEquals(Ignore, window(CALCULATOR, state(isBlocked = false, challengeOnScreenAt = NOW)))
-    }
-
-    @Test
-    fun `a calculator opened from an unsolved open challenge counts as a use`() {
-        val openChallenge = state(challengeOnAppOpen = true, lastUnblock = NOW - INTERVAL * MINUTE)
-        assertEquals(ShowChallenge, window(VIDEO, openChallenge))
-
-        assertEquals(CalculatorUsed, window(CALCULATOR, openChallenge.copy(challengeOnScreenAt = NOW + 1), NOW + 1))
+    fun `a calculator opens normally when no gate is due`() {
+        assertEquals(Ignore, window(CALCULATOR, state(challengeOnScreenAt = NOW)))
     }
 
     @Test
     fun `only known calculators count, not every package with calc in its name`() {
-        val onScreen = state(isBlocked = true, challengeOnScreenAt = NOW)
+        val onScreen = gateVideo().copy(challengeOnScreenAt = NOW)
 
         assertEquals(Ignore, window("com.example.caloriecalc", onScreen))
         assertEquals(Ignore, window("com.vendor.mycalc", onScreen))
-    }
-
-    @Test
-    fun `using a distractive app with time left saves the use and checks again later`() {
-        usedMinutes = 3
-
-        assertEquals(InUse(at = NOW, usage = CheckAgainIn(2)), window(VIDEO))
-    }
-
-    @Test
-    fun `using up the interval blocks`() {
-        usedMinutes = INTERVAL.toLong()
-
-        assertEquals(InUse(at = NOW, usage = Block(at = NOW)), window(VIDEO))
-    }
-
-    @Test
-    fun `opening an app is not challenged while the on open switch is off`() {
-        assertEquals(InUse(at = NOW, usage = CheckAgainIn(INTERVAL.toLong())), window(VIDEO))
-    }
-
-    @Test
-    fun `opening an app is challenged when the on open switch is on`() {
-        assertEquals(ShowChallenge, window(VIDEO, state(challengeOnAppOpen = true)))
-    }
-
-    @Test
-    fun `an open is not challenged again until the interval has passed since the last solve`() {
-        val justSolved = state(challengeOnAppOpen = true, lastUnblock = NOW - 2 * MINUTE)
-        val solvedLongAgo = state(challengeOnAppOpen = true, lastUnblock = NOW - INTERVAL * MINUTE)
-
-        assertTrue(window(VIDEO, justSolved) is InUse)
-        window(LAUNCHER)
-        assertEquals(ShowChallenge, window(VIDEO, solvedLongAgo))
-    }
-
-    @Test
-    fun `an open challenge left without solving it comes back on the next window change`() {
-        val unsolved = state(challengeOnAppOpen = true)
-        window(VIDEO, unsolved)
-
-        // Same app again, so not a new open: the challenge is still owed.
-        assertEquals(ShowChallenge, window(VIDEO, unsolved, NOW + 1))
-    }
-
-    @Test
-    fun `once the open challenge is solved the app can be used`() {
-        window(VIDEO, state(challengeOnAppOpen = true))
-        val solved = state(challengeOnAppOpen = true, lastUnblock = NOW + 1)
-
-        assertTrue(window(VIDEO, solved, NOW + 2) is InUse)
-    }
-
-    @Test
-    fun `coming back from the challenge screen is not an open`() {
-        window(VIDEO)
-        window(PLUGBRAIN)
-
-        // The challenge screen doesn't change the app in front, so the video app isn't opened again.
-        assertTrue(window(VIDEO, state(challengeOnAppOpen = true), NOW + 1) is InUse)
-    }
-
-    @Test
-    fun `a scheduled check does nothing while blocked`() {
-        usedMinutes = 99
-
-        assertEquals(AlreadyBlocked, engine.checkUsage(state(isBlocked = true), NOW))
-    }
-
-    @Test
-    fun `a scheduled check blocks once the interval is used up`() {
-        usedMinutes = 6
-
-        assertEquals(Block(at = NOW), engine.checkUsage(state(), NOW))
-    }
-
-    @Test
-    fun `the challenge is shown again only over a distractive app that still owes one`() {
-        assertFalse(engine.shouldShowChallengeAgain(state(isBlocked = true), NOW))
-
-        window(LAUNCHER)
-        assertFalse(engine.shouldShowChallengeAgain(state(isBlocked = true), NOW))
-
-        window(VIDEO)
-        assertTrue(engine.shouldShowChallengeAgain(state(isBlocked = true), NOW))
-        assertFalse(engine.shouldShowChallengeAgain(state(isBlocked = false), NOW))
-    }
-
-    @Test
-    fun `the challenge is shown again over an unsolved open challenge`() {
-        window(VIDEO, state(challengeOnAppOpen = true))
-
-        assertTrue(engine.shouldShowChallengeAgain(state(challengeOnAppOpen = true), NOW + 1))
-    }
-
-    @Test
-    fun `a challenge is still due while blocked or while an open challenge is unsolved`() {
-        assertTrue(engine.isChallengeDue(state(isBlocked = true), NOW))
-        assertFalse(engine.isChallengeDue(state(), NOW))
-        assertFalse(engine.isChallengeDue(state(challengeOnAppOpen = true), NOW))
-
-        window(VIDEO, state(challengeOnAppOpen = true))
-        assertTrue(engine.isChallengeDue(state(challengeOnAppOpen = true), NOW + 1))
-        assertFalse(engine.isChallengeDue(state(challengeOnAppOpen = true, lastUnblock = NOW + 1), NOW + 2))
     }
 }

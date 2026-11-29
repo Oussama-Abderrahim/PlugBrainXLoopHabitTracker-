@@ -43,6 +43,32 @@
     <string name="habit_challenge_confirm_hint">Tap the circle once it\'s done</string>
     <string name="habit_challenge_count_one">Count one</string>
     <string name="habit_challenge_until">Until %s</string>
+    <string name="dashboard_daily_limits">Daily limits</string>
+    <string name="dashboard_popups_title">Let the habit gate open</string>
+    <string name="dashboard_popups_description">On this Xiaomi phone, turn on \"Display pop-up windows while running in the background\", or the gate comes late or never.</string>
+    <string name="dashboard_minutes_left_today">left today on your blocked apps</string>
+    <string name="app_limit_sheet_save">Save</string>
+    <string name="app_limit_sheet_daily_label">Daily limit</string>
+    <string name="app_limit_sheet_unlock_label">Each habit unlocks</string>
+    <string name="app_limit_sheet_description">Past the limit, each habit you finish unlocks the app for this long. Each next one that day gives half as long.</string>
+    <string name="app_limit_none">A habit from the first open</string>
+    <plurals name="app_limit_minutes_a_day">
+        <item quantity="one">%d min a day</item>
+        <item quantity="other">%d min a day</item>
+    </plurals>
+    <plurals name="app_limit_minutes">
+        <item quantity="one">%d min</item>
+        <item quantity="other">%d min</item>
+    </plurals>
+    <string name="app_limit_used_of">%1$d of %2$d min today</string>
+    <string name="app_limit_summary">%1$s · %2$s per habit</string>
+    <string name="app_limit_with_unlocks">%1$s · %2$s</string>
+    <plurals name="app_limit_unlocks_today">
+        <item quantity="one">%d unlock today</item>
+        <item quantity="other">%d unlocks today</item>
+    </plurals>
+    <string name="app_limit_locked">Locked</string>
+    <string name="app_limit_edit">Edit limits</string>
     <string name="welcome_title">Plug your brain back in.</string>
     <string name="welcome_feature_one_title">Focus your attention</string>
     <string name="welcome_feature_one_description">Spend less time on apps that distract you.</string>
@@ -108,7 +134,6 @@
     <!-- Main screen (dashboard) -->
     <string name="dashboard_active">PlugBrain is on</string>
     <string name="dashboard_minutes_short">%d min</string>
-    <string name="dashboard_minutes_left">left before the next challenge</string>
     <string name="dashboard_next_challenge_level">Next challenge: level %1$d of %2$d</string>
     <string name="dashboard_apps_locked">Apps locked</string>
     <string name="dashboard_away">Away %s</string>
@@ -133,29 +158,10 @@
         <item quantity="one">%d blocked app</item>
         <item quantity="other">%d blocked apps</item>
     </plurals>
-    <string name="dashboard_challenges">Challenges</string>
-    <plurals name="dashboard_challenges_every">
-        <item quantity="one">Every %d min</item>
-        <item quantity="other">Every %d min</item>
-    </plurals>
-    <plurals name="dashboard_challenges_on_open">
-        <item quantity="one">On open, then every %d min</item>
-        <item quantity="other">On open, then every %d min</item>
-    </plurals>
     <string name="dashboard_min_difficulty">Minimum difficulty</string>
     <string name="dashboard_min_difficulty_preset">%1$s · level %2$d</string>
     <string name="dashboard_min_difficulty_level">Level %d</string>
     <!-- Challenges sheet -->
-    <string name="block_interval_sheet_title">When to challenge you</string>
-    <string name="block_interval_sheet_description">How long you can use your blocked apps before PlugBrain asks for a challenge.</string>
-    <string name="block_interval_sheet_slider_label">Time between challenges</string>
-    <string name="block_interval_sheet_on_open">Also on app open</string>
-    <string name="block_interval_sheet_on_open_description">Also solve a challenge before a distracting app opens.</string>
-    <plurals name="block_interval_sheet_value">
-        <item quantity="one">%d minute</item>
-        <item quantity="other">%d minutes</item>
-    </plurals>
-    <string name="block_interval_sheet_save">Save</string>
     <string name="min_difficulty_sheet_description">Challenges start at this level and get harder the longer you keep using your blocked apps.</string>
     <string name="min_difficulty_sheet_example">For example</string>
     <string name="min_difficulty_sheet_save">Save</string>

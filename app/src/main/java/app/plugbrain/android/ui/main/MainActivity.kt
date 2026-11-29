@@ -18,7 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import app.plugbrain.android.BuildConfig
 import app.plugbrain.android.ui.about.AboutLink
 import app.plugbrain.android.ui.about.AboutSheet
-import app.plugbrain.android.ui.blockinterval.BlockIntervalSheet
+import app.plugbrain.android.ui.applimits.AppLimitSheet
 import app.plugbrain.android.ui.main.compose.MainScreen
 import app.plugbrain.android.ui.main.presentation.MainScreenViewModel
 import app.plugbrain.android.ui.main.presentation.RequiredPermission
@@ -30,6 +30,7 @@ import app.plugbrain.android.ui.permissions.openAccessibilitySettings
 import app.plugbrain.android.ui.permissions.openBatteryOptimizationSettings
 import app.plugbrain.android.ui.permissions.openOverlaySettings
 import app.plugbrain.android.ui.permissions.openUsageAccessSettings
+import app.plugbrain.android.ui.permissions.openXiaomiPermissionSettings
 import app.plugbrain.android.ui.selectapps.AppsSelectionActivity
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 import kotlinx.coroutines.launch
@@ -76,16 +77,18 @@ class MainActivity : ComponentActivity() {
   private fun Dashboard() {
     val state by mainScreenViewModel.mainScreenState.collectAsState()
     var explainedPermission by rememberSaveable { mutableStateOf<RequiredPermission?>(null) }
-    var isEditingBlockInterval by rememberSaveable { mutableStateOf(false) }
+    // The package of the app whose limits are being edited.
+    var editingLimitsOf by rememberSaveable { mutableStateOf<String?>(null) }
     var isEditingMinDifficulty by rememberSaveable { mutableStateOf(false) }
     var isShowingAbout by rememberSaveable { mutableStateOf(false) }
     MainScreen(
       state = state,
       onAppsClick = { navigateTo(AppsSelectionActivity::class.java) },
-      onBlockIntervalClick = { isEditingBlockInterval = true },
+      onAppLimitClick = { editingLimitsOf = it.app.packageName },
       onMinDifficultyClick = { isEditingMinDifficulty = true },
       // Like onboarding: the system dialog explains itself, so no sheet first.
       onBatteryOptimizationClick = { openBatteryOptimizationSettings() },
+      onBackgroundPopupsClick = { openXiaomiPermissionSettings() },
       onTurnBackOn = { explainedPermission = it },
       onAboutClick = { isShowingAbout = true },
     )
@@ -114,16 +117,16 @@ class MainActivity : ComponentActivity() {
       )
     }
 
-    val currentState = state
-    if (isEditingBlockInterval && currentState != null) {
-      BlockIntervalSheet(
-        blockInterval = currentState.blockInterval,
-        challengeOnAppOpen = currentState.challengeOnAppOpen,
-        onSave = { interval, onOpen ->
-          mainScreenViewModel.updateChallengeTiming(interval, onOpen)
-          isEditingBlockInterval = false
+    val editedDay = state?.appsToday?.firstOrNull { it.app.packageName == editingLimitsOf }
+    if (editedDay != null) {
+      AppLimitSheet(
+        appName = editedDay.app.name,
+        limit = editedDay.limit,
+        onSave = {
+          mainScreenViewModel.updateAppLimit(editedDay.app.packageName, it)
+          editingLimitsOf = null
         },
-        onDismiss = { isEditingBlockInterval = false },
+        onDismiss = { editingLimitsOf = null },
       )
     }
 

@@ -45,9 +45,25 @@ app/
   ChallengeActivity               shows HabitChallenge, volume keys count a step
 ```
 
+### Daily limits, Digital Wellbeing style
+
+Each blocked app has its own limits, set from the dashboard's **Daily limits** list:
+
+- **Daily limit** (default 15 min): free use each day. 0 asks for a habit from the first open.
+- **Each habit unlocks** (default: the onboarding interval, 5 min): what the first habit done at the
+  gate gives. Each next unlock that day gives half (10, 5, 2, 1, 1…), and each one raises the habit
+  level, so heavy use gets harder habits for less time.
+- Everything starts over at local midnight.
+
+The gate is owed whenever an app's use today (from Android's usage stats) reaches its limit plus
+today's unlocks, so nothing about it is saved: a restart or a killed service works it out again.
+The rules live in `:blocking` (`AppLimit`, `LimitRules`, `BlockingEngine`); the limits and today's
+unlocks in `datastore/AppLimitsDataManager`.
+
 ### How a block plays out
 
-1. The time limit runs out on a blocked app, so `MathLockService` opens `ChallengeActivity`.
+1. A blocked app reaches its allowance for today, so `MathLockService` opens `ChallengeActivity` for
+   that app.
 2. `HabitChallengeRepository` reads the current level, today's progress and the time of day, then
    `HabitPicker` chooses:
    - **Time slots.** A habit with a time slot (a نافلة prayer) is only asked inside it. While the
@@ -61,8 +77,17 @@ app/
    - **Fallback.** If nothing at all can be asked, a math challenge, so there's no free unlock.
 3. Each tap or volume press counts one step, and the progress is saved right away. Leave at 60/100,
    and the next block resumes at 60.
-4. When the target is reached, the existing unlock sheet opens ("Done", then stay focused or unlock
-   for N min). Solving raises the level by one, capped at your highest habit level.
+4. When the target is reached, the unlock sheet opens ("Done", then stay focused or unlock for N
+   min, that app's next unlock). Unlocking raises the level by one, capped at your highest habit
+   level, and gives only that app its minutes.
+
+### When the gate comes late or never
+
+- **Xiaomi (MIUI, HyperOS)** has its own permission, "Display pop-up windows while running in the
+  background", that stops the gate from opening even with "display over other apps". The dashboard
+  shows a notice that opens Xiaomi's permission page while it's off.
+- **Battery**: allow autostart and "No restrictions", or the accessibility service gets killed.
+- To see what happened: `adb logcat -s MathLockService` shows each window event and gate launch.
 
 ## Loop Habit Tracker integration
 
@@ -114,39 +139,30 @@ The v1 picks:
 Ids are `loop:` + the exact Loop name, checked against the export, so completions can go back to
 the same Loop habits later.
 
-## Verified here, and what wasn't
+## Checks
 
-This cloud session can't reach `dl.google.com`, so the Android Gradle build (AGP, AndroidX, SDK)
-can't configure here.
+All of these pass: `./gradlew ktlintCheck detekt test verifyPaparazziDebug :app:lintRelease assembleDebug`
+(607 unit tests, screenshots recorded for every new screen).
 
-- ✅ `:habits` (49 tests) and `:challenges` (74 tests): compiled and passed with Kotlin 2.4.21 in a
-  stand-alone JVM build.
-- ✅ ktlint 1.0.1 and detekt 1.23.8 (+ compose rules), with the repo's config, on every new or
-  changed file in `app`, `datastore`, `habits`: clean.
-- ⚠️ **Not compiled here:** the `app` and `datastore` changes, `HabitChallengeViewModelTest`,
-  `HabitsDataManagerTest`, and the new screenshot test.
+The instrumented tests (`app/src/androidTest`, they need an emulator) still compile but drive the
+old math gate and the old shared interval, so they need rewriting for habits and daily limits.
 
-On the PC, first run:
-
-```bash
-./gradlew :habits:test :datastore:test :app:testDebugUnitTest
-./gradlew :app:recordPaparazziDebug --tests '*HabitChallengeScreenScreenshotTest*'   # new screen's images
-./gradlew assembleDebug
-```
+`MissingTranslation` is off in `lint.xml`: new strings start in English and the other languages
+catch up later.
 
 ## Next steps (suggested order)
 
-1. **Build on the PC.** Fix anything the first compile finds, record the screenshots, install, and
-   try a real block.
+1. **Try it on the phone.** Set a small daily limit on one app, use it past the limit, and check the
+   gate, the unlock minutes halving, and the Xiaomi notice. Rewrite the instrumented tests.
 2. **Import.** In Loop, export the full backup (`.db`). Then build an import screen: file picker,
    read `Habits`, tick which habits act as gates, set their levels, targets and time slots. Persist
    the habits (Room or a JSON file) in place of `MyHabits`.
 3. **Prayer-time slots.** Work out each نافلة's slot from the day's prayer times (e.g. the Adhan
    library) for a city typed once, in place of fixed times. قيام الليل crosses midnight, so its
    "day" has to end at Fajr rather than at midnight.
-4. **Levels.** Remap the onboarding presets (Beginner 0 / Intermediate 5 / Expert 10 are math
-   levels) to habit levels. Today Intermediate/Expert just sit on the top habit level. Then update
-   the dashboard ("Next challenge: level X of Y" and the sample challenge still read math).
+4. **Levels and onboarding.** Remap the onboarding presets (Beginner 0 / Intermediate 5 / Expert 10
+   are math levels) to habit levels; today Intermediate/Expert just sit on the top habit level. Ask
+   for daily limits in onboarding instead of the interval.
 5. **Rebrand the copy.** "Let's slow down", the onboarding and accessibility texts mention math. Add
    Arabic strings (the app already has `values-ar`).
 6. **Task polish.** An optional full-screen dark "energy saver" counter, like your second

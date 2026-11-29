@@ -92,7 +92,6 @@
     <string name="onboarding_preferences_cta">完成设置</string>
     <string name="dashboard_active">PlugBrain 已开启</string>
     <string name="dashboard_minutes_short">%d 分钟</string>
-    <string name="dashboard_minutes_left">后开始下一次挑战</string>
     <string name="dashboard_next_challenge_level">下一次挑战：第 %1$d 级（共 %2$d 级）</string>
     <string name="dashboard_apps_locked">应用已锁定</string>
     <string name="dashboard_away">已离开 %s</string>
@@ -114,25 +113,9 @@
     <plurals name="dashboard_blocked_apps_count">
         <item quantity="other">已屏蔽 %d 个应用</item>
     </plurals>
-    <string name="dashboard_challenges">挑战</string>
-    <plurals name="dashboard_challenges_every">
-        <item quantity="other">每 %d 分钟</item>
-    </plurals>
-    <plurals name="dashboard_challenges_on_open">
-        <item quantity="other">打开时一次，之后每 %d 分钟</item>
-    </plurals>
     <string name="dashboard_min_difficulty">最低难度</string>
     <string name="dashboard_min_difficulty_preset">%1$s · %2$d 级</string>
     <string name="dashboard_min_difficulty_level">%d 级</string>
-    <string name="block_interval_sheet_title">何时出现挑战</string>
-    <string name="block_interval_sheet_description">PlugBrain 出题前，你可以使用已屏蔽应用多长时间。</string>
-    <string name="block_interval_sheet_slider_label">两次挑战的间隔</string>
-    <string name="block_interval_sheet_on_open">打开应用时也出题</string>
-    <string name="block_interval_sheet_on_open_description">在分心应用打开前，也要先完成一道挑战。</string>
-    <plurals name="block_interval_sheet_value">
-        <item quantity="other">%d 分钟</item>
-    </plurals>
-    <string name="block_interval_sheet_save">保存</string>
     <string name="min_difficulty_sheet_description">挑战从此级别开始，你使用已屏蔽应用越久，难度越高。</string>
     <string name="min_difficulty_sheet_example">例如</string>
     <string name="min_difficulty_sheet_save">保存</string>

@@ -4,15 +4,14 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import app.plugbrain.android.challenges.factory.ChallengeFactory
-import app.plugbrain.android.datastore.BLOCK_APPS_TOGGLE_KEY
 import app.plugbrain.android.datastore.BLOCK_INTERVAL_KEY
 import app.plugbrain.android.datastore.MINIMAL_DIFFICULTY_KEY
 import app.plugbrain.android.datastore.PROGRESSIVE_DIFFICULTY_KEY
-import app.plugbrain.android.datastore.getBlockAppsToggle
 import app.plugbrain.android.datastore.getProgressiveDifficulty
 import app.plugbrain.android.datastore.getTimestamps
 import app.plugbrain.android.datastore.setLastChallengeTime
 import app.plugbrain.android.repository.MathChallengeRepository
+import app.plugbrain.android.testing.RecordingAppUnlocks
 import app.plugbrain.android.testing.ViewModelTestRule
 import app.plugbrain.android.ui.challenges.presentation.ArithChallengeViewModel
 import kotlinx.coroutines.CompletableDeferred
@@ -31,6 +30,7 @@ private const val ONE_MINUTE = 60_000L
 private const val NOW = 1_000 * ONE_MINUTE
 private const val BLOCK_INTERVAL = 5
 private const val MAX_DIFFICULTY = 5
+private const val VIDEO = "com.example.video"
 
 /** Difficulty goes up with each solved challenge and back down after long breaks. */
 class ArithChallengeViewModelTest {
@@ -39,31 +39,35 @@ class ArithChallengeViewModelTest {
 
     private lateinit var dataStore: DataStore<Preferences>
     private lateinit var viewModel: ArithChallengeViewModel
+    private val unlocks = RecordingAppUnlocks(unlockMinutes = 10)
 
     @Before
     fun setup() {
         dataStore = rule.dataStore
         val factory = ChallengeFactory((0..MAX_DIFFICULTY).map { level -> { LevelChallenge(level) } })
         val repository = MathChallengeRepository(dataStore, factory)
-        viewModel = rule.cleared(ArithChallengeViewModel(dataStore, repository) { NOW })
+        viewModel = rule.cleared(ArithChallengeViewModel(dataStore, repository, { NOW }, unlocks))
         runBlocking<Unit> {
             dataStore.edit {
                 it[BLOCK_INTERVAL_KEY] = BLOCK_INTERVAL
                 it[MINIMAL_DIFFICULTY_KEY] = 0
-                it[BLOCK_APPS_TOGGLE_KEY] = true
             }
         }
     }
 
     @Test
-    fun solvingAChallengeRaisesTheDifficultyAndUnblocks() {
+    fun solvingAChallengeRaisesTheDifficultyAndUnlocksTheGatedApp() {
         runBlocking {
             setDifficulty(1)
+            dataStore.setLastChallengeTime(NOW)
+            viewModel.generateChallenge(VIDEO)
+            withTimeout(5_000) { viewModel.challenge.first { it != null } }
+
             viewModel.unblockApps()
 
             // The difficulty is saved last, so everything else is saved once it changes.
             awaitValue(dataStore.getProgressiveDifficulty(), 2)
-            assertEquals(false, dataStore.getBlockAppsToggle().first())
+            assertEquals(listOf(VIDEO), unlocks.unlocked)
             val timestamps = dataStore.getTimestamps().first()
             assertEquals(NOW, timestamps.lastUnblock)
             assertEquals(NOW, timestamps.lastChallenge)
@@ -143,15 +147,17 @@ class ArithChallengeViewModelTest {
     }
 
     @Test
-    fun theChallengeClosesOnlyOnceTheAppsAreUnblocked() {
+    fun theChallengeClosesOnlyOnceTheAppIsUnlocked() {
         runBlocking {
+            dataStore.setLastChallengeTime(NOW)
+            viewModel.generateChallenge(VIDEO)
+            withTimeout(5_000) { viewModel.challenge.first { it != null } }
             val unblockedWhenClosing = CompletableDeferred<Boolean>()
 
             viewModel.unblockApps {
-                // MathLockService reopens the challenge if it still reads the apps as blocked here.
-                val isBlocked = runBlocking { dataStore.getBlockAppsToggle().first() }
+                // MathLockService reopens the gate if the app is still over its allowance here.
                 val lastUnblock = runBlocking { dataStore.getTimestamps().first().lastUnblock }
-                unblockedWhenClosing.complete(isBlocked == false && lastUnblock == NOW)
+                unblockedWhenClosing.complete(unlocks.unlocked == listOf(VIDEO) && lastUnblock == NOW)
             }
 
             assertTrue(withTimeout(5_000) { unblockedWhenClosing.await() })
@@ -172,9 +178,12 @@ class ArithChallengeViewModelTest {
     }
 
     @Test
-    fun theUnlockTimeShownIsTheBlockInterval() {
+    fun theUnlockTimeShownIsTheGatedAppsNextUnlock() {
         runBlocking {
-            awaitValue(viewModel.blockInterval, BLOCK_INTERVAL)
+            dataStore.setLastChallengeTime(NOW)
+            viewModel.generateChallenge(VIDEO)
+
+            awaitValue(viewModel.unlockMinutes, 10)
         }
     }
 

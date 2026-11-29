@@ -101,7 +101,6 @@
     <!-- Main screen (dashboard) -->
     <string name="dashboard_active">PlugBrain er på</string>
     <string name="dashboard_minutes_short">%d min</string>
-    <string name="dashboard_minutes_left">igjen til neste utfordring</string>
     <string name="dashboard_next_challenge_level">Neste utfordring: nivå %1$d av %2$d</string>
     <string name="dashboard_apps_locked">Apper låst</string>
     <string name="dashboard_away">Borte i %s</string>
@@ -125,29 +124,10 @@
         <item quantity="one">%d blokkert app</item>
         <item quantity="other">%d blokkerte apper</item>
     </plurals>
-    <string name="dashboard_challenges">Utfordringer</string>
-    <plurals name="dashboard_challenges_every">
-        <item quantity="one">Hvert minutt</item>
-        <item quantity="other">Hvert %d. min</item>
-    </plurals>
-    <plurals name="dashboard_challenges_on_open">
-        <item quantity="one">Ved åpning, så hvert minutt</item>
-        <item quantity="other">Ved åpning, så hvert %d. min</item>
-    </plurals>
     <string name="dashboard_min_difficulty">Laveste nivå</string>
     <string name="dashboard_min_difficulty_preset">%1$s · nivå %2$d</string>
     <string name="dashboard_min_difficulty_level">Nivå %d</string>
     <!-- Challenges sheet -->
-    <string name="block_interval_sheet_title">Når du får en utfordring</string>
-    <string name="block_interval_sheet_description">Hvor lenge du kan bruke de blokkerte appene før PlugBrain ber om en utfordring.</string>
-    <string name="block_interval_sheet_slider_label">Tid mellom utfordringer</string>
-    <string name="block_interval_sheet_on_open">Også når appen åpnes</string>
-    <string name="block_interval_sheet_on_open_description">Løs også en utfordring før en distraherende app åpnes.</string>
-    <plurals name="block_interval_sheet_value">
-        <item quantity="one">%d minutt</item>
-        <item quantity="other">%d minutter</item>
-    </plurals>
-    <string name="block_interval_sheet_save">Lagre</string>
     <string name="min_difficulty_sheet_description">Utfordringene starter på dette nivået og blir vanskeligere jo lenger du fortsetter å bruke de blokkerte appene.</string>
     <string name="min_difficulty_sheet_example">For eksempel</string>
     <string name="min_difficulty_sheet_save">Lagre</string>

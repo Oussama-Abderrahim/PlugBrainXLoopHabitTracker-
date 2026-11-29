@@ -1,10 +1,12 @@
 package app.plugbrain.android.blocking
 
 /**
- * Decides when to challenge the user, from window changes and the usage limit. It knows nothing
- * about Android: the accessibility service feeds it package names, the saved [BlockingState] and
- * the time, then carries out the [Decision]. It keeps only the little memory the rules need: which
- * app is in front, when the last open challenge was shown, and which calculator use was last counted.
+ * Decides when to show the habit gate, from window changes and each app's allowance for today. It
+ * knows nothing about Android: the accessibility service feeds it package names, the saved
+ * [BlockingState] and the time, then carries out the [Decision]. The gate is owed for as long as an
+ * app's use today is over its allowance, so nothing about it needs saving: a restart works it out
+ * again from the usage stats. The engine keeps only which app is in front, which app the last gate
+ * was for, and which calculator use was last counted.
  *
  * @param calculatorPackages known calculator apps. Only these count: matching "calc" in any package
  *   name also caught calorie counters, loan calculators and unit converters (#236).
@@ -17,25 +19,18 @@ class BlockingEngine(
 ) {
   private val appOpenDetector = AppOpenDetector(ignoredPackages)
 
-  // When the last open challenge was shown. Until it's solved, every event of a distractive app
-  // brings it back, so leaving it through recents doesn't skip it.
-  private var openChallengeShownAt: Long? = null
+  /** The app the last gate was shown for. Its gate is owed until a habit unlocks it again. */
+  var challengedApp: String? = null
+    private set
 
   // The challenge visit (its challengeOnScreenAt) and the time of the last counted calculator use.
   private var countedCalculatorVisit: Long? = null
   private var countedCalculatorUseAt: Long? = null
 
   fun onWindowChanged(packageName: String, state: BlockingState, now: Long): Decision {
-    val isAppOpening = appOpenDetector.isAppOpening(packageName, state.distractiveApps)
+    appOpenDetector.isAppOpening(packageName, state.distractiveApps)
     return when {
-      packageName in state.distractiveApps -> when {
-        state.isBlocked == true -> Decision.ShowChallenge
-        (isAppOpening || isOpenChallengeUnsolved(state)) && shouldChallengeOnOpen(state, now) -> {
-          openChallengeShownAt = now
-          Decision.ShowChallenge
-        }
-        else -> Decision.InUse(at = now, usage = checkUsage(state, now))
-      }
+      packageName in state.limits -> usageDecision(packageName, state, now)
       packageName in calculatorPackages && isChallengeOnScreen(state, now) && isNewCalculatorUse(state, now) -> {
         countedCalculatorVisit = state.challengeOnScreenAt
         countedCalculatorUseAt = now
@@ -45,42 +40,36 @@ class BlockingEngine(
     }
   }
 
-  /** Whether the block interval is used up; also called when a scheduled check comes due. */
-  fun checkUsage(state: BlockingState, now: Long): UsageDecision {
-    if (state.isBlocked == true) return UsageDecision.AlreadyBlocked
-    val minutesLeft = usageLimit.minutesLeft(
-      state.distractiveApps,
-      state.blockIntervalMinutes,
-      state.lastBlock,
-      state.lastUnblock,
-      now,
-    )
-    return if (minutesLeft <= 0) UsageDecision.Block(at = now) else UsageDecision.CheckAgainIn(minutesLeft)
+  /** When a scheduled check comes due: the decision for the app in front, if it's a distracting one. */
+  fun checkUsage(state: BlockingState, now: Long): Decision {
+    val foreground = appOpenDetector.foregroundPackage
+    return if (foreground != null && foreground in state.limits) usageDecision(foreground, state, now) else Decision.Ignore
   }
 
   /**
-   * An app that is still starting up can bring itself back over a challenge that just opened. When
-   * the challenge screen turns out to be gone, show it again only if a distractive app is in front
-   * and a challenge is still due.
+   * An app that is still starting up can bring itself back over a gate that just opened. When the
+   * gate turns out to be gone, show it again only if a distracting app over its allowance is in front.
    */
   fun shouldShowChallengeAgain(state: BlockingState, now: Long): Boolean {
     val foreground = appOpenDetector.foregroundPackage ?: return false
-    return foreground in state.distractiveApps && isChallengeDue(state, now)
+    return foreground in state.limits && usageLimit.minutesLeft(foreground, state, now) <= 0
   }
 
   /**
-   * Whether a challenge is still owed: the apps are blocked, or an open challenge wasn't solved.
-   * Used when the challenge screen closes without a solve, such as when it's put in split screen.
+   * Whether the last gate is still owed: its app is still over its allowance. Used when the gate
+   * closes without a habit done, such as when it's put in split screen.
    */
   fun isChallengeDue(state: BlockingState, now: Long): Boolean =
-    state.isBlocked == true || (isOpenChallengeUnsolved(state) && shouldChallengeOnOpen(state, now))
+    challengedApp?.let { it in state.limits && usageLimit.minutesLeft(it, state, now) <= 0 } ?: false
 
-  private fun shouldChallengeOnOpen(state: BlockingState, now: Long): Boolean =
-    state.challengeOnAppOpen && isOpenChallengeDue(state.lastUnblock, state.blockIntervalMinutes, now)
-
-  private fun isOpenChallengeUnsolved(state: BlockingState): Boolean {
-    val shownAt = openChallengeShownAt ?: return false
-    return (state.lastUnblock ?: 0L) < shownAt
+  private fun usageDecision(packageName: String, state: BlockingState, now: Long): Decision {
+    val minutesLeft = usageLimit.minutesLeft(packageName, state, now)
+    return if (minutesLeft <= 0) {
+      challengedApp = packageName
+      Decision.ShowChallenge(packageName)
+    } else {
+      Decision.InUse(at = now, minutesLeft = minutesLeft)
+    }
   }
 
   /**

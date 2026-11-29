@@ -7,6 +7,8 @@
     <issue id="AndroidGradlePluginVersion" severity="ignore" />
     <!-- The SDK bump waits for a Paparazzi release that supports it (dependency plan step 8). -->
     <issue id="OldTargetApi" severity="ignore" />
+    <!-- This personal fork adds strings in English first (AGENTS.md); other languages catch up later. -->
+    <issue id="MissingTranslation" severity="ignore" />
     <!-- Paparazzi tests use lowercase helper composables, same exception as detekt. -->
     <issue id="ComposableNaming">
         <ignore path="**/src/test/**" />

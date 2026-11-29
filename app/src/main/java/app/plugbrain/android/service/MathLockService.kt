@@ -7,22 +7,20 @@ import android.view.accessibility.AccessibilityEvent
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import app.plugbrain.android.R
+import app.plugbrain.android.blocking.AppLimit
 import app.plugbrain.android.blocking.BlockingEngine
 import app.plugbrain.android.blocking.BlockingState
 import app.plugbrain.android.blocking.Decision
-import app.plugbrain.android.blocking.UsageDecision
+import app.plugbrain.android.blocking.Unlocks
 import app.plugbrain.android.blocking.UsageLimit
-import app.plugbrain.android.datastore.getBlockAppsToggle
-import app.plugbrain.android.datastore.getTimestamps
-import app.plugbrain.android.datastore.getUserSettings
-import app.plugbrain.android.datastore.model.Timestamps
-import app.plugbrain.android.datastore.model.UserSettings
-import app.plugbrain.android.datastore.setLastBlockTime
+import app.plugbrain.android.datastore.getAppLimits
+import app.plugbrain.android.datastore.getAppUnlocks
 import app.plugbrain.android.datastore.setLastUsageTime
-import app.plugbrain.android.datastore.updateBlockAppsToggle
+import app.plugbrain.android.habits.epochDay
 import app.plugbrain.android.ui.calculator.CalculatorDialogActivity
 import app.plugbrain.android.ui.challenges.ChallengeActivity
 import app.plugbrain.android.util.Clock
+import app.plugbrain.android.util.startOfDay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -46,8 +44,8 @@ private const val SPLIT_SCREEN_EXIT_DELAY = 500L
 
 /**
  * The Android side of blocking: turns window events into [BlockingEngine] calls and carries out its
- * decisions (show the challenge, ask a calculator user to go back to it, save timestamps, schedule
- * the next usage check). The rules themselves live in the :blocking module.
+ * decisions (show the habit gate for an app over its limit, ask a calculator user to go back to it,
+ * save the last use, schedule the next check). The rules themselves live in the :blocking module.
  */
 // Keeps its old name: Android remembers an enabled accessibility service by its class name, so a
 // rename would turn the service off for everyone who updates.
@@ -57,9 +55,8 @@ class MathLockService : AccessibilityService() {
   private val clock: Clock by inject()
   private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-  private var userSettings = UserSettings()
-  private var timestamps = Timestamps()
-  private var isBlocked: Boolean? = null
+  private var limits: Map<String, AppLimit> = emptyMap()
+  private var unlocks: Map<String, Unlocks> = emptyMap()
 
   private val engine by lazy {
     BlockingEngine(
@@ -97,48 +94,49 @@ class MathLockService : AccessibilityService() {
         Timber.tag(TAG).i("Challenge put in split screen")
         performGlobalAction(GLOBAL_ACTION_HOME)
         delay(SPLIT_SCREEN_EXIT_DELAY)
-        if (engine.isChallengeDue(blockingState(), clock.now())) launchChallenge()
+        val app = engine.challengedApp
+        if (app != null && engine.isChallengeDue(blockingState(), clock.now())) launchChallenge(app)
       }
     }
   }
 
   private fun getData() {
     serviceScope.launch {
-      combine(
-        dataStore.getUserSettings(),
-        dataStore.getTimestamps(),
-        dataStore.getBlockAppsToggle(),
-      ) { userSettings, timestamps, toggle ->
-        Triple(userSettings, timestamps, toggle)
-      }.collect { (settings, ts, toggle) ->
-        userSettings = settings
-        timestamps = ts
-        isBlocked = toggle
+      combine(dataStore.getAppLimits(), dataStore.getAppUnlocks()) { limits, unlocks ->
+        limits to unlocks
+      }.collect { (savedLimits, savedUnlocks) ->
+        limits = savedLimits
+        unlocks = savedUnlocks
       }
     }
   }
 
-  private fun blockingState() = BlockingState(
-    distractiveApps = userSettings.distractiveApps,
-    blockIntervalMinutes = userSettings.blockInterval,
-    challengeOnAppOpen = userSettings.challengeOnAppOpen,
-    isBlocked = isBlocked,
-    lastBlock = timestamps.lastBlock,
-    lastUnblock = timestamps.lastUnblock,
-    challengeOnScreenAt = if (ChallengeActivity.isCoveringScreen) clock.now() else ChallengeActivity.leftScreenAt,
-  )
+  private fun blockingState(): BlockingState {
+    val now = clock.now()
+    return BlockingState(
+      limits = limits,
+      unlocks = unlocks,
+      today = epochDay(now),
+      dayStart = startOfDay(now),
+      challengeOnScreenAt = if (ChallengeActivity.isCoveringScreen) now else ChallengeActivity.leftScreenAt,
+    )
+  }
 
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {
     if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
     val eventPackageName = event.packageName?.toString() ?: return
     Timber.tag(TAG).i("Event: $eventPackageName state changed")
-    when (val decision = engine.onWindowChanged(eventPackageName, blockingState(), clock.now())) {
+    apply(engine.onWindowChanged(eventPackageName, blockingState(), clock.now()))
+  }
+
+  private fun apply(decision: Decision) {
+    when (decision) {
       Decision.Ignore -> Unit
-      Decision.ShowChallenge -> launchChallenge()
+      is Decision.ShowChallenge -> launchChallenge(decision.packageName)
       Decision.CalculatorUsed -> showCalculatorDialog()
       is Decision.InUse -> {
         serviceScope.launch { dataStore.setLastUsageTime(decision.at) }
-        applyUsage(decision.usage)
+        scheduleAppUsageCheck(decision.minutesLeft)
       }
     }
   }
@@ -150,29 +148,14 @@ class MathLockService : AccessibilityService() {
     startActivity(intent)
   }
 
-  private fun applyUsage(usage: UsageDecision) {
-    when (usage) {
-      UsageDecision.AlreadyBlocked -> Unit
-      is UsageDecision.Block -> {
-        serviceScope.launch {
-          dataStore.updateBlockAppsToggle(true)
-          timestamps = timestamps.copy(lastBlock = usage.at)
-          dataStore.setLastBlockTime(usage.at)
-        }
-        launchChallenge()
-      }
-      is UsageDecision.CheckAgainIn -> scheduleAppUsageCheck(usage.minutes)
-    }
-  }
-
   private fun ignoredPackages(): Set<String> {
     val keyboardPackage = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
       ?.substringBefore('/')
     return setOfNotNull(packageName, SYSTEM_UI_PACKAGE, keyboardPackage)
   }
 
-  private fun launchChallenge() {
-    Timber.tag(TAG).i("Launch Challenge ...")
+  private fun launchChallenge(packageName: String) {
+    Timber.tag(TAG).i("Launch Challenge for $packageName")
     if (ChallengeActivity.isCoveringScreen) {
       // An app that is still starting up can bring itself back over a challenge that just opened,
       // before the challenge screen is paused. Look again once that settles.
@@ -181,6 +164,7 @@ class MathLockService : AccessibilityService() {
     }
 
     val intent = Intent(this@MathLockService, ChallengeActivity::class.java)
+    intent.putExtra(ChallengeActivity.EXTRA_PACKAGE, packageName)
     intent.addFlags(
       Intent.FLAG_ACTIVITY_NEW_TASK or
         Intent.FLAG_ACTIVITY_CLEAR_TOP or
@@ -196,8 +180,9 @@ class MathLockService : AccessibilityService() {
       delay(CHALLENGE_RECHECK_DELAY)
       // Still showing means the challenge won; only a blocked app back on top needs it again.
       if (ChallengeActivity.isCoveringScreen) return@launch
-      if (engine.shouldShowChallengeAgain(blockingState(), clock.now())) {
-        launchChallenge()
+      val app = engine.challengedApp
+      if (app != null && engine.shouldShowChallengeAgain(blockingState(), clock.now())) {
+        launchChallenge(app)
       }
     }
   }
@@ -218,7 +203,7 @@ class MathLockService : AccessibilityService() {
         if (remaining <= 0) break
         delay(minOf(remaining, USAGE_CHECK_STEP))
       }
-      applyUsage(engine.checkUsage(blockingState(), clock.now()))
+      apply(engine.checkUsage(blockingState(), clock.now()))
     }
   }
 }

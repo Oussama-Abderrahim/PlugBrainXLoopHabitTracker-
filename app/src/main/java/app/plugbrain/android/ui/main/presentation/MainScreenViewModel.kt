@@ -6,17 +6,22 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.plugbrain.android.appsusage.AppsUsageStats
 import app.plugbrain.android.appsusage.InstalledAppsRepository
-import app.plugbrain.android.blocking.usageCountedSince
+import app.plugbrain.android.blocking.AppLimit
+import app.plugbrain.android.blocking.LimitRules
 import app.plugbrain.android.challenges.factory.ChallengeFactory
-import app.plugbrain.android.datastore.getBlockAppsToggle
+import app.plugbrain.android.datastore.DEFAULT_DAILY_LIMIT_MINUTES
+import app.plugbrain.android.datastore.getAppLimits
+import app.plugbrain.android.datastore.getAppUnlocks
 import app.plugbrain.android.datastore.getTimestamps
 import app.plugbrain.android.datastore.getUserSettings
 import app.plugbrain.android.datastore.hasSavedSetup
-import app.plugbrain.android.datastore.setBlockInterval
-import app.plugbrain.android.datastore.setChallengeOnAppOpen
+import app.plugbrain.android.datastore.setAppLimit
 import app.plugbrain.android.datastore.setSelectedMinimalDifficulty
+import app.plugbrain.android.habits.epochDay
+import app.plugbrain.android.repository.ChallengeSource
 import app.plugbrain.android.repository.PermissionsRepository
 import app.plugbrain.android.repository.model.PermissionsState
+import app.plugbrain.android.util.startOfDay
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,7 +31,7 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 
 // TODO Create a separate constants file
-private const val ONE_MINUTE = 60_000
+private const val ONE_MINUTE = 60_000L
 
 class MainScreenViewModel(
   private val installedAppsRepository: InstalledAppsRepository,
@@ -34,6 +39,8 @@ class MainScreenViewModel(
   private val dataStore: DataStore<Preferences>,
   private val appsUsageStats: AppsUsageStats,
   private val challengeFactory: ChallengeFactory,
+  /** Where the gate's challenges come from, for the highest level; math's when null. */
+  private val challengeSource: ChallengeSource? = null,
 ) : ViewModel() {
   private val _mainScreenState: MutableStateFlow<MainScreenState?> = MutableStateFlow(null)
   val mainScreenState: StateFlow<MainScreenState?> = _mainScreenState
@@ -58,31 +65,43 @@ class MainScreenViewModel(
         permissionsRepository.getPermissions(),
         dataStore.getUserSettings(),
         dataStore.getTimestamps(),
-        dataStore.getBlockAppsToggle(),
+        dataStore.getAppLimits().combine(dataStore.getAppUnlocks(), ::Pair),
         installedAppsRepository.getInstalledApps(),
-      ) { permissions, settings, timestamps, isBlocked, installedApps ->
+      ) { permissions, settings, timestamps, (limits, unlocks), installedApps ->
         val now = System.currentTimeMillis()
-        val usedMinutes = appsUsageStats.getTotalAppsUsageDuration(
-          startTime = usageCountedSince(timestamps.lastBlock, timestamps.lastUnblock, now),
+        val today = epochDay(now)
+        val usedMillis = appsUsageStats.getUsagePerPackage(
+          startTime = startOfDay(now),
           endTime = now,
           filterPackages = settings.distractiveApps,
         )
+        val blockedApps = installedApps.filter { it.packageName in settings.distractiveApps }
+        val appsToday = blockedApps.mapNotNull { app ->
+          val limit = limits[app.packageName] ?: return@mapNotNull null
+          val appUnlocks = unlocks[app.packageName]?.takeIf { it.day == today }
+          AppToday(
+            app = app,
+            limit = limit,
+            usedMinutes = (usedMillis[app.packageName] ?: 0L) / ONE_MINUTE,
+            allowedMinutes = LimitRules.allowedMinutes(limit, appUnlocks, today),
+            unlocks = appUnlocks?.count ?: 0,
+          )
+        }
         MainScreenState(
           status = dashboardStatus(
             permissions = permissions,
-            hasBlockedApps = settings.distractiveApps.isNotEmpty(),
-            isBlocked = isBlocked == true,
-            usedMinutes = usedMinutes,
+            appsToday = appsToday,
             awayMinutes = timestamps.lastUsage?.takeIf { it > 0 }?.let { (now - it) / ONE_MINUTE },
-            blockInterval = settings.blockInterval,
+            dailyLimit = DEFAULT_DAILY_LIMIT_MINUTES,
             challengeLevel = settings.currentDifficultyLevel,
-            maxChallengeLevel = challengeFactory.maxDifficulty(),
+            maxChallengeLevel = challengeSource?.maxDifficulty() ?: challengeFactory.maxDifficulty(),
           ),
-          blockedApps = installedApps.filter { it.packageName in settings.distractiveApps },
+          blockedApps = blockedApps,
+          appsToday = appsToday,
           blockInterval = settings.blockInterval,
-          challengeOnAppOpen = settings.challengeOnAppOpen,
           minDifficulty = settings.selectedMinimalDifficulty,
           isBatteryOptimized = !permissions.batteryOptimizationExemption,
+          needsBackgroundPopups = !permissions.backgroundPopups,
         )
       }.collect {
         _mainScreenState.value = it
@@ -90,11 +109,10 @@ class MainScreenViewModel(
     }
   }
 
-  /** Saves when to challenge the user; the dashboard picks it up from the settings flow. */
-  fun updateChallengeTiming(interval: Int, challengeOnAppOpen: Boolean) {
+  /** Saves an app's daily limit and minutes per unlock; the dashboard picks it up from the settings flow. */
+  fun updateAppLimit(packageName: String, limit: AppLimit) {
     viewModelScope.launch {
-      dataStore.setBlockInterval(interval)
-      dataStore.setChallengeOnAppOpen(challengeOnAppOpen)
+      dataStore.setAppLimit(packageName, limit)
     }
   }
 

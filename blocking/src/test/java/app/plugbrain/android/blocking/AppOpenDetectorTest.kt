@@ -62,23 +62,4 @@ class AppOpenDetectorTest {
     fun `opening an app that is not distractive is not an open`() {
         assertFalse(detector.isAppOpening("com.calendar", distractiveApps))
     }
-
-    @Test
-    fun `an open is challenged when no challenge was ever solved`() {
-        assertTrue(isOpenChallengeDue(lastUnblock = null, blockIntervalMinutes = 5, now = 1_000L))
-    }
-
-    @Test
-    fun `an open is not challenged within the block interval of a solve`() {
-        val solvedAt = 1_000_000L
-
-        assertFalse(isOpenChallengeDue(solvedAt, blockIntervalMinutes = 5, now = solvedAt + 4 * 60_000L))
-    }
-
-    @Test
-    fun `an open is challenged once the block interval has passed since a solve`() {
-        val solvedAt = 1_000_000L
-
-        assertTrue(isOpenChallengeDue(solvedAt, blockIntervalMinutes = 5, now = solvedAt + 5 * 60_000L))
-    }
 }

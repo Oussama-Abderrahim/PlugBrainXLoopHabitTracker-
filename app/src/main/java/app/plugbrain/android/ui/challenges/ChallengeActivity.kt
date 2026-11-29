@@ -50,6 +50,9 @@ class ChallengeActivity : ComponentActivity() {
 
     private val leftFullScreenEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
+    /** The package of the app the gate is for, which finishing the challenge unlocks. */
+    const val EXTRA_PACKAGE = "app.plugbrain.android.extra.PACKAGE"
+
     /** Emits when the challenge was put in split screen or a pop-up window, and closed itself. */
     val leftFullScreen: SharedFlow<Unit> = leftFullScreenEvents
   }
@@ -74,14 +77,14 @@ class ChallengeActivity : ComponentActivity() {
     addOnMultiWindowModeChangedListener { info ->
       if (info.isInMultiWindowMode) leaveSplitScreen()
     }
-    challengeViewModel.generateChallenge()
+    challengeViewModel.generateChallenge(intent.getStringExtra(EXTRA_PACKAGE))
 
     enableEdgeToEdge()
     setContent {
       // Brand colors rather than the wallpaper's, so the screen matches the design in both themes.
       PlugBrainTheme(dynamicColor = false) {
         val challenge by challengeViewModel.challenge.collectAsState()
-        val blockInterval by challengeViewModel.blockInterval.collectAsState()
+        val unlockMinutes by challengeViewModel.unlockMinutes.collectAsState()
         val habitProgress by challengeViewModel.habitProgress.collectAsState()
         challenge?.let {
           when (it) {
@@ -90,7 +93,7 @@ class ChallengeActivity : ComponentActivity() {
                 modifier = Modifier.fillMaxSize(),
                 challenge = it,
                 progress = progress,
-                unlockMinutes = blockInterval,
+                unlockMinutes = unlockMinutes,
                 onStep = challengeViewModel::stepHabit,
                 onUnlockApp = {
                   challengeViewModel.unblockApps(onUnblocked = ::finishAndRemoveTask)
@@ -101,7 +104,7 @@ class ChallengeActivity : ComponentActivity() {
             is NumericalChallenge -> NumericalChallengeScreen(
               modifier = Modifier.fillMaxSize(),
               challenge = it,
-              unlockMinutes = blockInterval,
+              unlockMinutes = unlockMinutes,
               onUnlockApp = {
                 // Removes the task too, so the solved challenge can't be reopened from recents.
                 challengeViewModel.unblockApps(onUnblocked = ::finishAndRemoveTask)

@@ -37,7 +37,7 @@ object LoopHabitsCsv {
   private inline fun <reified T : Enum<T>> enumOrNull(name: String): T? =
     enumValues<T>().firstOrNull { it.name.equals(name, ignoreCase = true) }
 
-  private const val BYTE_ORDER_MARK = "﻿"
+  private const val BYTE_ORDER_MARK = "\uFEFF"
   private const val NAME = "Name"
   private const val TYPE = "Type"
   private const val QUESTION = "Question"

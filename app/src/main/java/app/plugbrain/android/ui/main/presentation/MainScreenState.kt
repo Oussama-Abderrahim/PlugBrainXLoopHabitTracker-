@@ -1,18 +1,38 @@
 package app.plugbrain.android.ui.main.presentation
 
 import app.plugbrain.android.appsusage.model.InstalledApp
+import app.plugbrain.android.blocking.AppLimit
 import app.plugbrain.android.repository.model.PermissionsState
 
 data class MainScreenState(
   val status: DashboardStatus,
   val blockedApps: List<InstalledApp> = emptyList(),
+  /** Today's use and limit of each blocked app, in the order of [blockedApps]. */
+  val appsToday: List<AppToday> = emptyList(),
   val blockInterval: Int,
-  /** Opening a blocked app is challenged too, not only [blockInterval] minutes of use. */
-  val challengeOnAppOpen: Boolean = false,
   val minDifficulty: Int,
   /** True while Android may stop PlugBrain in the background to save battery; granting it is optional. */
   val isBatteryOptimized: Boolean = false,
+  /** True on a Xiaomi phone that won't let the gate open from the background. */
+  val needsBackgroundPopups: Boolean = false,
 )
+
+/**
+ * One blocked app's day: [usedMinutes] of the [allowedMinutes] that its [limit] and the [unlocks]
+ * done today allow.
+ */
+data class AppToday(
+  val app: InstalledApp,
+  val limit: AppLimit,
+  val usedMinutes: Long,
+  val allowedMinutes: Long,
+  val unlocks: Int = 0,
+) {
+  /** Over its allowance: the next open asks for a habit. */
+  val isLocked: Boolean get() = usedMinutes >= allowedMinutes
+
+  val usedFraction: Float get() = if (allowedMinutes > 0) (usedMinutes.toFloat() / allowedMinutes).coerceIn(0f, 1f) else 1f
+}
 
 /** A permission PlugBrain can't block apps without. */
 enum class RequiredPermission {
@@ -30,27 +50,29 @@ sealed interface DashboardStatus {
   /** [awayMinutes] is null when no blocked app was ever opened. */
   data class AppsLocked(val awayMinutes: Long?, val challengeLevel: Int) : DashboardStatus
 
+  /** Today, across the blocked apps: [usedMinutes] of the [allowedMinutes] their limits allow. */
   data class Active(
     val usedMinutes: Long,
-    val blockInterval: Int,
+    val allowedMinutes: Long,
     val nextChallengeLevel: Int,
     val maxChallengeLevel: Int,
   ) : DashboardStatus {
-    val minutesLeft: Long get() = (blockInterval - usedMinutes).coerceAtLeast(0)
+    val minutesLeft: Long get() = (allowedMinutes - usedMinutes).coerceAtLeast(0)
 
-    val usedFraction: Float get() = if (blockInterval > 0) (usedMinutes.toFloat() / blockInterval).coerceIn(0f, 1f) else 0f
+    val usedFraction: Float get() = if (allowedMinutes > 0) (usedMinutes.toFloat() / allowedMinutes).coerceIn(0f, 1f) else 0f
   }
 }
 
-/** The first match wins: a missing permission, then no apps to block, then locked, then on. */
+/**
+ * The first match wins: a missing permission, then no apps to block, then every app locked, then on.
+ * The minutes add up today's use of every blocked app, each counted up to its allowance.
+ */
 @Suppress("LongParameterList") // A pure mapping of the dashboard inputs, kept flat so tests can set each one.
 internal fun dashboardStatus(
   permissions: PermissionsState,
-  hasBlockedApps: Boolean,
-  isBlocked: Boolean,
-  usedMinutes: Long,
+  appsToday: List<AppToday>,
   awayMinutes: Long?,
-  blockInterval: Int,
+  dailyLimit: Int,
   challengeLevel: Int,
   maxChallengeLevel: Int,
 ): DashboardStatus {
@@ -62,8 +84,13 @@ internal fun dashboardStatus(
   }
   return when {
     missingPermission != null -> DashboardStatus.Paused(missingPermission)
-    !hasBlockedApps -> DashboardStatus.NothingToBlock(blockInterval)
-    isBlocked -> DashboardStatus.AppsLocked(awayMinutes, challengeLevel)
-    else -> DashboardStatus.Active(usedMinutes, blockInterval, challengeLevel, maxChallengeLevel)
+    appsToday.isEmpty() -> DashboardStatus.NothingToBlock(dailyLimit)
+    appsToday.all { it.isLocked } -> DashboardStatus.AppsLocked(awayMinutes, challengeLevel)
+    else -> DashboardStatus.Active(
+      usedMinutes = appsToday.sumOf { minOf(it.usedMinutes, it.allowedMinutes) },
+      allowedMinutes = appsToday.sumOf { it.allowedMinutes },
+      nextChallengeLevel = challengeLevel,
+      maxChallengeLevel = maxChallengeLevel,
+    )
   }
 }

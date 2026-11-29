@@ -3,6 +3,7 @@ package app.plugbrain.android.repository
 import android.app.AppOpsManager
 import android.content.Context
 import android.content.Context.POWER_SERVICE
+import android.os.Build
 import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
@@ -23,6 +24,7 @@ class PermissionsRepository(private val context: Context) {
       isUsageStatsPermissionGranted(),
       isBatteryOptimizationExempted(),
       isSystemAlertWindow(),
+      isBackgroundPopupAllowed(),
     )
     emit(state)
   }.flowOn(Dispatchers.IO)
@@ -47,4 +49,30 @@ class PermissionsRepository(private val context: Context) {
   }
 
   private fun isSystemAlertWindow(): Boolean = Settings.canDrawOverlays(context)
+
+  /**
+   * Xiaomi adds its own permission, "Display pop-up windows while running in the background", that
+   * blocks activities started from the background even with the overlay permission. Android has no
+   * public API for it, so its app op is read by number; anywhere it can't be read counts as allowed.
+   */
+  private fun isBackgroundPopupAllowed(): Boolean {
+    if (!Build.MANUFACTURER.equals(XIAOMI, ignoreCase = true)) return true
+    return runCatching {
+      val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+      val checkOp = AppOpsManager::class.java.getMethod(
+        "checkOpNoThrow",
+        Int::class.javaPrimitiveType,
+        Int::class.javaPrimitiveType,
+        String::class.java,
+      )
+      checkOp.invoke(appOps, MIUI_OP_BACKGROUND_START_ACTIVITY, Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED
+    }.getOrDefault(true)
+  }
+
+  private companion object {
+    const val XIAOMI = "Xiaomi"
+
+    // MIUI's app op for "Display pop-up windows while running in the background".
+    const val MIUI_OP_BACKGROUND_START_ACTIVITY = 10021
+  }
 }

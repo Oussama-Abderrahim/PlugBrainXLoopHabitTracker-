@@ -5,7 +5,9 @@ import androidx.compose.runtime.Composable
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import app.plugbrain.android.appsusage.model.InstalledApp
+import app.plugbrain.android.blocking.AppLimit
 import app.plugbrain.android.ui.main.compose.MainScreen
+import app.plugbrain.android.ui.main.presentation.AppToday
 import app.plugbrain.android.ui.main.presentation.DashboardStatus
 import app.plugbrain.android.ui.main.presentation.MainScreenState
 import app.plugbrain.android.ui.main.presentation.RequiredPermission
@@ -75,11 +77,27 @@ class MainScreenScreenshotTest {
 
     private val active =
         DashboardStatus.Active(
-            usedMinutes = 4,
-            blockInterval = 15,
+            usedMinutes = 22,
+            allowedMinutes = 60,
             nextChallengeLevel = 4,
             maxChallengeLevel = 15,
         )
+
+    // Three apps under, at and past their limit with an unlock, like a real day.
+    private fun appsToday(appCount: Int): List<AppToday> =
+        listOf(
+            Triple(12L, 30L, 0),
+            Triple(15L, 15L, 0),
+            Triple(44L, 45L, 1),
+        ).take(appCount).mapIndexed { index, (used, allowed, unlocks) ->
+            AppToday(
+                app = InstalledApp("App $index", "com.example.app$index", ColorDrawable(appColors[index])),
+                limit = AppLimit(dailyLimitMinutes = if (index == 2) 30 else allowed.toInt(), unlockMinutes = 15),
+                usedMinutes = used,
+                allowedMinutes = allowed,
+                unlocks = unlocks,
+            )
+        }
 
     @Composable
     private fun mainScreen(
@@ -101,12 +119,13 @@ class MainScreenScreenshotTest {
                                     icon = ColorDrawable(appColors[it % appColors.size]),
                                 )
                             },
+                        appsToday = if (status is DashboardStatus.Active) appsToday(appCount) else emptyList(),
                         blockInterval = 15,
                         minDifficulty = 0,
                         isBatteryOptimized = isBatteryOptimized,
                     ),
                 onAppsClick = {},
-                onBlockIntervalClick = {},
+                onAppLimitClick = {},
                 onMinDifficultyClick = {},
                 onBatteryOptimizationClick = {},
                 onTurnBackOn = {},

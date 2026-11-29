@@ -45,6 +45,27 @@ fun Context.openAccessibilitySettings() {
   )
 }
 
+// Xiaomi's own permission page for PlugBrain, where "Display pop-up windows while running in the
+// background" is. Versions without it get Android's app info page, which links to it.
+fun Context.openXiaomiPermissionSettings() {
+  try {
+    startActivity(
+      Intent("miui.intent.action.APP_PERM_EDITOR").apply {
+        setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity")
+        putExtra("extra_pkgname", packageName)
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+      },
+    )
+  } catch (e: ActivityNotFoundException) {
+    Timber.d(e, "No Xiaomi permission editor, opening app info")
+    startActivity(
+      Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()).apply {
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+      },
+    )
+  }
+}
+
 // Play allows this direct request for apps whose core feature breaks under battery optimization:
 // PlugBrain has to keep running in the background to block apps.
 @SuppressLint("BatteryLife")

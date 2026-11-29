@@ -20,6 +20,7 @@ import app.plugbrain.android.habits.epochDay
 import app.plugbrain.android.repository.HabitChallengeRepository
 import app.plugbrain.android.repository.HabitRepository
 import app.plugbrain.android.repository.MathChallengeRepository
+import app.plugbrain.android.testing.RecordingAppUnlocks
 import app.plugbrain.android.testing.ViewModelTestRule
 import app.plugbrain.android.testing.awaitMatching
 import app.plugbrain.android.ui.challenges.presentation.ArithChallengeViewModel
@@ -66,7 +67,7 @@ class HabitChallengeViewModelTest {
                 clock = clock,
                 picker = HabitPicker(Random(seed = 1)),
             )
-        viewModel = rule.cleared(ArithChallengeViewModel(dataStore, repository, clock))
+        viewModel = rule.cleared(ArithChallengeViewModel(dataStore, repository, clock, RecordingAppUnlocks()))
         runBlocking<Unit> {
             dataStore.edit {
                 it[BLOCK_INTERVAL_KEY] = 5

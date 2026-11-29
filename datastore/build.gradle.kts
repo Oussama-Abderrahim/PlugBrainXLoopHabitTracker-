@@ -21,6 +21,8 @@ kotlin {
 
 dependencies {
     api(libs.androidx.datastore.preferences.core)
+    // Saves the blocking rules' own types: each app's limit and today's unlocks.
+    api(project(":blocking"))
 
     testImplementation(libs.junit)
 }

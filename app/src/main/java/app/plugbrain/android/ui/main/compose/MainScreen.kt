@@ -15,7 +15,7 @@ import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Psychology
-import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,11 +40,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import app.plugbrain.android.R
+import app.plugbrain.android.ui.applimits.AppLimitItem
 import app.plugbrain.android.ui.designsystem.components.card.PlugStatusCard
 import app.plugbrain.android.ui.designsystem.components.card.PlugStatusCardNotice
 import app.plugbrain.android.ui.designsystem.components.card.PlugStatusCardVariant
 import app.plugbrain.android.ui.designsystem.components.listitem.PlugAppIconStack
 import app.plugbrain.android.ui.designsystem.components.listitem.PlugNavigationListItem
+import app.plugbrain.android.ui.main.presentation.AppToday
 import app.plugbrain.android.ui.main.presentation.DashboardStatus
 import app.plugbrain.android.ui.main.presentation.MainScreenState
 import app.plugbrain.android.ui.main.presentation.RequiredPermission
@@ -59,12 +61,13 @@ import app.plugbrain.android.ui.mindifficulty.difficultyLevelText
 fun MainScreen(
   state: MainScreenState?,
   onAppsClick: () -> Unit,
-  onBlockIntervalClick: () -> Unit,
+  onAppLimitClick: (AppToday) -> Unit,
   onMinDifficultyClick: () -> Unit,
   onBatteryOptimizationClick: () -> Unit,
   onTurnBackOn: (RequiredPermission) -> Unit,
   onAboutClick: () -> Unit,
   modifier: Modifier = Modifier,
+  onBackgroundPopupsClick: () -> Unit = {},
 ) {
   Scaffold(
     modifier = modifier.fillMaxSize(),
@@ -100,15 +103,17 @@ fun MainScreen(
       ) {
         StatusCard(
           status = state.status,
-          isBatteryOptimized = state.isBatteryOptimized,
+          notice = backgroundPopupsNotice(state.needsBackgroundPopups, onBackgroundPopupsClick)
+            ?: batteryNotice(state.isBatteryOptimized, onBatteryOptimizationClick),
           onAppsClick = onAppsClick,
-          onBatteryOptimizationClick = onBatteryOptimizationClick,
           onTurnBackOn = onTurnBackOn,
         )
+        if (state.appsToday.isNotEmpty()) {
+          DailyLimitsSection(appsToday = state.appsToday, onAppLimitClick = onAppLimitClick)
+        }
         SetupSection(
           state = state,
           onAppsClick = onAppsClick,
-          onBlockIntervalClick = onBlockIntervalClick,
           onMinDifficultyClick = onMinDifficultyClick,
         )
       }
@@ -119,23 +124,21 @@ fun MainScreen(
 @Composable
 private fun StatusCard(
   status: DashboardStatus,
-  isBatteryOptimized: Boolean,
+  notice: (@Composable () -> Unit)?,
   onAppsClick: () -> Unit,
-  onBatteryOptimizationClick: () -> Unit,
   onTurnBackOn: (RequiredPermission) -> Unit,
 ) {
   val modifier = Modifier.fillMaxWidth()
-  val batteryNotice = batteryNotice(isBatteryOptimized, onBatteryOptimizationClick)
   when (status) {
     is DashboardStatus.Active -> PlugStatusCard(
       label = stringResource(R.string.dashboard_active),
       icon = Icons.Rounded.Psychology,
       headline = stringResource(R.string.dashboard_minutes_short, status.minutesLeft),
-      headlineSupportingText = stringResource(R.string.dashboard_minutes_left),
+      headlineSupportingText = stringResource(R.string.dashboard_minutes_left_today),
       progress = status.usedFraction,
       body = stringResource(R.string.dashboard_next_challenge_level, status.nextChallengeLevel, status.maxChallengeLevel),
       modifier = modifier,
-      notice = batteryNotice,
+      notice = notice,
     )
     is DashboardStatus.AppsLocked -> PlugStatusCard(
       label = stringResource(R.string.dashboard_apps_locked),
@@ -143,7 +146,7 @@ private fun StatusCard(
       headline = status.awayMinutes?.let { stringResource(R.string.dashboard_away, shortDuration(it)) },
       body = stringResource(R.string.dashboard_unlock_level, status.challengeLevel),
       modifier = modifier,
-      notice = batteryNotice,
+      notice = notice,
     )
     is DashboardStatus.Paused -> PlugStatusCard(
       label = stringResource(R.string.dashboard_paused),
@@ -171,10 +174,28 @@ private fun StatusCard(
       actionText = stringResource(R.string.dashboard_choose_apps),
       onAction = onAppsClick,
       modifier = modifier,
-      notice = batteryNotice,
+      notice = notice,
     )
   }
 }
+
+/**
+ * A Xiaomi phone blocks the gate from opening until this is allowed, so it comes before the battery
+ * notice.
+ */
+private fun backgroundPopupsNotice(needed: Boolean, onClick: () -> Unit): (@Composable () -> Unit)? =
+  if (needed) {
+    {
+      PlugStatusCardNotice(
+        title = stringResource(R.string.dashboard_popups_title),
+        description = stringResource(R.string.dashboard_popups_description),
+        icon = Icons.Rounded.Security,
+        onClick = onClick,
+      )
+    }
+  } else {
+    null
+  }
 
 /**
  * Optional, so it only shows until the user lets PlugBrain run in the background. A paused card
@@ -194,22 +215,40 @@ private fun batteryNotice(isBatteryOptimized: Boolean, onClick: () -> Unit): (@C
     null
   }
 
+/** Today's use of each blocked app against its limit; a tap edits that app's limits. */
+@Composable
+private fun DailyLimitsSection(
+  appsToday: List<AppToday>,
+  onAppLimitClick: (AppToday) -> Unit,
+) {
+  Column {
+    SectionTitle(stringResource(R.string.dashboard_daily_limits))
+    appsToday.forEach { day ->
+      AppLimitItem(day = day, icon = appIconPainter(day.app.icon), onClick = { onAppLimitClick(day) })
+    }
+  }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+  Text(
+    text = text,
+    style = MaterialTheme.typography.titleMedium,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    modifier = Modifier
+      .padding(bottom = 4.dp)
+      .semantics { heading() },
+  )
+}
+
 @Composable
 private fun SetupSection(
   state: MainScreenState,
   onAppsClick: () -> Unit,
-  onBlockIntervalClick: () -> Unit,
   onMinDifficultyClick: () -> Unit,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Text(
-      text = stringResource(R.string.dashboard_your_setup),
-      style = MaterialTheme.typography.titleMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier
-        .padding(bottom = 4.dp)
-        .semantics { heading() },
-    )
+    SectionTitle(stringResource(R.string.dashboard_your_setup))
     if (state.blockedApps.isEmpty()) {
       PlugNavigationListItem(
         title = stringResource(R.string.dashboard_blocked_apps_title),
@@ -235,16 +274,6 @@ private fun SetupSection(
         },
       )
     }
-    PlugNavigationListItem(
-      title = stringResource(R.string.dashboard_challenges),
-      description = pluralStringResource(
-        if (state.challengeOnAppOpen) R.plurals.dashboard_challenges_on_open else R.plurals.dashboard_challenges_every,
-        state.blockInterval,
-        state.blockInterval,
-      ),
-      icon = Icons.Rounded.Schedule,
-      onClick = onBlockIntervalClick,
-    )
     PlugNavigationListItem(
       title = stringResource(R.string.dashboard_min_difficulty),
       description = difficultyLevelText(state.minDifficulty),

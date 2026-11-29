@@ -97,7 +97,6 @@
     <string name="onboarding_preferences_cta">सेटअप पूरा करें</string>
     <string name="dashboard_active">PlugBrain चालू है</string>
     <string name="dashboard_minutes_short">%d मिनट</string>
-    <string name="dashboard_minutes_left">अगली चुनौती से पहले बाकी</string>
     <string name="dashboard_next_challenge_level">अगली चुनौती: लेवल %1$d / %2$d</string>
     <string name="dashboard_apps_locked">ऐप्स लॉक हैं</string>
     <string name="dashboard_away">दूर रहे: %s</string>
@@ -121,28 +120,9 @@
         <item quantity="one">%d ऐप ब्लॉक है</item>
         <item quantity="other">%d ऐप्स ब्लॉक हैं</item>
     </plurals>
-    <string name="dashboard_challenges">चुनौतियां</string>
-    <plurals name="dashboard_challenges_every">
-        <item quantity="one">हर %d मिनट</item>
-        <item quantity="other">हर %d मिनट</item>
-    </plurals>
-    <plurals name="dashboard_challenges_on_open">
-        <item quantity="one">खोलते ही, फिर हर %d मिनट</item>
-        <item quantity="other">खोलते ही, फिर हर %d मिनट</item>
-    </plurals>
     <string name="dashboard_min_difficulty">न्यूनतम कठिनाई</string>
     <string name="dashboard_min_difficulty_preset">%1$s · लेवल %2$d</string>
     <string name="dashboard_min_difficulty_level">लेवल %d</string>
-    <string name="block_interval_sheet_title">चुनौती कब मिले</string>
-    <string name="block_interval_sheet_description">PlugBrain के चुनौती देने से पहले आप अपने ब्लॉक किए गए ऐप्स कितनी देर इस्तेमाल कर सकते हैं।</string>
-    <string name="block_interval_sheet_slider_label">चुनौतियों के बीच का समय</string>
-    <string name="block_interval_sheet_on_open">ऐप खोलने पर भी</string>
-    <string name="block_interval_sheet_on_open_description">ध्यान भटकाने वाला ऐप खुलने से पहले भी एक चुनौती हल करें।</string>
-    <plurals name="block_interval_sheet_value">
-        <item quantity="one">%d मिनट</item>
-        <item quantity="other">%d मिनट</item>
-    </plurals>
-    <string name="block_interval_sheet_save">सेव करें</string>
     <string name="min_difficulty_sheet_description">चुनौतियां इसी लेवल से शुरू होती हैं, और आप ब्लॉक किए गए ऐप्स जितनी देर इस्तेमाल करते हैं, वे उतनी मुश्किल होती जाती हैं।</string>
     <string name="min_difficulty_sheet_example">उदाहरण के लिए</string>
     <string name="min_difficulty_sheet_save">सेव करें</string>

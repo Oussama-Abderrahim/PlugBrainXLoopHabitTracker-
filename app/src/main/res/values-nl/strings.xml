@@ -97,7 +97,6 @@
     <string name="onboarding_preferences_cta">Instellen voltooien</string>
     <string name="dashboard_active">PlugBrain staat aan</string>
     <string name="dashboard_minutes_short">%d min</string>
-    <string name="dashboard_minutes_left">tot de volgende uitdaging</string>
     <string name="dashboard_next_challenge_level">Volgende uitdaging: niveau %1$d van %2$d</string>
     <string name="dashboard_apps_locked">Apps vergrendeld</string>
     <string name="dashboard_away">Al %s weg</string>
@@ -121,28 +120,9 @@
         <item quantity="one">%d geblokkeerde app</item>
         <item quantity="other">%d geblokkeerde apps</item>
     </plurals>
-    <string name="dashboard_challenges">Uitdagingen</string>
-    <plurals name="dashboard_challenges_every">
-        <item quantity="one">Elke minuut</item>
-        <item quantity="other">Elke %d min</item>
-    </plurals>
-    <plurals name="dashboard_challenges_on_open">
-        <item quantity="one">Bij openen, daarna elke minuut</item>
-        <item quantity="other">Bij openen, daarna elke %d min</item>
-    </plurals>
     <string name="dashboard_min_difficulty">Minimale moeilijkheid</string>
     <string name="dashboard_min_difficulty_preset">%1$s · niveau %2$d</string>
     <string name="dashboard_min_difficulty_level">Niveau %d</string>
-    <string name="block_interval_sheet_title">Wanneer je een uitdaging krijgt</string>
-    <string name="block_interval_sheet_description">Hoe lang je je geblokkeerde apps kunt gebruiken voordat PlugBrain je een uitdaging geeft.</string>
-    <string name="block_interval_sheet_slider_label">Tijd tussen uitdagingen</string>
-    <string name="block_interval_sheet_on_open">Ook bij het openen van een app</string>
-    <string name="block_interval_sheet_on_open_description">Los ook een uitdaging op voordat een afleidende app opent.</string>
-    <plurals name="block_interval_sheet_value">
-        <item quantity="one">%d minuut</item>
-        <item quantity="other">%d minuten</item>
-    </plurals>
-    <string name="block_interval_sheet_save">Opslaan</string>
     <string name="min_difficulty_sheet_description">Uitdagingen beginnen op dit niveau en worden moeilijker naarmate je je geblokkeerde apps langer gebruikt.</string>
     <string name="min_difficulty_sheet_example">Bijvoorbeeld</string>
     <string name="min_difficulty_sheet_save">Opslaan</string>

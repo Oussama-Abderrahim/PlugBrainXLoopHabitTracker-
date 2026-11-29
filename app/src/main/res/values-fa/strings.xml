@@ -97,7 +97,6 @@
     <string name="onboarding_preferences_cta">پایان راه‌اندازی</string>
     <string name="dashboard_active">PlugBrain روشن است</string>
     <string name="dashboard_minutes_short">%d دقیقه</string>
-    <string name="dashboard_minutes_left">تا چالش بعدی مانده</string>
     <string name="dashboard_next_challenge_level">چالش بعدی: سطح %1$d از %2$d</string>
     <string name="dashboard_apps_locked">برنامه‌ها قفل‌اند</string>
     <string name="dashboard_away">%s دور بوده‌ای</string>
@@ -121,28 +120,9 @@
         <item quantity="one">%d برنامهٔ مسدود</item>
         <item quantity="other">%d برنامهٔ مسدود</item>
     </plurals>
-    <string name="dashboard_challenges">چالش‌ها</string>
-    <plurals name="dashboard_challenges_every">
-        <item quantity="one">هر %d دقیقه</item>
-        <item quantity="other">هر %d دقیقه</item>
-    </plurals>
-    <plurals name="dashboard_challenges_on_open">
-        <item quantity="one">هنگام باز شدن، و بعد هر %d دقیقه</item>
-        <item quantity="other">هنگام باز شدن، و بعد هر %d دقیقه</item>
-    </plurals>
     <string name="dashboard_min_difficulty">حداقل سختی</string>
     <string name="dashboard_min_difficulty_preset">%1$s · سطح %2$d</string>
     <string name="dashboard_min_difficulty_level">سطح %d</string>
-    <string name="block_interval_sheet_title">چالش کی ظاهر شود</string>
-    <string name="block_interval_sheet_description">مدت زمانی که می‌توانی از برنامه‌های مسدودت استفاده کنی، پیش از اینکه PlugBrain چالشی جلویت بگذارد.</string>
-    <string name="block_interval_sheet_slider_label">فاصلهٔ بین چالش‌ها</string>
-    <string name="block_interval_sheet_on_open">هنگام باز کردن برنامه هم</string>
-    <string name="block_interval_sheet_on_open_description">قبل از باز شدن یک برنامهٔ حواس‌پرت‌کن هم یک چالش حل کن.</string>
-    <plurals name="block_interval_sheet_value">
-        <item quantity="one">%d دقیقه</item>
-        <item quantity="other">%d دقیقه</item>
-    </plurals>
-    <string name="block_interval_sheet_save">ذخیره</string>
     <string name="min_difficulty_sheet_description">چالش‌ها از این سطح شروع می‌شوند و هرچه بیشتر از برنامه‌های مسدودت استفاده کنی، سخت‌تر می‌شوند.</string>
     <string name="min_difficulty_sheet_example">برای مثال</string>
     <string name="min_difficulty_sheet_save">ذخیره</string>

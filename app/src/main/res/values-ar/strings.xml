@@ -118,7 +118,6 @@
     <string name="onboarding_preferences_cta">إنهاء الإعداد</string>
     <string name="dashboard_active">PlugBrain يعمل</string>
     <string name="dashboard_minutes_short">%d د</string>
-    <string name="dashboard_minutes_left">متبقية قبل التحدي التالي</string>
     <string name="dashboard_next_challenge_level">التحدي التالي: المستوى %1$d من %2$d</string>
     <string name="dashboard_apps_locked">التطبيقات مقفلة</string>
     <string name="dashboard_away">ابتعدت منذ %s</string>
@@ -150,40 +149,9 @@
         <item quantity="many">%d تطبيقًا محظورًا</item>
         <item quantity="other">%d تطبيق محظور</item>
     </plurals>
-    <string name="dashboard_challenges">التحديات</string>
-    <plurals name="dashboard_challenges_every">
-        <item quantity="zero">كل %d د</item>
-        <item quantity="one">كل %d د</item>
-        <item quantity="two">كل %d د</item>
-        <item quantity="few">كل %d د</item>
-        <item quantity="many">كل %d د</item>
-        <item quantity="other">كل %d د</item>
-    </plurals>
-    <plurals name="dashboard_challenges_on_open">
-        <item quantity="zero">عند الفتح، ثم كل %d د</item>
-        <item quantity="one">عند الفتح، ثم كل %d د</item>
-        <item quantity="two">عند الفتح، ثم كل %d د</item>
-        <item quantity="few">عند الفتح، ثم كل %d د</item>
-        <item quantity="many">عند الفتح، ثم كل %d د</item>
-        <item quantity="other">عند الفتح، ثم كل %d د</item>
-    </plurals>
     <string name="dashboard_min_difficulty">الحد الأدنى للصعوبة</string>
     <string name="dashboard_min_difficulty_preset">%1$s · المستوى %2$d</string>
     <string name="dashboard_min_difficulty_level">المستوى %d</string>
-    <string name="block_interval_sheet_title">متى يظهر لك التحدي</string>
-    <string name="block_interval_sheet_description">المدة التي يمكنك فيها استخدام تطبيقاتك المحظورة قبل أن يطلب PlugBrain تحديًا.</string>
-    <string name="block_interval_sheet_slider_label">الوقت بين التحديات</string>
-    <string name="block_interval_sheet_on_open">عند فتح التطبيق أيضًا</string>
-    <string name="block_interval_sheet_on_open_description">حُلّ تحديًا أيضًا قبل أن يُفتح تطبيق مشتت.</string>
-    <plurals name="block_interval_sheet_value">
-        <item quantity="zero">%d دقيقة</item>
-        <item quantity="one">دقيقة واحدة</item>
-        <item quantity="two">دقيقتان</item>
-        <item quantity="few">%d دقائق</item>
-        <item quantity="many">%d دقيقة</item>
-        <item quantity="other">%d دقيقة</item>
-    </plurals>
-    <string name="block_interval_sheet_save">حفظ</string>
     <string name="min_difficulty_sheet_description">تبدأ التحديات من هذا المستوى وتزداد صعوبة كلما واصلت استخدام تطبيقاتك المحظورة.</string>
     <string name="min_difficulty_sheet_example">على سبيل المثال</string>
     <string name="min_difficulty_sheet_save">حفظ</string>

@@ -96,7 +96,6 @@
     <string name="onboarding_preferences_cta">Einrichtung abschließen</string>
     <string name="dashboard_active">PlugBrain ist aktiv</string>
     <string name="dashboard_minutes_short">%d Min.</string>
-    <string name="dashboard_minutes_left">bis zur nächsten Aufgabe</string>
     <string name="dashboard_next_challenge_level">Nächste Aufgabe: Stufe %1$d von %2$d</string>
     <string name="dashboard_apps_locked">Apps gesperrt</string>
     <string name="dashboard_away">Seit %s weg</string>
@@ -120,28 +119,9 @@
         <item quantity="one">%d blockierte App</item>
         <item quantity="other">%d blockierte Apps</item>
     </plurals>
-    <string name="dashboard_challenges">Aufgaben</string>
-    <plurals name="dashboard_challenges_every">
-        <item quantity="one">Jede Minute</item>
-        <item quantity="other">Alle %d Min.</item>
-    </plurals>
-    <plurals name="dashboard_challenges_on_open">
-        <item quantity="one">Beim Öffnen, dann jede Minute</item>
-        <item quantity="other">Beim Öffnen, dann alle %d Min.</item>
-    </plurals>
     <string name="dashboard_min_difficulty">Mindestschwierigkeit</string>
     <string name="dashboard_min_difficulty_preset">%1$s · Stufe %2$d</string>
     <string name="dashboard_min_difficulty_level">Stufe %d</string>
-    <string name="block_interval_sheet_title">Wann du eine Aufgabe bekommst</string>
-    <string name="block_interval_sheet_description">Wie lange du deine blockierten Apps nutzen kannst, bevor PlugBrain dir eine Aufgabe stellt.</string>
-    <string name="block_interval_sheet_slider_label">Zeit zwischen den Aufgaben</string>
-    <string name="block_interval_sheet_on_open">Auch beim Öffnen einer App</string>
-    <string name="block_interval_sheet_on_open_description">Löse auch eine Aufgabe, bevor sich eine ablenkende App öffnet.</string>
-    <plurals name="block_interval_sheet_value">
-        <item quantity="one">%d Minute</item>
-        <item quantity="other">%d Minuten</item>
-    </plurals>
-    <string name="block_interval_sheet_save">Speichern</string>
     <string name="min_difficulty_sheet_description">Die Aufgaben beginnen auf dieser Stufe und werden schwieriger, je länger du deine blockierten Apps nutzt.</string>
     <string name="min_difficulty_sheet_example">Zum Beispiel</string>
     <string name="min_difficulty_sheet_save">Speichern</string>

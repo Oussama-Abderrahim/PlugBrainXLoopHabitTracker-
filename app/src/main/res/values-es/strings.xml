@@ -109,7 +109,6 @@
     <!-- Main screen (dashboard) -->
     <string name="dashboard_active">PlugBrain está activado</string>
     <string name="dashboard_minutes_short">%d min</string>
-    <string name="dashboard_minutes_left">hasta el próximo reto</string>
     <string name="dashboard_next_challenge_level">Próximo reto: nivel %1$d de %2$d</string>
     <string name="dashboard_apps_locked">Apps bloqueadas</string>
     <string name="dashboard_away">Llevas %s fuera</string>
@@ -136,32 +135,10 @@
         <item quantity="many">%d apps bloqueadas</item>
         <item quantity="other">%d apps bloqueadas</item>
     </plurals>
-    <string name="dashboard_challenges">Retos</string>
-    <plurals name="dashboard_challenges_every">
-        <item quantity="one">Cada minuto</item>
-        <item quantity="many">Cada %d min</item>
-        <item quantity="other">Cada %d min</item>
-    </plurals>
-    <plurals name="dashboard_challenges_on_open">
-        <item quantity="one">Al abrir y luego cada minuto</item>
-        <item quantity="many">Al abrir y luego cada %d min</item>
-        <item quantity="other">Al abrir y luego cada %d min</item>
-    </plurals>
     <string name="dashboard_min_difficulty">Dificultad mínima</string>
     <string name="dashboard_min_difficulty_preset">%1$s · nivel %2$d</string>
     <string name="dashboard_min_difficulty_level">Nivel %d</string>
     <!-- Challenges sheet -->
-    <string name="block_interval_sheet_title">Cuándo ponerte un reto</string>
-    <string name="block_interval_sheet_description">Cuánto tiempo puedes usar tus apps bloqueadas antes de que PlugBrain te ponga un reto.</string>
-    <string name="block_interval_sheet_slider_label">Tiempo entre retos</string>
-    <string name="block_interval_sheet_on_open">También al abrir una app</string>
-    <string name="block_interval_sheet_on_open_description">Resuelve también un reto antes de que se abra una app que te distrae.</string>
-    <plurals name="block_interval_sheet_value">
-        <item quantity="one">%d minuto</item>
-        <item quantity="many">%d minutos</item>
-        <item quantity="other">%d minutos</item>
-    </plurals>
-    <string name="block_interval_sheet_save">Guardar</string>
     <string name="min_difficulty_sheet_description">Los retos empiezan en este nivel y se vuelven más difíciles cuanto más sigues usando tus apps bloqueadas.</string>
     <string name="min_difficulty_sheet_example">Por ejemplo</string>
     <string name="min_difficulty_sheet_save">Guardar</string>

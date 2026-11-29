@@ -6,12 +6,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
-import app.plugbrain.android.ui.blockinterval.BlockIntervalSheet
+import app.plugbrain.android.blocking.AppLimit
+import app.plugbrain.android.ui.applimits.AppLimitSheet
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 import org.junit.Rule
 import org.junit.Test
 
-class BlockIntervalSheetScreenshotTest {
+class AppLimitSheetScreenshotTest {
     @get:Rule
     val paparazzi =
         Paparazzi(
@@ -20,34 +21,33 @@ class BlockIntervalSheetScreenshotTest {
         )
 
     @Test
-    fun blockIntervalSheetTest() {
+    fun appLimitSheetTest() {
         paparazzi.snapshotWithLargeFont {
-            blockIntervalSheet(blockInterval = 12, challengeOnAppOpen = true)
+            appLimitSheet(AppLimit(dailyLimitMinutes = 30, unlockMinutes = 10))
         }
     }
 
     @Test
-    fun blockIntervalSheetDarkTest() {
+    fun appLimitSheetDarkTest() {
         paparazzi.snapshot {
-            blockIntervalSheet(blockInterval = 1, darkTheme = true)
+            appLimitSheet(AppLimit(dailyLimitMinutes = 0, unlockMinutes = 5), darkTheme = true)
         }
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    private fun blockIntervalSheet(
-        blockInterval: Int,
-        challengeOnAppOpen: Boolean = false,
+    private fun appLimitSheet(
+        limit: AppLimit,
         darkTheme: Boolean = false,
     ) {
         PlugBrainTheme(dynamicColor = false, darkTheme = darkTheme) {
             // The sheet animates in, so a snapshot of its first frame is blank unless it's expanded first.
             val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
             LaunchedEffect(Unit) { sheetState.expand() }
-            BlockIntervalSheet(
-                blockInterval = blockInterval,
-                challengeOnAppOpen = challengeOnAppOpen,
-                onSave = { _, _ -> },
+            AppLimitSheet(
+                appName = "YouTube",
+                limit = limit,
+                onSave = {},
                 onDismiss = {},
                 sheetState = sheetState,
             )

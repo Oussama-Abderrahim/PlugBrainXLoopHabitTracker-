@@ -47,9 +47,10 @@ import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import app.plugbrain.android.R
 import app.plugbrain.android.appsusage.model.InstalledApp
+import app.plugbrain.android.blocking.AppLimit
 import app.plugbrain.android.challenges.addition.AdditionChallenge
 import app.plugbrain.android.repository.model.PermissionsState
-import app.plugbrain.android.ui.blockinterval.BlockIntervalSheet
+import app.plugbrain.android.ui.applimits.AppLimitSheet
 import app.plugbrain.android.ui.challenges.compose.NumericalChallengeScreen
 import app.plugbrain.android.ui.main.compose.MainScreen
 import app.plugbrain.android.ui.main.presentation.DashboardStatus
@@ -150,10 +151,10 @@ class StoreScreenshots {
                 // The sheet animates in, so a snapshot of its first frame is blank unless it's expanded first.
                 val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
                 LaunchedEffect(Unit) { sheetState.expand() }
-                BlockIntervalSheet(
-                    blockInterval = 15,
-                    challengeOnAppOpen = true,
-                    onSave = { _, _ -> },
+                AppLimitSheet(
+                    appName = "YouTube",
+                    limit = AppLimit(dailyLimitMinutes = 30, unlockMinutes = 10),
+                    onSave = {},
                     onDismiss = {},
                     sheetState = sheetState,
                 )
@@ -379,8 +380,8 @@ class StoreScreenshots {
     private fun dashboard(
         status: DashboardStatus =
             DashboardStatus.Active(
-                usedMinutes = 4,
-                blockInterval = 15,
+                usedMinutes = 22,
+                allowedMinutes = 60,
                 nextChallengeLevel = 4,
                 maxChallengeLevel = 15,
             ),
@@ -395,7 +396,7 @@ class StoreScreenshots {
                     isBatteryOptimized = false,
                 ),
             onAppsClick = {},
-            onBlockIntervalClick = {},
+            onAppLimitClick = {},
             onMinDifficultyClick = {},
             onBatteryOptimizationClick = {},
             onTurnBackOn = {},

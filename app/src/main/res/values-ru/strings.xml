@@ -106,7 +106,6 @@
     <string name="onboarding_preferences_cta">Завершить настройку</string>
     <string name="dashboard_active">PlugBrain включён</string>
     <string name="dashboard_minutes_short">%d мин</string>
-    <string name="dashboard_minutes_left">до следующей задачи</string>
     <string name="dashboard_next_challenge_level">Следующая задача: уровень %1$d из %2$d</string>
     <string name="dashboard_apps_locked">Приложения заблокированы</string>
     <string name="dashboard_away">Без приложений уже %s</string>
@@ -134,34 +133,9 @@
         <item quantity="many">%d заблокированных приложений</item>
         <item quantity="other">%d заблокированного приложения</item>
     </plurals>
-    <string name="dashboard_challenges">Задачи</string>
-    <plurals name="dashboard_challenges_every">
-        <item quantity="one">Каждую %d мин</item>
-        <item quantity="few">Каждые %d мин</item>
-        <item quantity="many">Каждые %d мин</item>
-        <item quantity="other">Каждые %d мин</item>
-    </plurals>
-    <plurals name="dashboard_challenges_on_open">
-        <item quantity="one">При открытии, затем каждую %d мин</item>
-        <item quantity="few">При открытии, затем каждые %d мин</item>
-        <item quantity="many">При открытии, затем каждые %d мин</item>
-        <item quantity="other">При открытии, затем каждые %d мин</item>
-    </plurals>
     <string name="dashboard_min_difficulty">Минимальная сложность</string>
     <string name="dashboard_min_difficulty_preset">%1$s · уровень %2$d</string>
     <string name="dashboard_min_difficulty_level">Уровень %d</string>
-    <string name="block_interval_sheet_title">Когда появляется задача</string>
-    <string name="block_interval_sheet_description">Сколько времени можно пользоваться заблокированными приложениями, прежде чем PlugBrain попросит решить задачу.</string>
-    <string name="block_interval_sheet_slider_label">Время между задачами</string>
-    <string name="block_interval_sheet_on_open">Также при открытии приложения</string>
-    <string name="block_interval_sheet_on_open_description">Реши задачу ещё и перед тем, как откроется отвлекающее приложение.</string>
-    <plurals name="block_interval_sheet_value">
-        <item quantity="one">%d минута</item>
-        <item quantity="few">%d минуты</item>
-        <item quantity="many">%d минут</item>
-        <item quantity="other">%d минуты</item>
-    </plurals>
-    <string name="block_interval_sheet_save">Сохранить</string>
     <string name="min_difficulty_sheet_description">Задачи начинаются с этого уровня и усложняются, чем дольше ты пользуешься заблокированными приложениями.</string>
     <string name="min_difficulty_sheet_example">Например</string>
     <string name="min_difficulty_sheet_save">Сохранить</string>

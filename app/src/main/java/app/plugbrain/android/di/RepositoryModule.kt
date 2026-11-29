@@ -3,12 +3,15 @@ package app.plugbrain.android.di
 import app.plugbrain.android.appsusage.InstalledAppsRepository
 import app.plugbrain.android.habits.HabitPicker
 import app.plugbrain.android.habits.MyHabits
+import app.plugbrain.android.repository.AppLimitsRepository
+import app.plugbrain.android.repository.AppUnlocks
 import app.plugbrain.android.repository.ChallengeSource
 import app.plugbrain.android.repository.HabitChallengeRepository
 import app.plugbrain.android.repository.HabitRepository
 import app.plugbrain.android.repository.MathChallengeRepository
 import app.plugbrain.android.repository.PermissionsRepository
 import org.koin.android.ext.koin.androidContext
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val repositoryModule = module {
@@ -26,4 +29,5 @@ val repositoryModule = module {
     )
   }
   single { PermissionsRepository(androidContext()) }
+  single { AppLimitsRepository(get(), get(), get()) } bind AppUnlocks::class
 }

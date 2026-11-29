@@ -3,6 +3,7 @@ package app.plugbrain.android.testing
 import app.plugbrain.android.appsusage.AppsUsageStats
 import app.plugbrain.android.challenges.Challenge
 import app.plugbrain.android.challenges.factory.ChallengeFactory
+import app.plugbrain.android.repository.AppUnlocks
 import java.util.concurrent.CopyOnWriteArrayList
 
 /** One challenge per level from 0 to [maxLevel], whose text names its level. */
@@ -46,4 +47,16 @@ class RecordingAppsUsageStats(
         val endTime: Long,
         val filterPackages: Set<String>,
     )
+}
+
+/** Unlocks nothing for real: remembers which apps the gate unlocked, and gives [unlockMinutes] each. */
+class RecordingAppUnlocks(var unlockMinutes: Int = 10) : AppUnlocks {
+    // Written from the ViewModel's background thread, read from the test.
+    val unlocked: MutableList<String> = CopyOnWriteArrayList()
+
+    override suspend fun nextUnlockMinutes(packageName: String): Int = unlockMinutes
+
+    override suspend fun unlock(packageName: String) {
+        unlocked += packageName
+    }
 }
