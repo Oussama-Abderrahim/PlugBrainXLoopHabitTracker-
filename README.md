@@ -1,3 +1,10 @@
+> [!NOTE]
+> **About this fork.** This is a personal project built on [PlugBrain](https://github.com/msbelaid/PlugBrain). Many thanks to [msbelaid](https://github.com/msbelaid) and the PlugBrain contributors: the app's clean design made this possible.
+>
+> **The idea.** When the time limit on a distracting app runs out, the gate asks for a habit instead of a math problem. For example: a tasbih counted 100 times, or confirming a prayer. The habits come from [Loop Habit Tracker](https://github.com/iSoron/uhabits). As in PlugBrain, heavier use raises the level, and habits of the same level come up at random.
+>
+> The habit code lives in its own module (`habits/`) behind a small interface, so this fork can keep pulling PlugBrain's updates. The design notes are in [docs/habit-enforcer.md](docs/habit-enforcer.md). Everything below this note is PlugBrain's original README. GPL-3.0, like PlugBrain and Loop.
+
 <div align="center">
 
 <!-- Banner: to try another cover, replace assets/readme/banner.png (1920×1080, same as the store feature graphic). Nothing else needs to change. -->
