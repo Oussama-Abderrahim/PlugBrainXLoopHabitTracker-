@@ -14,7 +14,9 @@ import app.plugbrain.android.datastore.incrementProgressiveDifficulty
 import app.plugbrain.android.datastore.setLastChallengeTime
 import app.plugbrain.android.datastore.setLastUnblockTime
 import app.plugbrain.android.datastore.updateBlockAppsToggle
-import app.plugbrain.android.repository.MathChallengeRepository
+import app.plugbrain.android.habits.HabitChallenge
+import app.plugbrain.android.habits.TaskProgress
+import app.plugbrain.android.repository.ChallengeSource
 import app.plugbrain.android.util.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,13 +27,19 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+// Keeps its name from the math-only days; it now serves habit challenges too.
 class ArithChallengeViewModel(
   private val dataStore: DataStore<Preferences>,
-  private val mathChallengeRepository: MathChallengeRepository,
+  private val challengeSource: ChallengeSource,
   private val clock: Clock,
 ) : ViewModel() {
   private val _challenge: MutableStateFlow<Challenge?> = MutableStateFlow(null)
   val challenge: StateFlow<Challenge?> = _challenge
+
+  private val _habitProgress: MutableStateFlow<TaskProgress?> = MutableStateFlow(null)
+
+  /** How far the habit task on screen got, or null when the challenge isn't a habit. */
+  val habitProgress: StateFlow<TaskProgress?> = _habitProgress
 
   // How long, in minutes, a correct answer unlocks the apps for.
   val blockInterval: StateFlow<Int> = dataStore.getUserSettings()
@@ -44,14 +52,34 @@ class ArithChallengeViewModel(
     if (_challenge.value != null) return
     viewModelScope.launch {
       decreaseDifficulty()
-      _challenge.value = mathChallengeRepository.generateChallenge().first()
+      show(challengeSource.nextChallenge())
     }
   }
 
   /** Swaps the challenge for a new one at the same level, after its answer was pasted (#238). */
   fun replaceChallenge() {
     viewModelScope.launch {
-      _challenge.value = mathChallengeRepository.generateChallenge().first()
+      show(challengeSource.nextChallenge())
+    }
+  }
+
+  private fun show(challenge: Challenge) {
+    _habitProgress.value = (challenge as? HabitChallenge)?.startProgress()
+    _challenge.value = challenge
+  }
+
+  /**
+   * Counts one step of the habit task on screen, from a tap or a volume key. Steps closer together
+   * than the task allows are dropped. Each counted step is saved, so leaving halfway keeps it.
+   */
+  fun stepHabit() {
+    val challenge = _challenge.value as? HabitChallenge
+    val current = _habitProgress.value
+    if (challenge == null || current == null) return
+    val next = current.step(clock.now(), challenge.habit.task.minMillisPerStep)
+    if (next != current) {
+      _habitProgress.value = next
+      viewModelScope.launch { challengeSource.saveProgress(challenge, next) }
     }
   }
 
@@ -84,7 +112,7 @@ class ArithChallengeViewModel(
       dataStore.setLastChallengeTime(now)
       // Read by MathLockService so an app isn't challenged again on open right after a solve.
       dataStore.setLastUnblockTime(now)
-      dataStore.incrementProgressiveDifficulty(mathChallengeRepository.getMaxDifficulty())
+      dataStore.incrementProgressiveDifficulty(challengeSource.maxDifficulty())
       onUnblocked()
     }
   }

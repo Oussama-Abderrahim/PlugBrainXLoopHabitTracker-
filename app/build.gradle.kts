@@ -138,6 +138,7 @@ dependencies {
     implementation(project(":blocking"))
     implementation(project(":designsystem"))
     implementation(project(":challenges"))
+    implementation(project(":habits"))
     implementation(project(":datastore"))
 
     testImplementation(libs.junit)

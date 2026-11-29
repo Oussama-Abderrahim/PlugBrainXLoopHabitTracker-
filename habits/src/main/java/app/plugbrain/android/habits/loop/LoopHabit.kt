@@ -1,0 +1,67 @@
+package app.plugbrain.android.habits.loop
+
+import app.plugbrain.android.habits.Habit
+import app.plugbrain.android.habits.HabitTask
+import kotlin.math.ceil
+
+/**
+ * A habit as Loop Habit Tracker exports it: one row of the Habits.csv in its "Export as CSV" zip.
+ * Only the definition is read. The check marks history stays in Loop.
+ */
+data class LoopHabit(
+  val name: String,
+  val type: Type,
+  val question: String = "",
+  val description: String = "",
+  val frequencyNumerator: Int = 1,
+  val frequencyDenominator: Int = 1,
+  val unit: String = "",
+  /** Only numerical habits have a target. */
+  val targetType: TargetType? = null,
+  val targetValue: Double? = null,
+  val isArchived: Boolean = false,
+  val category: String = "",
+) {
+  enum class Type { YES_NO, NUMERICAL }
+
+  enum class TargetType { AT_LEAST, AT_MOST }
+
+  /**
+   * The habit to use as a task, or null when it can't be one: archived habits, and "at most" limits
+   * such as "No more than 2 coffees", which have nothing to do.
+   *
+   * Yes/no habits become a confirmation and numerical "at least" ones a counter up to their target.
+   * Both show the habit's question, or its name when it has none. The level is the number in the
+   * Loop category ("2", "Level 2", "مستوى ٢"), so habits can be leveled from Loop itself, or
+   * [defaultLevel] when the category has no number.
+   */
+  fun toHabit(defaultLevel: Int = 0): Habit? {
+    val task = if (isArchived) null else task()
+    return task?.let {
+      Habit(id = LOOP_ID_PREFIX + name.trim(), name = name.trim(), level = level() ?: defaultLevel, task = it)
+    }
+  }
+
+  private fun task(): HabitTask? {
+    val text = question.trim().ifEmpty { name.trim() }
+    return when (type) {
+      Type.YES_NO -> HabitTask.Confirm(text)
+      Type.NUMERICAL -> counterTarget()?.let { HabitTask.Counter(text = text, target = it) }
+    }
+  }
+
+  private fun counterTarget(): Int? {
+    val value = targetValue ?: return null
+    return if (targetType == TargetType.AT_LEAST && value > 0) ceil(value).toInt() else null
+  }
+
+  private fun level(): Int? = Regex("\\d+").find(normalizeDigits(category))?.value?.toIntOrNull()
+
+  companion object {
+    /**
+     * Habits.csv has no stable id, so imported habits are known by name: renaming one in Loop and
+     * importing again starts its progress over.
+     */
+    const val LOOP_ID_PREFIX = "loop:"
+  }
+}

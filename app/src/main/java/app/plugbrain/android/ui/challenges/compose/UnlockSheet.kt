@@ -37,6 +37,7 @@ fun UnlockSheet(
   onUnlockApp: () -> Unit,
   onStayFocusedClick: () -> Unit,
   modifier: Modifier = Modifier,
+  title: String = stringResource(R.string.challenge_correct_answer),
 ) {
   PlugBottomSheetDrawer(
     modifier = modifier,
@@ -52,7 +53,7 @@ fun UnlockSheet(
           modifier = Modifier.size(32.dp),
         )
         Text(
-          text = stringResource(R.string.challenge_correct_answer),
+          text = title,
           style = MaterialTheme.typography.headlineMedium,
           textAlign = TextAlign.Center,
         )

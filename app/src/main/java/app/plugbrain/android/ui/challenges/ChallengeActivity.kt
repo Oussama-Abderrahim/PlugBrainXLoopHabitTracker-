@@ -2,6 +2,7 @@ package app.plugbrain.android.ui.challenges
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
@@ -11,6 +12,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import app.plugbrain.android.challenges.NumericalChallenge
+import app.plugbrain.android.habits.HabitChallenge
+import app.plugbrain.android.ui.challenges.compose.HabitChallengeScreen
 import app.plugbrain.android.ui.challenges.compose.NumericalChallengeScreen
 import app.plugbrain.android.ui.challenges.presentation.ArithChallengeViewModel
 import app.plugbrain.android.ui.theme.PlugBrainTheme
@@ -79,8 +82,22 @@ class ChallengeActivity : ComponentActivity() {
       PlugBrainTheme(dynamicColor = false) {
         val challenge by challengeViewModel.challenge.collectAsState()
         val blockInterval by challengeViewModel.blockInterval.collectAsState()
+        val habitProgress by challengeViewModel.habitProgress.collectAsState()
         challenge?.let {
           when (it) {
+            is HabitChallenge -> habitProgress?.let { progress ->
+              HabitChallengeScreen(
+                modifier = Modifier.fillMaxSize(),
+                challenge = it,
+                progress = progress,
+                unlockMinutes = blockInterval,
+                onStep = challengeViewModel::stepHabit,
+                onUnlockApp = {
+                  challengeViewModel.unblockApps(onUnblocked = ::finishAndRemoveTask)
+                },
+                onExitChallenge = exitToHomeScreen,
+              )
+            }
             is NumericalChallenge -> NumericalChallengeScreen(
               modifier = Modifier.fillMaxSize(),
               challenge = it,
@@ -97,6 +114,17 @@ class ChallengeActivity : ComponentActivity() {
         }
       }
     }
+  }
+
+  /** The volume keys count a step of a habit task, like the button of a tasbih counter. */
+  override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+    val isVolumeKey = keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
+    // A held key repeats; only a new press counts, like a tap.
+    if (isVolumeKey && challengeViewModel.challenge.value is HabitChallenge) {
+      if (event?.repeatCount == 0) challengeViewModel.stepHabit()
+      return true
+    }
+    return super.onKeyDown(keyCode, event)
   }
 
   private fun leaveSplitScreen() {

@@ -1,0 +1,186 @@
+package app.plugbrain.android.challenges
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import app.plugbrain.android.challenges.factory.ChallengeFactory
+import app.plugbrain.android.datastore.BLOCK_APPS_TOGGLE_KEY
+import app.plugbrain.android.datastore.BLOCK_INTERVAL_KEY
+import app.plugbrain.android.datastore.MINIMAL_DIFFICULTY_KEY
+import app.plugbrain.android.datastore.PROGRESSIVE_DIFFICULTY_KEY
+import app.plugbrain.android.datastore.getHabitProgress
+import app.plugbrain.android.datastore.getProgressiveDifficulty
+import app.plugbrain.android.datastore.setHabitProgress
+import app.plugbrain.android.datastore.setLastChallengeTime
+import app.plugbrain.android.habits.Habit
+import app.plugbrain.android.habits.HabitChallenge
+import app.plugbrain.android.habits.HabitPicker
+import app.plugbrain.android.habits.HabitTask
+import app.plugbrain.android.habits.epochDay
+import app.plugbrain.android.repository.HabitChallengeRepository
+import app.plugbrain.android.repository.HabitRepository
+import app.plugbrain.android.repository.MathChallengeRepository
+import app.plugbrain.android.testing.ViewModelTestRule
+import app.plugbrain.android.testing.awaitMatching
+import app.plugbrain.android.ui.challenges.presentation.ArithChallengeViewModel
+import app.plugbrain.android.util.Clock
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import kotlin.random.Random
+
+private const val NOW = 1_000 * 60_000L
+private const val MATH_MAX_DIFFICULTY = 5
+
+/** Habits on the challenge screen: the current level's habit, counted one step at a time and saved. */
+class HabitChallengeViewModelTest {
+    @get:Rule
+    val rule = ViewModelTestRule()
+
+    private lateinit var dataStore: DataStore<Preferences>
+    private lateinit var viewModel: ArithChallengeViewModel
+    private var now = NOW
+    private var habits: List<Habit> = emptyList()
+    private val today = epochDay(NOW)
+
+    @Before
+    fun setup() {
+        dataStore = rule.dataStore
+        val clock = Clock { now }
+        val math =
+            MathChallengeRepository(
+                dataStore,
+                ChallengeFactory((0..MATH_MAX_DIFFICULTY).map { level -> { MathLevelChallenge(level) } }),
+            )
+        val repository =
+            HabitChallengeRepository(
+                dataStore = dataStore,
+                habitRepository = HabitRepository { habits },
+                math = math,
+                clock = clock,
+                picker = HabitPicker(Random(seed = 1)),
+            )
+        viewModel = rule.cleared(ArithChallengeViewModel(dataStore, repository, clock))
+        runBlocking<Unit> {
+            dataStore.edit {
+                it[BLOCK_INTERVAL_KEY] = 5
+                it[MINIMAL_DIFFICULTY_KEY] = 0
+                it[BLOCK_APPS_TOGGLE_KEY] = true
+            }
+            // A challenge was just solved, so no difficulty decay gets in the way.
+            dataStore.setLastChallengeTime(NOW)
+        }
+    }
+
+    @Test
+    fun theHabitOfTheCurrentLevelResumesTodaysProgress() {
+        runBlocking {
+            habits = listOf(counter("light", level = 0), counter("tasbih", level = 1))
+            setDifficulty(1)
+            dataStore.setHabitProgress("tasbih", today, 4)
+
+            val challenge = showChallenge()
+
+            assertEquals("tasbih", (challenge as HabitChallenge).habit.id)
+            assertEquals(4, viewModel.habitProgress.value?.count)
+        }
+    }
+
+    @Test
+    fun eachStepIsCountedAndSaved() {
+        runBlocking {
+            habits = listOf(counter("tasbih", level = 0))
+            showChallenge()
+
+            viewModel.stepHabit()
+            now += 1_000
+            viewModel.stepHabit()
+
+            assertEquals(2, viewModel.habitProgress.value?.count)
+            dataStore.getHabitProgress(today).awaitMatching { it == mapOf("tasbih" to 2) }
+        }
+    }
+
+    @Test
+    fun stepsTooCloseTogetherDontCount() {
+        runBlocking {
+            habits = listOf(counter("tasbih", level = 0))
+            showChallenge()
+
+            viewModel.stepHabit()
+            now += HabitTask.DEFAULT_MIN_MILLIS_PER_COUNT - 1
+            viewModel.stepHabit()
+
+            assertEquals(1, viewModel.habitProgress.value?.count)
+        }
+    }
+
+    @Test
+    fun reachingTheTargetCompletesTheTask() {
+        runBlocking {
+            habits = listOf(counter("tasbih", level = 0, target = 3))
+            showChallenge()
+
+            repeat(5) {
+                viewModel.stepHabit()
+                now += 1_000
+            }
+
+            assertEquals(3, viewModel.habitProgress.value?.count)
+            assertTrue(viewModel.habitProgress.value?.isComplete == true)
+        }
+    }
+
+    @Test
+    fun solvingRaisesTheDifficultyUpToTheTopHabitLevel() {
+        runBlocking {
+            habits = listOf(counter("a", level = 0), counter("b", level = 1), counter("c", level = 2))
+            setDifficulty(2)
+            val solved = CompletableDeferred<Unit>()
+
+            viewModel.unblockApps { solved.complete(Unit) }
+
+            withTimeout(5_000) { solved.await() }
+            assertEquals(2, dataStore.getProgressiveDifficulty().first())
+        }
+    }
+
+    @Test
+    fun mathTakesOverWhenNoHabitIsLeftToAsk() {
+        runBlocking {
+            habits = listOf(Habit(id = "dhuhr", name = "الظهر", level = 0, task = HabitTask.Confirm("الظهر")))
+            dataStore.setHabitProgress("dhuhr", today, 1)
+
+            val challenge = showChallenge()
+
+            assertFalse(challenge is HabitChallenge)
+            assertEquals(null, viewModel.habitProgress.value)
+        }
+    }
+
+    private suspend fun showChallenge(): Challenge? {
+        viewModel.generateChallenge()
+        return withTimeout(5_000) { viewModel.challenge.first { it != null } }
+    }
+
+    private suspend fun setDifficulty(level: Int) {
+        dataStore.edit { it[PROGRESSIVE_DIFFICULTY_KEY] = level }
+    }
+
+    private fun counter(
+        id: String,
+        level: Int,
+        target: Int = 100,
+    ) = Habit(id = id, name = id, level = level, task = HabitTask.Counter(text = id, target = target))
+
+    private class MathLevelChallenge(override val difficultyLevel: Int) : Challenge {
+        override fun string(): String = "level $difficultyLevel"
+    }
+}

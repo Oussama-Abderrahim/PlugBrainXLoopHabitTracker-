@@ -19,6 +19,7 @@ dependencies {
     kover(project(":appusage"))
     kover(project(":blocking"))
     kover(project(":challenges"))
+    kover(project(":habits"))
     kover(project(":datastore"))
     kover(project(":designsystem"))
 
