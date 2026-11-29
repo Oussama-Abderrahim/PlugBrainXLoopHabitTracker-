@@ -28,12 +28,12 @@ What was missing and is now on this branch:
 
 ```
 habits/                      new pure-Kotlin module (no Android, unit tested)
-  Habit, HabitTask           Counter(text, target, minMillisPerStep) | Confirm(text)
-  TaskProgress               immutable step counter; drops steps closer than minMillisPerStep (400 ms default)
+  Habit, HabitTask           Counter(text, target) | Confirm(text)
+  TaskProgress               immutable step counter up to the target
   HabitChallenge             a Habit as a Challenge; resumes today's unfinished round (60/100 → 60)
   TimeWindow                 a daily time slot (can cross midnight); Habit.window, null = any time
   HabitPicker                open slot first, else level + pending-first + random + no immediate repeat
-  MyHabits                   the v1 habits picked from the Loop export (see below)
+  MyHabits                   the v1 habits and every setting to try: target, level, slot, SLOT_HABITS_FIRST
   loop/LoopHabitsCsv         reads Loop's Habits.csv (quotes, Arabic digits, older column sets)
   loop/LoopHabit.toHabit     YES_NO → Confirm, NUMERICAL ≥ target → Counter, level from Loop "Category"
 datastore/HabitsDataManager  today's progress per habit ("day:count"), last habit asked
@@ -107,8 +107,8 @@ The v1 picks:
 
 | Habit | Task | When | Level |
 | --- | --- | --- | --- |
-| 📿 سبحان الله وبحمده | Counter ×100, ≥ 0.4 s per count | Any time | 0 |
-| 📿 أستغفر الله العظيم | Counter ×100 of the full phrase, ≥ 1 s per count | Any time | 1 |
+| 📿 سبحان الله وبحمده | Counter ×100 | Any time | 0 |
+| 📿 أستغفر الله العظيم | Counter ×100 of the full phrase | Any time | 1 |
 | 🛐 نافلة الضحى | Confirm («صلِّ ركعتي الضحى») | 09:00–11:30, fixed for now | 0 (first in its slot) |
 
 Ids are `loop:` + the exact Loop name, checked against the export, so completions can go back to
@@ -119,7 +119,7 @@ the same Loop habits later.
 This cloud session can't reach `dl.google.com`, so the Android Gradle build (AGP, AndroidX, SDK)
 can't configure here.
 
-- ✅ `:habits` (50 tests) and `:challenges` (74 tests): compiled and passed with Kotlin 2.4.21 in a
+- ✅ `:habits` (49 tests) and `:challenges` (74 tests): compiled and passed with Kotlin 2.4.21 in a
   stand-alone JVM build.
 - ✅ ktlint 1.0.1 and detekt 1.23.8 (+ compose rules), with the repo's config, on every new or
   changed file in `app`, `datastore`, `habits`: clean.
@@ -157,8 +157,8 @@ On the PC, first run:
 
 ## Things to keep in mind
 
-- **Honor system.** A counter can't know you actually said the dhikr. The minimum gap between steps
-  stops mindless mashing, and that's all it does. Confirmations are self-reported.
+- **Honor system.** For now the app trusts you: 100 taps count as 100 adhkar, and a confirmation
+  as the prayer done.
 - **Android permissions.** The accessibility service, usage access and display over other apps are
   all needed, as in PlugBrain. On phones with aggressive battery management (Xiaomi/HyperOS, and
   others), also allow autostart and "no restrictions" for battery, or the service gets killed.

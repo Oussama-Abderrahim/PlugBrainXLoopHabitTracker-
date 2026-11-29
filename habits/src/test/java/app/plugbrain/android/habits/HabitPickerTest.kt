@@ -160,6 +160,15 @@ class HabitPickerTest {
     }
 
     @Test
+    fun withSlotHabitsFirstOffAnOpenSlotOnlyJoinsItsLevel() {
+        val habits = listOf(counter("tasbih", 2), confirm("duha", 0, window = DUHA))
+        val relaxed = HabitPicker(Random(seed = 42), slotHabitsFirst = false)
+
+        assertEquals(setOf<String?>("tasbih"), relaxed.pickedIds(habits, level = 2, time = LocalTime.of(10, 0)))
+        assertEquals(setOf<String?>("duha"), relaxed.pickedIds(habits, level = 0, time = LocalTime.of(10, 0)))
+    }
+
+    @Test
     fun maxLevelIsTheHighestHabitLevel() {
         assertEquals(5, maxLevel(listOf(counter("a", 2), counter("b", 5), counter("c", 0))))
         assertNull(maxLevel(emptyList()))

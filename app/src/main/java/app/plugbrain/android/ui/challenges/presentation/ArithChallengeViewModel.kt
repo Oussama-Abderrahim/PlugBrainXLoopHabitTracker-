@@ -69,14 +69,14 @@ class ArithChallengeViewModel(
   }
 
   /**
-   * Counts one step of the habit task on screen, from a tap or a volume key. Steps closer together
-   * than the task allows are dropped. Each counted step is saved, so leaving halfway keeps it.
+   * Counts one step of the habit task on screen, from a tap or a volume key. Each step is saved, so
+   * leaving halfway keeps it.
    */
   fun stepHabit() {
     val challenge = _challenge.value as? HabitChallenge
     val current = _habitProgress.value
     if (challenge == null || current == null) return
-    val next = current.step(clock.now(), challenge.habit.task.minMillisPerStep)
+    val next = current.step()
     if (next != current) {
       _habitProgress.value = next
       viewModelScope.launch { challengeSource.saveProgress(challenge, next) }

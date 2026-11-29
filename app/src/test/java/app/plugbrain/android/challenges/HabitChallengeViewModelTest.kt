@@ -46,14 +46,13 @@ class HabitChallengeViewModelTest {
 
     private lateinit var dataStore: DataStore<Preferences>
     private lateinit var viewModel: ArithChallengeViewModel
-    private var now = NOW
     private var habits: List<Habit> = emptyList()
     private val today = epochDay(NOW)
 
     @Before
     fun setup() {
         dataStore = rule.dataStore
-        val clock = Clock { now }
+        val clock = Clock { NOW }
         val math =
             MathChallengeRepository(
                 dataStore,
@@ -100,25 +99,10 @@ class HabitChallengeViewModelTest {
             showChallenge()
 
             viewModel.stepHabit()
-            now += 1_000
             viewModel.stepHabit()
 
             assertEquals(2, viewModel.habitProgress.value?.count)
             dataStore.getHabitProgress(today).awaitMatching { it == mapOf("tasbih" to 2) }
-        }
-    }
-
-    @Test
-    fun stepsTooCloseTogetherDontCount() {
-        runBlocking {
-            habits = listOf(counter("tasbih", level = 0))
-            showChallenge()
-
-            viewModel.stepHabit()
-            now += HabitTask.DEFAULT_MIN_MILLIS_PER_COUNT - 1
-            viewModel.stepHabit()
-
-            assertEquals(1, viewModel.habitProgress.value?.count)
         }
     }
 
@@ -128,10 +112,7 @@ class HabitChallengeViewModelTest {
             habits = listOf(counter("tasbih", level = 0, target = 3))
             showChallenge()
 
-            repeat(5) {
-                viewModel.stepHabit()
-                now += 1_000
-            }
+            repeat(5) { viewModel.stepHabit() }
 
             assertEquals(3, viewModel.habitProgress.value?.count)
             assertTrue(viewModel.habitProgress.value?.isComplete == true)

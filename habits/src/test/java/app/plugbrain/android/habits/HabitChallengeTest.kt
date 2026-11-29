@@ -46,7 +46,7 @@ class HabitChallengeTest {
     fun todaysTotalStartsFromTheSavedProgress() {
         val challenge = HabitChallenge(istighfar, doneToday = 40)
 
-        assertEquals(41, challenge.doneTodayWith(challenge.startProgress().step(now = 0)))
+        assertEquals(41, challenge.doneTodayWith(challenge.startProgress().step()))
     }
 
     @Test

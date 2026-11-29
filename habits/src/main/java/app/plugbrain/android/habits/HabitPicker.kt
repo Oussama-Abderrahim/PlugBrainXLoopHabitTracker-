@@ -17,7 +17,11 @@ import kotlin.random.Random
  *   prayer) don't come back the same day, and their level is skipped when nothing else is left in it.
  * - **Variety.** Habits come up at random, and never twice in a row when there is another.
  */
-class HabitPicker(private val random: Random = Random.Default) {
+class HabitPicker(
+  private val random: Random = Random.Default,
+  /** Off: a habit in its open slot only joins the habits of its level, instead of coming first. */
+  private val slotHabitsFirst: Boolean = true,
+) {
   /**
    * @param doneToday steps done today by habit id; habits missing from it weren't started.
    * @param time the time of day now, to tell which time slots are open.
@@ -34,7 +38,7 @@ class HabitPicker(private val random: Random = Random.Default) {
     fun done(habit: Habit) = doneToday[habit.id] ?: 0
 
     val available = habits.filter { it.isInWindow(time) }
-    val dueInSlot = available.filter { it.window != null && it.isPending(done(it)) }
+    val dueInSlot = if (slotHabitsFirst) available.filter { it.window != null && it.isPending(done(it)) } else emptyList()
     val pool = dueInSlot.ifEmpty { atLevel(available.filter { it.isAskable(done(it)) }, level, ::done) }
     if (pool.isEmpty()) return null
     val habit = pool.filter { it.id != lastHabitId }.ifEmpty { pool }.random(random)

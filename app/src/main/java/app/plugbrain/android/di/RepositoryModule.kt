@@ -1,6 +1,8 @@
 package app.plugbrain.android.di
 
 import app.plugbrain.android.appsusage.InstalledAppsRepository
+import app.plugbrain.android.habits.HabitPicker
+import app.plugbrain.android.habits.MyHabits
 import app.plugbrain.android.repository.ChallengeSource
 import app.plugbrain.android.repository.HabitChallengeRepository
 import app.plugbrain.android.repository.HabitRepository
@@ -20,6 +22,7 @@ val repositoryModule = module {
       habitRepository = get(),
       math = get<MathChallengeRepository>(),
       clock = get(),
+      picker = HabitPicker(slotHabitsFirst = MyHabits.SLOT_HABITS_FIRST),
     )
   }
   single { PermissionsRepository(androidContext()) }

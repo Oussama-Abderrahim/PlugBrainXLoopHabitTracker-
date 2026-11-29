@@ -4,16 +4,25 @@ import app.plugbrain.android.habits.loop.LoopHabit.Companion.LOOP_ID_PREFIX
 import java.time.LocalTime
 
 /**
- * The first habits picked from the Loop Habit Tracker export (2026-11-29): two adhkar counted on
- * the spot, and one prayer with its own time slot. Ids are the Loop names, so completions can be
- * written back to Loop later. In Loop these are yes/no habits; the targets are set here.
+ * The habits the app asks for, and how. Edit this file to try other settings:
+ *
+ * - **target**: how many taps a counter takes.
+ * - **level**: the difficulty level a habit comes up at. Each unlock raises the level by one, time
+ *   away lowers it, and habits of the same level come up at random.
+ * - **window**: the daily time slot a habit is limited to, `TimeWindow(start, end)`, or null for any
+ *   time. A slot can cross midnight, e.g. 23:00 to 05:00.
+ * - [SLOT_HABITS_FIRST]: whether a habit in its open slot comes before everything else.
+ *
+ * These are the first three picked from the Loop Habit Tracker export (2026-11-29). Ids are the Loop
+ * names, so completions can be written back to Loop later. In Loop they are yes/no habits, so
+ * targets, levels and slots are set here.
  */
 object MyHabits {
   /**
-   * Duha runs from a little after sunrise to a little before Dhuhr. These fixed times sit inside it
-   * most of the year until the slot is worked out from the day's prayer times.
+   * True: while a habit's slot is open and it isn't done today, every block asks for it, whatever
+   * the level. False: it only joins the habits of its level during its slot.
    */
-  val DuhaWindow = TimeWindow(start = LocalTime.of(9, 0), end = LocalTime.of(11, 30))
+  const val SLOT_HABITS_FIRST = true
 
   val SubhanallahWabihamdih = Habit(
     id = LOOP_ID_PREFIX + "📿 سبحان الله وبحمده",
@@ -26,12 +35,7 @@ object MyHabits {
     id = LOOP_ID_PREFIX + "📿 أستغفر الله العظيم",
     name = "📿 أستغفر الله العظيم",
     level = 1,
-    task = HabitTask.Counter(
-      text = "أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه",
-      target = 100,
-      // A longer phrase, so a slower floor between counts.
-      minMillisPerStep = 1_000,
-    ),
+    task = HabitTask.Counter(text = "أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه", target = 100),
   )
 
   val NafilatAdduha = Habit(
@@ -39,7 +43,8 @@ object MyHabits {
     name = "🛐 نافلة الضحى",
     level = 0,
     task = HabitTask.Confirm(text = "صلِّ ركعتي الضحى"),
-    window = DuhaWindow,
+    // Fixed times inside Duha for most of the year, from a little after sunrise to before Dhuhr.
+    window = TimeWindow(start = LocalTime.of(9, 0), end = LocalTime.of(11, 30)),
   )
 
   val all: List<Habit> = listOf(SubhanallahWabihamdih, Istighfar, NafilatAdduha)
