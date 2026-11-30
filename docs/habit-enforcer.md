@@ -113,7 +113,15 @@ defaults are `UsageWarnings` in `:blocking`, ready for a settings screen.
 - **Xiaomi (MIUI, HyperOS)** has its own permission, "Display pop-up windows while running in the
   background", that stops the gate from opening even with "display over other apps". The dashboard
   shows a notice that opens Xiaomi's permission page while it's off.
-- **Battery**: allow autostart and "No restrictions", or the accessibility service gets killed.
+- **The service stopped**: when PlugBrain's process dies (a crash, or Xiaomi closing it overnight or
+  on "clear all"), Android stops the accessibility service and often doesn't start it again, so no
+  gate opens until it's turned off and on in Accessibility, or the app is updated. The service now
+  logs errors instead of crashing, and the dashboard shows "Android stopped PlugBrain's blocking"
+  when the service is on but not running.
+- **Prevent it on Xiaomi**: Autostart on, battery "No restrictions", and PlugBrain locked in recent
+  apps (long-press its card), so "clear all" doesn't close it.
+- **Confirm a crash**: `adb logcat -b crash -d` (crashes since the last reboot) and
+  `adb shell dumpsys accessibility` (lists crashed services).
 - To see what happened: `adb logcat -s MathLockService` shows each window event and gate launch.
 
 ## Loop Habit Tracker integration
@@ -169,7 +177,7 @@ the same Loop habits later.
 ## Checks
 
 All of these pass: `./gradlew ktlintCheck detekt test verifyPaparazziDebug :app:lintRelease assembleDebug`
-(670 unit tests, screenshots recorded for every new screen).
+(672 unit tests, screenshots recorded for every new screen).
 
 The instrumented tests (`app/src/androidTest`, they need an emulator) still compile but drive the
 old math gate and the old shared interval, so they need rewriting for habits and daily limits.

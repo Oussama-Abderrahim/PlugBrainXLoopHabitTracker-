@@ -21,10 +21,12 @@ import app.plugbrain.android.ui.calculator.CalculatorDialogActivity
 import app.plugbrain.android.ui.challenges.ChallengeActivity
 import app.plugbrain.android.util.Clock
 import app.plugbrain.android.util.startOfDay
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.isActive
@@ -53,7 +55,11 @@ class MathLockService : AccessibilityService() {
   private val dataStore: DataStore<Preferences> by inject()
   private val usageLimit: UsageLimit by inject()
   private val clock: Clock by inject()
-  private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+  // An error in background work is logged rather than left to crash the app, which stops the service.
+  private val serviceScope = CoroutineScope(
+    SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, e -> Timber.tag(TAG).e(e, "Blocking service error") },
+  )
 
   private val warningToasts by lazy { WarningToasts(this) }
 
@@ -86,6 +92,18 @@ class MathLockService : AccessibilityService() {
     super.onServiceConnected()
   }
 
+  // Logged so a gate that stopped coming can be traced to the system stopping the service.
+  override fun onUnbind(intent: Intent?): Boolean {
+    Timber.tag(TAG).w("onUnbind: Android stopped the blocking service")
+    return super.onUnbind(intent)
+  }
+
+  override fun onDestroy() {
+    Timber.tag(TAG).w("onDestroy")
+    serviceScope.cancel()
+    super.onDestroy()
+  }
+
   /**
    * The challenge closes itself when it's put in split screen. Going Home closes the split, so the
    * blocked app isn't left on screen, then the challenge opens again full screen if still due.
@@ -96,8 +114,10 @@ class MathLockService : AccessibilityService() {
         Timber.tag(TAG).i("Challenge put in split screen")
         performGlobalAction(GLOBAL_ACTION_HOME)
         delay(SPLIT_SCREEN_EXIT_DELAY)
-        val app = engine.challengedApp
-        if (app != null && engine.isChallengeDue(blockingState(), clock.now())) launchChallenge(app)
+        safely("split screen") {
+          val app = engine.challengedApp
+          if (app != null && engine.isChallengeDue(blockingState(), clock.now())) launchChallenge(app)
+        }
       }
     }
   }
@@ -128,7 +148,9 @@ class MathLockService : AccessibilityService() {
     if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
     val eventPackageName = event.packageName?.toString() ?: return
     Timber.tag(TAG).i("Event: $eventPackageName state changed")
-    apply(engine.onWindowChanged(eventPackageName, blockingState(), clock.now()))
+    safely("window change of $eventPackageName") {
+      apply(engine.onWindowChanged(eventPackageName, blockingState(), clock.now()))
+    }
   }
 
   private fun apply(decision: Decision) {
@@ -183,9 +205,11 @@ class MathLockService : AccessibilityService() {
       delay(CHALLENGE_RECHECK_DELAY)
       // Still showing means the challenge won; only a blocked app back on top needs it again.
       if (ChallengeActivity.isCoveringScreen) return@launch
-      val app = engine.challengedApp
-      if (app != null && engine.shouldShowChallengeAgain(blockingState(), clock.now())) {
-        launchChallenge(app)
+      safely("challenge recheck") {
+        val app = engine.challengedApp
+        if (app != null && engine.shouldShowChallengeAgain(blockingState(), clock.now())) {
+          launchChallenge(app)
+        }
       }
     }
   }
@@ -206,7 +230,21 @@ class MathLockService : AccessibilityService() {
         if (remaining <= 0) break
         delay(minOf(remaining, USAGE_CHECK_STEP))
       }
-      apply(engine.checkUsage(blockingState(), clock.now()))
+      safely("usage check") { apply(engine.checkUsage(blockingState(), clock.now())) }
     }
+  }
+}
+
+/**
+ * Runs [block], logging an error instead of letting it crash the app. Android stops an accessibility
+ * service whose app dies, and often doesn't start it again until it's turned off and on or the app
+ * is updated: one crash would mean no more gates.
+ */
+@Suppress("TooGenericExceptionCaught") // Whatever went wrong, the service has to keep running.
+private inline fun safely(what: String, block: () -> Unit) {
+  try {
+    block()
+  } catch (e: Exception) {
+    Timber.tag(TAG).e(e, "Blocking service error in %s", what)
   }
 }

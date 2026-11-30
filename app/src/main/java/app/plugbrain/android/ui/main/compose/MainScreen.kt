@@ -155,6 +155,7 @@ private fun StatusCard(
       body = stringResource(
         when (status.missingPermission) {
           RequiredPermission.Accessibility -> R.string.dashboard_paused_accessibility
+          RequiredPermission.AccessibilityStopped -> R.string.dashboard_paused_accessibility_stopped
           RequiredPermission.UsageAccess -> R.string.dashboard_paused_usage_access
           RequiredPermission.Overlay -> R.string.dashboard_paused_overlay
         },

@@ -2,6 +2,11 @@ package app.plugbrain.android.repository.model
 
 data class PermissionsState(
   val accessibilityPermission: Boolean = false,
+  /**
+   * False when the accessibility service is turned on but Android isn't running it, which happens
+   * after its app was killed or crashed: no gate can open until it's turned off and on again.
+   */
+  val accessibilityRunning: Boolean = true,
   val usageStatsPermission: Boolean = false,
   val batteryOptimizationExemption: Boolean = false,
   val systemAlertWindow: Boolean = false,

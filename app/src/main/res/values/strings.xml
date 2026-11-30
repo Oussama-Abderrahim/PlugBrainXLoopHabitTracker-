@@ -44,6 +44,7 @@
     <string name="habit_challenge_count_one">Count one</string>
     <string name="habit_challenge_until">Until %s</string>
     <string name="dashboard_daily_limits">Daily limits</string>
+    <string name="dashboard_paused_accessibility_stopped">Android stopped PlugBrain\'s blocking, so no gate can open. In Accessibility, turn PlugBrain off and on again. On Xiaomi, also turn on Autostart for PlugBrain so it doesn\'t happen again.</string>
     <string name="tab_limits">Limits</string>
     <string name="tab_habits">Habits</string>
     <string name="habits_title">Habits</string>

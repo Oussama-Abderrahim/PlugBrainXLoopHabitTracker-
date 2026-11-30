@@ -149,7 +149,7 @@ class MainActivity : ComponentActivity() {
         onContinue = {
           explainedPermission = null
           when (permission) {
-            RequiredPermission.Accessibility -> openAccessibilitySettings()
+            RequiredPermission.Accessibility, RequiredPermission.AccessibilityStopped -> openAccessibilitySettings()
             RequiredPermission.UsageAccess -> openUsageAccessSettings()
             RequiredPermission.Overlay -> openOverlaySettings()
           }
@@ -211,7 +211,7 @@ class MainActivity : ComponentActivity() {
 private val ZIP_TYPES = arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")
 
 private fun RequiredPermission.toOnboardingPermission() = when (this) {
-  RequiredPermission.Accessibility -> OnboardingPermission.Accessibility
+  RequiredPermission.Accessibility, RequiredPermission.AccessibilityStopped -> OnboardingPermission.Accessibility
   RequiredPermission.UsageAccess -> OnboardingPermission.UsageAccess
   RequiredPermission.Overlay -> OnboardingPermission.Overlay
 }

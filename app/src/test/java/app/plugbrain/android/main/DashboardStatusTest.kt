@@ -57,6 +57,14 @@ class DashboardStatusTest {
     }
 
     @Test
+    fun `a blocking service that Android stopped pauses PlugBrain until it's turned back on`() {
+        assertEquals(
+            DashboardStatus.Paused(RequiredPermission.AccessibilityStopped),
+            status(permissions = allGranted.copy(accessibilityRunning = false)),
+        )
+    }
+
+    @Test
     fun `battery optimisation alone does not pause PlugBrain`() {
         assertEquals(
             DashboardStatus.Active(usedMinutes = 14, allowedMinutes = 45, nextChallengeLevel = 4, maxChallengeLevel = 15),

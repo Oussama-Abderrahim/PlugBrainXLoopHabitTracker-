@@ -37,6 +37,9 @@ data class AppToday(
 /** A permission PlugBrain can't block apps without. */
 enum class RequiredPermission {
   Accessibility,
+
+  /** Turned on, but Android stopped running it: it has to be turned off and on again. */
+  AccessibilityStopped,
   UsageAccess,
   Overlay,
 }
@@ -78,6 +81,7 @@ internal fun dashboardStatus(
 ): DashboardStatus {
   val missingPermission = when {
     !permissions.accessibilityPermission -> RequiredPermission.Accessibility
+    !permissions.accessibilityRunning -> RequiredPermission.AccessibilityStopped
     !permissions.usageStatsPermission -> RequiredPermission.UsageAccess
     !permissions.systemAlertWindow -> RequiredPermission.Overlay
     else -> null

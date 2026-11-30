@@ -1,5 +1,6 @@
 package app.plugbrain.android.repository
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.AppOpsManager
 import android.content.Context
 import android.content.Context.POWER_SERVICE
@@ -9,6 +10,7 @@ import android.os.Process
 import android.provider.Settings
 import android.provider.Settings.Secure
 import android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+import android.view.accessibility.AccessibilityManager
 import app.plugbrain.android.repository.model.PermissionsState
 import app.plugbrain.android.service.MathLockService
 import kotlinx.coroutines.Dispatchers
@@ -19,8 +21,11 @@ import kotlinx.coroutines.flow.flowOn
 class PermissionsRepository(private val context: Context) {
 
   fun getPermissions(): Flow<PermissionsState> = flow {
+    val accessibilityEnabled = checkAccessibilityServiceEnabled()
     val state = PermissionsState(
-      checkAccessibilityServiceEnabled(),
+      accessibilityEnabled,
+      // Only meaningful while it's turned on.
+      !accessibilityEnabled || isAccessibilityServiceRunning(),
       isUsageStatsPermissionGranted(),
       isBatteryOptimizationExempted(),
       isSystemAlertWindow(),
@@ -32,6 +37,15 @@ class PermissionsRepository(private val context: Context) {
   private fun checkAccessibilityServiceEnabled(): Boolean = Secure
     .getString(context.contentResolver, ENABLED_ACCESSIBILITY_SERVICES)
     ?.contains("${context.packageName}/${MathLockService::class.qualifiedName}") == true
+
+  // Android lists only the services it has bound: one that was turned on but stopped is missing.
+  private fun isAccessibilityServiceRunning(): Boolean {
+    val manager = context.getSystemService(AccessibilityManager::class.java) ?: return true
+    return manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK).any {
+      val service = it.resolveInfo?.serviceInfo
+      service?.packageName == context.packageName && service.name == MathLockService::class.java.name
+    }
+  }
 
   private fun isUsageStatsPermissionGranted(): Boolean {
     val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
