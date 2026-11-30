@@ -1,0 +1,55 @@
+package app.plugbrain.android.habits.tracker
+
+import app.plugbrain.android.habits.loop.LoopHabit
+
+/** Loop's check mark values, kept as Loop stores them so they can go back to it. A day without one is unknown. */
+object Checkmark {
+  const val NO = 0
+
+  /** Done by the frequency, not that day: Loop fills these in for habits that aren't daily. */
+  const val YES_AUTO = 1
+  const val YES_MANUAL = 2
+  const val SKIP = 3
+
+  fun isYes(value: Int?): Boolean = value == YES_MANUAL || value == YES_AUTO
+}
+
+/**
+ * The habits from Loop Habit Tracker and their check marks, by habit id and epoch day. Immutable:
+ * every change returns a new one.
+ */
+data class Tracker(
+  val habits: List<LoopHabit> = emptyList(),
+  val entries: Map<String, Map<Long, Int>> = emptyMap(),
+) {
+  /** The habits to show, in Loop's order: archived ones stay saved but hidden. */
+  val activeHabits: List<LoopHabit> get() = habits.filterNot { it.isArchived }.sortedBy { it.position }
+
+  fun habit(id: String): LoopHabit? = habits.firstOrNull { it.id == id }
+
+  /** [habitId]'s check mark on [day], or null when unknown. */
+  fun value(habitId: String, day: Long): Int? = entries[habitId]?.get(day)
+
+  /** With [habitId]'s check mark on [day] set to [value], or cleared when null. */
+  fun withValue(habitId: String, day: Long, value: Int?): Tracker {
+    val days = entries[habitId].orEmpty()
+    val changed = if (value == null) days - day else days + (day to value)
+    return copy(entries = entries + (habitId to changed))
+  }
+
+  /** A tap on a yes/no day, as in Loop: unknown, then yes, then no, then unknown again. */
+  fun toggled(habitId: String, day: Long): Tracker {
+    val next = when (value(habitId, day)) {
+      null, Checkmark.YES_AUTO -> Checkmark.YES_MANUAL
+      Checkmark.YES_MANUAL, Checkmark.SKIP -> Checkmark.NO
+      else -> null
+    }
+    return withValue(habitId, day, next)
+  }
+
+  /** [habitId]'s score on [today], from 0 to 1, as Loop works it out. */
+  fun score(habitId: String, today: Long): Double {
+    val habit = habit(habitId) ?: return 0.0
+    return HabitScore.compute(habit, entries[habitId].orEmpty(), today)
+  }
+}

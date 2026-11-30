@@ -60,6 +60,24 @@ today's unlocks, so nothing about it is saved: a restart or a killed service wor
 The rules live in `:blocking` (`AppLimit`, `LimitRules`, `BlockingEngine`); the limits and today's
 unlocks in `datastore/AppLimitsDataManager`.
 
+### Habits tab: the tracker from Loop
+
+The main screen has two tabs: **Limits** (the dashboard) and **Habits**, a tracker like Loop's main
+list. Each habit shows in its Loop color with its score ring and its last 4 days; a tap cycles a day
+through done, not done and unknown, as in Loop.
+
+- **Import** (empty state, or the download icon): pick the zip from Loop's *Settings → Export as
+  CSV*. Habits.csv brings the habits (archived ones are kept but hidden), Checkmarks.csv every day's
+  check marks. An import replaces what the tab had.
+- **Scores** use Loop's own formula (`HabitScore`, from Loop's ScoreList); on a real export they
+  match Loop's Scores.csv to every decimal it writes.
+- **Saved** as a small text file in the app's private storage (`TrackerCodec`, `TrackerRepository`),
+  no database needed; written next to the file first, and an unreadable file is kept aside.
+- **Linked with the gate**: finishing a habit at the gate ticks it in the tracker, and a habit
+  ticked in the tracker today counts as done for the gate (so a prayer ticked by hand isn't asked).
+  Both use the same id, `loop:` + the Loop name.
+- Numerical habits show their amounts; entering amounts stays in Loop for now.
+
 ### Heads-ups before the gate
 
 Toasts over the app in use, like Digital Wellbeing's: **"YouTube: 5 minutes left"** and **"…1
@@ -151,7 +169,7 @@ the same Loop habits later.
 ## Checks
 
 All of these pass: `./gradlew ktlintCheck detekt test verifyPaparazziDebug :app:lintRelease assembleDebug`
-(620 unit tests, screenshots recorded for every new screen).
+(670 unit tests, screenshots recorded for every new screen).
 
 The instrumented tests (`app/src/androidTest`, they need an emulator) still compile but drive the
 old math gate and the old shared interval, so they need rewriting for habits and daily limits.
@@ -176,7 +194,8 @@ catch up later.
    Arabic strings (the app already has `values-ar`).
 6. **Task polish.** An optional full-screen dark "energy saver" counter, like your second
    screenshot. Hold-to-confirm for `Confirm` tasks.
-7. **Write-back to Loop** through the `.db` merge described above.
+7. **Write-back to Loop** through the `.db` merge described above, so check marks made here (by
+   hand or at the gate) reach Loop. Until then, re-importing replaces them with Loop's.
 8. **Day boundaries.** Progress resets at local midnight. Weekly habits (3/7) are asked daily for now,
    so use Loop's frequency to tell when a habit is really due.
 

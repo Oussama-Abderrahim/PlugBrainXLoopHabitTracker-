@@ -50,7 +50,7 @@ class LoopHabitsCsvTest {
     fun readsFilesWithoutTheNewerColumns() {
         val habits = LoopHabitsCsv.parse("Position,Name,Type\r\n001,Read,YES_NO\r\n")
 
-        assertEquals(listOf(LoopHabit(name = "Read", type = LoopHabit.Type.YES_NO)), habits)
+        assertEquals(listOf(LoopHabit(name = "Read", type = LoopHabit.Type.YES_NO, position = 1)), habits)
     }
 
     @Test

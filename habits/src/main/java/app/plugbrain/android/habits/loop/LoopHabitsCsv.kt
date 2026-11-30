@@ -21,6 +21,8 @@ object LoopHabitsCsv {
       LoopHabit(
         name = cell(NAME),
         type = type,
+        position = parseNumber(cell(POSITION))?.toInt() ?: 0,
+        color = cell(COLOR),
         question = cell(QUESTION),
         description = cell(DESCRIPTION),
         frequencyNumerator = parseNumber(cell(FREQUENCY_NUMERATOR))?.toInt() ?: 1,
@@ -38,6 +40,8 @@ object LoopHabitsCsv {
     enumValues<T>().firstOrNull { it.name.equals(name, ignoreCase = true) }
 
   private const val BYTE_ORDER_MARK = "\uFEFF"
+  private const val POSITION = "Position"
+  private const val COLOR = "Color"
   private const val NAME = "Name"
   private const val TYPE = "Type"
   private const val QUESTION = "Question"

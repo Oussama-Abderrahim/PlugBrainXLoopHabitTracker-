@@ -44,6 +44,22 @@
     <string name="habit_challenge_count_one">Count one</string>
     <string name="habit_challenge_until">Until %s</string>
     <string name="dashboard_daily_limits">Daily limits</string>
+    <string name="tab_limits">Limits</string>
+    <string name="tab_habits">Habits</string>
+    <string name="habits_title">Habits</string>
+    <string name="habits_import">Import from Loop</string>
+    <string name="habits_change">Change</string>
+    <string name="habits_empty_title">Bring in your habits from Loop</string>
+    <string name="habits_empty_description">In Loop Habit Tracker, open Settings and tap Export as CSV. Then pick that zip file here: your habits come with every check mark.</string>
+    <plurals name="habits_imported">
+        <item quantity="one">%d habit imported from Loop</item>
+        <item quantity="other">%d habits imported from Loop</item>
+    </plurals>
+    <string name="habits_import_failed">That file isn\'t a Loop export. Pick the zip from Loop\'s Export as CSV.</string>
+    <string name="habits_day_done">%s: done</string>
+    <string name="habits_day_not_done">%s: not done</string>
+    <string name="habits_day_skipped">%s: skipped</string>
+    <string name="habits_day_unknown">%s: not marked</string>
     <plurals name="usage_warning_minutes_left">
         <item quantity="one">%1$s: %2$d minute left</item>
         <item quantity="other">%1$s: %2$d minutes left</item>

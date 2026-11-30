@@ -6,11 +6,16 @@ import kotlin.math.ceil
 
 /**
  * A habit as Loop Habit Tracker exports it: one row of the Habits.csv in its "Export as CSV" zip.
- * Only the definition is read. The check marks history stays in Loop.
+ * Its check marks come from the zip's Checkmarks.csv, into the [app.plugbrain.android.habits.tracker.Tracker].
+ *
+ * @param position its place in Loop's list, from 1.
+ * @param color Loop's color for it, as "#RRGGBB".
  */
 data class LoopHabit(
   val name: String,
   val type: Type,
+  val position: Int = 0,
+  val color: String = "",
   val question: String = "",
   val description: String = "",
   val frequencyNumerator: Int = 1,
@@ -26,6 +31,11 @@ data class LoopHabit(
 
   enum class TargetType { AT_LEAST, AT_MOST }
 
+  /** The id it has in the tracker and as a habit gate: its Loop name, the only id Habits.csv has. */
+  val id: String get() = LOOP_ID_PREFIX + name.trim()
+
+  val isNumerical: Boolean get() = type == Type.NUMERICAL
+
   /**
    * The habit to use as a task, or null when it can't be one: archived habits, and "at most" limits
    * such as "No more than 2 coffees", which have nothing to do.
@@ -38,7 +48,7 @@ data class LoopHabit(
   fun toHabit(defaultLevel: Int = 0): Habit? {
     val task = if (isArchived) null else task()
     return task?.let {
-      Habit(id = LOOP_ID_PREFIX + name.trim(), name = name.trim(), level = level() ?: defaultLevel, task = it)
+      Habit(id = id, name = name.trim(), level = level() ?: defaultLevel, task = it)
     }
   }
 

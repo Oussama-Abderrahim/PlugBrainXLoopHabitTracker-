@@ -17,9 +17,13 @@ import app.plugbrain.android.habits.HabitChallenge
 import app.plugbrain.android.habits.HabitPicker
 import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.epochDay
+import app.plugbrain.android.habits.loop.LoopHabit
+import app.plugbrain.android.habits.tracker.Checkmark
+import app.plugbrain.android.habits.tracker.Tracker
 import app.plugbrain.android.repository.HabitChallengeRepository
 import app.plugbrain.android.repository.HabitRepository
 import app.plugbrain.android.repository.MathChallengeRepository
+import app.plugbrain.android.repository.TrackerRepository
 import app.plugbrain.android.testing.RecordingAppUnlocks
 import app.plugbrain.android.testing.ViewModelTestRule
 import app.plugbrain.android.testing.awaitMatching
@@ -35,6 +39,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
 import kotlin.random.Random
 
 private const val NOW = 1_000 * 60_000L
@@ -47,6 +52,7 @@ class HabitChallengeViewModelTest {
 
     private lateinit var dataStore: DataStore<Preferences>
     private lateinit var viewModel: ArithChallengeViewModel
+    private val tracker by lazy { TrackerRepository(File(rule.root, "tracker.csv")) }
     private var habits: List<Habit> = emptyList()
     private val today = epochDay(NOW)
 
@@ -66,6 +72,7 @@ class HabitChallengeViewModelTest {
                 math = math,
                 clock = clock,
                 picker = HabitPicker(Random(seed = 1)),
+                tracker = tracker,
             )
         viewModel = rule.cleared(ArithChallengeViewModel(dataStore, repository, clock, RecordingAppUnlocks()))
         runBlocking<Unit> {
@@ -144,6 +151,33 @@ class HabitChallengeViewModelTest {
 
             assertFalse(challenge is HabitChallenge)
             assertEquals(null, viewModel.habitProgress.value)
+        }
+    }
+
+    @Test
+    fun aHabitTickedInTheTrackerCountsAsDoneForTheGate() {
+        runBlocking {
+            habits = listOf(Habit(id = "loop:الظهر", name = "الظهر", level = 0, task = HabitTask.Confirm("الظهر")))
+            tracker.update {
+                Tracker(
+                    listOf(LoopHabit(name = "الظهر", type = LoopHabit.Type.YES_NO)),
+                ).withValue("loop:الظهر", today, Checkmark.YES_MANUAL)
+            }
+
+            assertFalse(showChallenge() is HabitChallenge)
+        }
+    }
+
+    @Test
+    fun finishingAHabitAtTheGateTicksItInTheTracker() {
+        runBlocking {
+            habits = listOf(counter("loop:tasbih", level = 0, target = 3))
+            tracker.update { Tracker(listOf(LoopHabit(name = "tasbih", type = LoopHabit.Type.YES_NO))) }
+            showChallenge()
+
+            repeat(3) { viewModel.stepHabit() }
+
+            tracker.tracker.awaitMatching { it.value("loop:tasbih", today) == Checkmark.YES_MANUAL }
         }
     }
 

@@ -3,9 +3,12 @@ package app.plugbrain.android.ui.main
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -16,9 +19,14 @@ import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import app.plugbrain.android.BuildConfig
+import app.plugbrain.android.R
 import app.plugbrain.android.ui.about.AboutLink
 import app.plugbrain.android.ui.about.AboutSheet
 import app.plugbrain.android.ui.applimits.AppLimitSheet
+import app.plugbrain.android.ui.habits.HabitsScreen
+import app.plugbrain.android.ui.habits.presentation.HabitsViewModel
+import app.plugbrain.android.ui.main.compose.HomeTab
+import app.plugbrain.android.ui.main.compose.HomeTabs
 import app.plugbrain.android.ui.main.compose.MainScreen
 import app.plugbrain.android.ui.main.presentation.MainScreenViewModel
 import app.plugbrain.android.ui.main.presentation.RequiredPermission
@@ -33,12 +41,14 @@ import app.plugbrain.android.ui.permissions.openUsageAccessSettings
 import app.plugbrain.android.ui.permissions.openXiaomiPermissionSettings
 import app.plugbrain.android.ui.selectapps.AppsSelectionActivity
 import app.plugbrain.android.ui.theme.PlugBrainTheme
+import java.io.IOException
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import timber.log.Timber
 
 class MainActivity : ComponentActivity() {
   private val mainScreenViewModel: MainScreenViewModel by viewModel()
+  private val habitsViewModel: HabitsViewModel by viewModel()
 
   // Set once we know onboarding is done; until then nothing is shown or refreshed.
   private var isReady = false
@@ -65,10 +75,49 @@ class MainActivity : ComponentActivity() {
     isReady = true
     setContent {
       PlugBrainTheme {
-        Dashboard()
+        Home()
       }
     }
     mainScreenViewModel.refresh()
+  }
+
+  /** Two tabs: the limits dashboard, and the habit tracker from Loop. */
+  @Composable
+  private fun Home() {
+    var tab by rememberSaveable { mutableStateOf(HomeTab.Limits) }
+    HomeTabs(selected = tab, onSelect = { tab = it }) {
+      when (tab) {
+        HomeTab.Limits -> Dashboard()
+        HomeTab.Habits -> Habits()
+      }
+    }
+  }
+
+  @Composable
+  private fun Habits() {
+    val state by habitsViewModel.state.collectAsState()
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+      if (uri != null) {
+        habitsViewModel.import(
+          open = { contentResolver.openInputStream(uri) ?: throw IOException("Can't open $uri") },
+          onResult = ::showImportResult,
+        )
+      }
+    }
+    HabitsScreen(
+      state = state,
+      onToggle = habitsViewModel::toggle,
+      onImportClick = { importLauncher.launch(ZIP_TYPES) },
+    )
+  }
+
+  private fun showImportResult(habitCount: Int?) {
+    val message = if (habitCount == null) {
+      getString(R.string.habits_import_failed)
+    } else {
+      resources.getQuantityString(R.plurals.habits_imported, habitCount, habitCount)
+    }
+    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
   }
 
   /** The dashboard and the sheets it opens. */
@@ -157,6 +206,9 @@ class MainActivity : ComponentActivity() {
     }
   }
 }
+
+// Loop's export is a zip; some file managers only know it as plain bytes.
+private val ZIP_TYPES = arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")
 
 private fun RequiredPermission.toOnboardingPermission() = when (this) {
   RequiredPermission.Accessibility -> OnboardingPermission.Accessibility

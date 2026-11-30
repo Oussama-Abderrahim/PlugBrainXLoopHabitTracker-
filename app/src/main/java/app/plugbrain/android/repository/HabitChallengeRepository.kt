@@ -8,12 +8,14 @@ import app.plugbrain.android.datastore.getLastHabitId
 import app.plugbrain.android.datastore.getProgressiveDifficulty
 import app.plugbrain.android.datastore.setHabitProgress
 import app.plugbrain.android.datastore.setLastHabitId
+import app.plugbrain.android.habits.Habit
 import app.plugbrain.android.habits.HabitChallenge
 import app.plugbrain.android.habits.HabitPicker
 import app.plugbrain.android.habits.TaskProgress
 import app.plugbrain.android.habits.epochDay
 import app.plugbrain.android.habits.maxLevel
 import app.plugbrain.android.habits.timeOfDay
+import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.util.Clock
 import kotlinx.coroutines.flow.first
 
@@ -21,6 +23,9 @@ import kotlinx.coroutines.flow.first
  * Challenges from the user's habits: the one [HabitPicker] picks for the current level and time of
  * day, resuming today's progress. When no habit is left to ask, a math challenge takes its place,
  * so the apps are never unlocked for nothing.
+ *
+ * The habit [tracker] and the gate share their check marks: a habit ticked in the tracker today
+ * counts as done for the gate, and one finished at the gate is ticked in the tracker.
  */
 class HabitChallengeRepository(
   private val dataStore: DataStore<Preferences>,
@@ -28,12 +33,15 @@ class HabitChallengeRepository(
   private val math: ChallengeSource,
   private val clock: Clock,
   private val picker: HabitPicker = HabitPicker(),
+  private val tracker: TrackerRepository? = null,
 ) : ChallengeSource {
   override suspend fun nextChallenge(): Challenge {
+    val habits = habitRepository.habits()
+    val today = today()
     val challenge = picker.pick(
-      habits = habitRepository.habits(),
+      habits = habits,
       level = dataStore.getProgressiveDifficulty().first(),
-      doneToday = dataStore.getHabitProgress(today()).first(),
+      doneToday = withTrackerChecks(dataStore.getHabitProgress(today).first(), habits, today),
       time = timeOfDay(clock.now()),
       lastHabitId = dataStore.getLastHabitId().first(),
     )
@@ -44,7 +52,25 @@ class HabitChallengeRepository(
   override suspend fun maxDifficulty(): Int = maxLevel(habitRepository.habits()) ?: math.maxDifficulty()
 
   override suspend fun saveProgress(challenge: HabitChallenge, progress: TaskProgress) {
-    dataStore.setHabitProgress(challenge.habit.id, today(), challenge.doneTodayWith(progress))
+    val today = today()
+    val doneToday = challenge.doneTodayWith(progress)
+    dataStore.setHabitProgress(challenge.habit.id, today, doneToday)
+    if (doneToday >= challenge.habit.task.target) tick(challenge.habit.id, today)
+  }
+
+  // A habit done in the tracker today is done for the gate too.
+  private suspend fun withTrackerChecks(progress: Map<String, Int>, habits: List<Habit>, today: Long): Map<String, Int> {
+    val checks = tracker?.current() ?: return progress
+    val ticked = habits.filter { Checkmark.isYes(checks.value(it.id, today)) }
+    return progress + ticked.associate { it.id to maxOf(progress[it.id] ?: 0, it.task.target) }
+  }
+
+  // Only habits the tracker knows, from the Loop import, and not already marked done today.
+  private suspend fun tick(habitId: String, today: Long) {
+    tracker?.update { checks ->
+      val known = checks.habit(habitId) != null
+      if (known && !Checkmark.isYes(checks.value(habitId, today))) checks.withValue(habitId, today, Checkmark.YES_MANUAL) else checks
+    }
   }
 
   private fun today(): Long = epochDay(clock.now())
