@@ -65,6 +65,14 @@ suspend fun DataStore<Preferences>.withdrawFromTimeBank(today: Long, minutes: In
   return withdrawn
 }
 
+/** Takes back up to [minutes] from [today]'s time bank, for a habit unticked: whatever is left of them. */
+suspend fun DataStore<Preferences>.takeBackFromTimeBank(today: Long, minutes: Int) {
+  edit { prefs ->
+    val bank = prefs[TIME_BANK_KEY]?.let(::decodeBank) ?: TimeBank(today, 0)
+    prefs[TIME_BANK_KEY] = encodeBank(bank.takeBack(today, minutes))
+  }
+}
+
 private fun encodeBank(bank: TimeBank) = "${bank.day}$SEPARATOR${bank.minutes}"
 
 /** The last day's unlocks of each app that was unlocked; the rules ignore days other than today. */

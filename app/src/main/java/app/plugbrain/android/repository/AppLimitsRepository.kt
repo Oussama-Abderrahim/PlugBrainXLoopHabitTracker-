@@ -10,6 +10,7 @@ import app.plugbrain.android.datastore.getAppLimits
 import app.plugbrain.android.datastore.getAppUnlocks
 import app.plugbrain.android.datastore.getTimeBank
 import app.plugbrain.android.datastore.setAppUnlocks
+import app.plugbrain.android.datastore.takeBackFromTimeBank
 import app.plugbrain.android.datastore.withdrawFromTimeBank
 import app.plugbrain.android.habits.epochDay
 import app.plugbrain.android.util.Clock
@@ -26,6 +27,9 @@ interface TimeBankAccess {
 
   /** Adds [minutes], earned by finishing a habit, to today's bank. */
   suspend fun deposit(minutes: Int)
+
+  /** Takes back what's left of [minutes] from today's bank, for a habit unticked. */
+  suspend fun takeBack(minutes: Int)
 
   /**
    * Moves [minutes] from today's bank to [packageName]'s allowance for today.
@@ -51,6 +55,10 @@ class AppLimitsRepository(
 
   override suspend fun deposit(minutes: Int) {
     dataStore.depositToTimeBank(epochDay(clock.now()), minutes)
+  }
+
+  override suspend fun takeBack(minutes: Int) {
+    dataStore.takeBackFromTimeBank(epochDay(clock.now()), minutes)
   }
 
   override suspend fun spendOn(packageName: String, minutes: Int): Boolean {

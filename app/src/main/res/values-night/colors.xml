@@ -6,4 +6,8 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="icon_background">#000000</color>
+    <color name="widget_surface">#1E3131</color>
+    <color name="widget_on_surface">#E5FFFF</color>
+    <color name="widget_on_surface_variant">#A6B2B2</color>
+    <color name="widget_primary">#01ABAB</color>
 </resources>

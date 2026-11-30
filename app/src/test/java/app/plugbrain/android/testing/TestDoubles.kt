@@ -58,12 +58,18 @@ class FakeTimeBank(minutes: Int = 0) : TimeBankAccess {
     // Written from the ViewModel's background thread, read from the test.
     val deposits: MutableList<Int> = CopyOnWriteArrayList()
     val spent: MutableList<Pair<String, Int>> = CopyOnWriteArrayList()
+    val takenBack: MutableList<Int> = CopyOnWriteArrayList()
 
     override fun balance(): Flow<Int> = balance
 
     override suspend fun deposit(minutes: Int) {
         deposits += minutes
         balance.value += minutes
+    }
+
+    override suspend fun takeBack(minutes: Int) {
+        takenBack += minutes
+        balance.value = (balance.value - minutes).coerceAtLeast(0)
     }
 
     override suspend fun spendOn(

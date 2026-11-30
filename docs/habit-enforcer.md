@@ -73,6 +73,10 @@ by all apps, whether it was done at a gate or ahead of time:
   happens at a gate, for the app it's gating.
 - **Empty bank.** The gate asks for a habit. Its reward goes into the bank and straight out to that
   app when you unlock, so it works as before.
+- **Ticks earn too.** A tick means the habit is done (the 100 counted), so ticking one of the gate's
+  habits for today, in the Habits tab or from a widget, banks its reward. Unticking it takes back
+  what's left of that reward, and its count at the gate starts over. Ticks on other days, and habits
+  that aren't the gate's (prayers…), earn nothing. `HabitTicks` holds this rule.
 - **Midnight.** What's left in the bank is lost at local midnight, like the apps' allowances.
 
 Math, which only comes up when no habit is left, is worth 5 min. `TimeBank` in `:blocking` holds the
@@ -96,6 +100,22 @@ through done, not done and unknown, as in Loop.
   ticked in the tracker today counts as done for the gate (so a prayer ticked by hand isn't asked).
   Both use the same id, `loop:` + the Loop name.
 - Numerical habits show their amounts; entering amounts stays in Loop for now.
+
+### Home-screen widgets
+
+Loop's widgets can only tick Loop's own copy of a habit, so the app has its own, drawn from the
+tracker:
+
+- **Habit** (1×1, like Loop's check widget): the habit's score as a ring in its Loop color, filled
+  with a tick once done today. A tap ticks or unticks today, through `HabitTicks`, so the gate's
+  habits bank their reward. Adding one opens a picker of the tracker's yes/no habits, which also
+  says what each gate habit earns. If its habit disappears after an import, the widget asks for
+  another one.
+- **Time bank** (2×1): today's banked minutes, which open the app, and a "+" that opens Earn time.
+
+They're plain `RemoteViews` (`widgets/`), with no extra library. They redraw on every change to the
+tracker or the bank while the app runs, and again just after midnight (an inexact alarm, so the
+first minutes of a day can still show yesterday). The taps go to a receiver other apps can't call.
 
 ### Heads-ups before the gate
 

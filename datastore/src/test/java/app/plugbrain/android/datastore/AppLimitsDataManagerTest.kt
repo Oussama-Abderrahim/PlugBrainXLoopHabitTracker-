@@ -112,6 +112,18 @@ class AppLimitsDataManagerTest {
     }
 
     @Test
+    fun `taking back leaves what is left of the minutes, never less than zero`() {
+        runBlocking {
+            dataStore.depositToTimeBank(TODAY, 25)
+            assertTrue(dataStore.withdrawFromTimeBank(TODAY, 20))
+
+            dataStore.takeBackFromTimeBank(TODAY, 15)
+
+            assertEquals(0, dataStore.getTimeBank().first()?.balance(TODAY))
+        }
+    }
+
+    @Test
     fun `unlocks are read back by app`() {
         runBlocking {
             dataStore.setAppUnlocks(VIDEO, Unlocks(day = 20_000, count = 2, allowedMinutes = 47))

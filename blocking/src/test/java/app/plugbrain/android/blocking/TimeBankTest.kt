@@ -24,6 +24,13 @@ class TimeBankTest {
     }
 
     @Test
+    fun `taking back a reward takes what is left of it, down to zero`() {
+        assertEquals(TimeBank(TODAY, 10), TimeBank(TODAY, 25).takeBack(TODAY, 15))
+        assertEquals(TimeBank(TODAY, 0), TimeBank(TODAY, 5).takeBack(TODAY, 15))
+        assertEquals(TimeBank(TODAY, 0), TimeBank(TODAY - 1, 40).takeBack(TODAY, 15))
+    }
+
+    @Test
     fun `the bank empties at midnight`() {
         val yesterday = TimeBank(TODAY - 1, 40)
 

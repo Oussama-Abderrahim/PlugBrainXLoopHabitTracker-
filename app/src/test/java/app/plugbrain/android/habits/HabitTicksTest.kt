@@ -1,0 +1,112 @@
+package app.plugbrain.android.habits
+
+import app.plugbrain.android.datastore.getHabitProgress
+import app.plugbrain.android.datastore.setHabitProgress
+import app.plugbrain.android.habits.loop.LoopHabit
+import app.plugbrain.android.habits.tracker.Checkmark
+import app.plugbrain.android.habits.tracker.Tracker
+import app.plugbrain.android.repository.HabitRepository
+import app.plugbrain.android.repository.HabitTicks
+import app.plugbrain.android.repository.TrackerRepository
+import app.plugbrain.android.testing.FakeTimeBank
+import app.plugbrain.android.testing.ViewModelTestRule
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import java.io.File
+
+private const val NOW = 1_000 * 60_000L
+
+/** Ticks by hand: a gate habit ticked today earns its reward, and unticking it gives it back. */
+class HabitTicksTest {
+    @get:Rule
+    val rule = ViewModelTestRule()
+
+    private val today = epochDay(NOW)
+    private val bank = FakeTimeBank()
+    private val tracker by lazy { TrackerRepository(File(rule.root, "tracker.csv")) }
+    private val ticks by lazy { HabitTicks(tracker, HabitRepository { listOf(istighfar) }, rule.dataStore, bank, { NOW }) }
+
+    private val istighfarInLoop = LoopHabit(name = "📿 أستغفر الله العظيم", type = LoopHabit.Type.YES_NO)
+    private val dhuhr = LoopHabit(name = "الظهر", type = LoopHabit.Type.YES_NO)
+    private val istighfar =
+        Habit(
+            id = istighfarInLoop.id,
+            name = istighfarInLoop.name,
+            level = 1,
+            task = HabitTask.Counter(text = "أستغفر الله العظيم", target = 100),
+            rewardMinutes = 15,
+        )
+
+    @Test
+    fun `ticking a gate habit today banks its reward`() {
+        runBlocking {
+            tracker.update { Tracker(listOf(istighfarInLoop)) }
+
+            ticks.toggle(istighfar.id, today)
+
+            assertEquals(Checkmark.YES_MANUAL, tracker.current().value(istighfar.id, today))
+            assertEquals(listOf(15), bank.deposits)
+        }
+    }
+
+    @Test
+    fun `unticking takes the reward back and starts the gate count over`() {
+        runBlocking {
+            tracker.update { Tracker(listOf(istighfarInLoop)).withValue(istighfar.id, today, Checkmark.YES_MANUAL) }
+            bank.deposit(15)
+            rule.dataStore.setHabitProgress(istighfar.id, today, 100)
+
+            ticks.toggle(istighfar.id, today)
+
+            assertEquals(Checkmark.NO, tracker.current().value(istighfar.id, today))
+            assertEquals(listOf(15), bank.takenBack)
+            assertEquals(0, bank.balance().first())
+            assertEquals(mapOf(istighfar.id to 0), rule.dataStore.getHabitProgress(today).first())
+        }
+    }
+
+    @Test
+    fun `other days and habits that aren't at the gate earn nothing`() {
+        runBlocking {
+            tracker.update { Tracker(listOf(istighfarInLoop, dhuhr)) }
+
+            ticks.toggle(istighfar.id, today - 1)
+            ticks.toggle(dhuhr.id, today)
+
+            assertEquals(Checkmark.YES_MANUAL, tracker.current().value(istighfar.id, today - 1))
+            assertEquals(Checkmark.YES_MANUAL, tracker.current().value(dhuhr.id, today))
+            assertEquals(emptyList<Int>(), bank.deposits)
+        }
+    }
+
+    @Test
+    fun `a widget tap goes straight between done and not done`() {
+        runBlocking {
+            tracker.update { Tracker(listOf(istighfarInLoop)).withValue(istighfar.id, today, Checkmark.NO) }
+
+            ticks.flip(istighfar.id, today)
+            assertEquals(Checkmark.YES_MANUAL, tracker.current().value(istighfar.id, today))
+            ticks.flip(istighfar.id, today)
+
+            assertEquals(Checkmark.NO, tracker.current().value(istighfar.id, today))
+            assertEquals(listOf(15), bank.deposits)
+            assertEquals(listOf(15), bank.takenBack)
+        }
+    }
+
+    @Test
+    fun `a third tap, from no back to unknown, changes nothing in the bank`() {
+        runBlocking {
+            tracker.update { Tracker(listOf(istighfarInLoop)).withValue(istighfar.id, today, Checkmark.NO) }
+
+            ticks.toggle(istighfar.id, today)
+
+            assertEquals(null, tracker.current().value(istighfar.id, today))
+            assertEquals(emptyList<Int>(), bank.deposits)
+            assertEquals(emptyList<Int>(), bank.takenBack)
+        }
+    }
+}

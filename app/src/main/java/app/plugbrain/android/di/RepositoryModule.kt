@@ -7,10 +7,12 @@ import app.plugbrain.android.repository.AppLimitsRepository
 import app.plugbrain.android.repository.ChallengeSource
 import app.plugbrain.android.repository.HabitChallengeRepository
 import app.plugbrain.android.repository.HabitRepository
+import app.plugbrain.android.repository.HabitTicks
 import app.plugbrain.android.repository.MathChallengeRepository
 import app.plugbrain.android.repository.PermissionsRepository
 import app.plugbrain.android.repository.TimeBankAccess
 import app.plugbrain.android.repository.TrackerRepository
+import app.plugbrain.android.widgets.HomeWidgets
 import java.io.File
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.bind
@@ -34,4 +36,6 @@ val repositoryModule = module {
   }
   single { PermissionsRepository(androidContext()) }
   single { AppLimitsRepository(get(), get(), get()) } bind TimeBankAccess::class
+  single { HabitTicks(get(), get(), get(), get(), get()) }
+  single { HomeWidgets(androidContext(), get(), get(), get(), get()) }
 }

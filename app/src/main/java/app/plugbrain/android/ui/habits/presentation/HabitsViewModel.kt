@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.plugbrain.android.habits.epochDay
 import app.plugbrain.android.habits.tracker.LoopCsvExport
 import app.plugbrain.android.habits.tracker.Tracker
+import app.plugbrain.android.repository.HabitTicks
 import app.plugbrain.android.repository.TrackerRepository
 import app.plugbrain.android.util.Clock
 import java.io.IOException
@@ -54,6 +55,7 @@ internal fun habitsState(tracker: Tracker, today: Long): HabitsState {
 }
 
 class HabitsViewModel(
+  private val ticks: HabitTicks,
   private val repository: TrackerRepository,
   private val clock: Clock,
   private val io: CoroutineDispatcher = Dispatchers.IO,
@@ -62,9 +64,9 @@ class HabitsViewModel(
     .map { habitsState(it, epochDay(clock.now())) }
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-  /** A tap on one day of a habit, as in Loop: unknown, then done, then not done. */
+  /** A tap on one day of a habit, as in Loop: unknown, then done, then not done. A gate habit done today earns its reward. */
   fun toggle(habitId: String, day: Long) {
-    viewModelScope.launch { repository.update { it.toggled(habitId, day) } }
+    viewModelScope.launch { ticks.toggle(habitId, day) }
   }
 
   /**

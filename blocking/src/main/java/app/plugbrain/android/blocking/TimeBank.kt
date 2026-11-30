@@ -13,4 +13,7 @@ data class TimeBank(val day: Long, val minutes: Int) {
   /** The bank once [spent] minutes are taken out; null when it doesn't have that many. */
   fun withdraw(today: Long, spent: Int): TimeBank? =
     balance(today).takeIf { spent in 1..it }?.let { TimeBank(today, it - spent) }
+
+  /** The bank once a habit unticked gives back its [minutes]: what's left of them, never below zero. */
+  fun takeBack(today: Long, minutes: Int): TimeBank = TimeBank(today, (balance(today) - minutes).coerceAtLeast(0))
 }

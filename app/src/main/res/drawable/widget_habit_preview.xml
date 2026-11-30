@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What a habit widget looks like once done: replaced by the habit's own picture on its first update. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:pathData="M24,2.4 a21.6,21.6 0 1,1 0,43.2 a21.6,21.6 0 1,1 0,-43.2"
+        android:strokeWidth="4.8"
+        android:strokeColor="@color/widget_primary" />
+    <path
+        android:fillColor="@color/widget_primary"
+        android:pathData="M24,10.56 a13.44,13.44 0 1,1 0,26.88 a13.44,13.44 0 1,1 0,-26.88" />
+    <path
+        android:pathData="M17.95,24.27 L22.39,28.7 L30.45,19.97"
+        android:strokeWidth="3.4"
+        android:strokeColor="@color/white"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

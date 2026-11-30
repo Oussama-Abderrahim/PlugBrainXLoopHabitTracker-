@@ -6,4 +6,9 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="icon_background">#FFFFFF</color>
+    <!-- Home-screen widgets: the theme's surface, text and primary colors. -->
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_on_surface">#001414</color>
+    <color name="widget_on_surface_variant">#4F6666</color>
+    <color name="widget_primary">#01ABAB</color>
 </resources>

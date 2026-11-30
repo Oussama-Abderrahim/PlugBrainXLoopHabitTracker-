@@ -63,6 +63,45 @@
             android:exported="false"
             android:theme="@style/Theme.PlugBrain" />
 
+        <activity
+            android:name=".widgets.HabitWidgetConfigActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity="app.plugbrain.android.widgets">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".widgets.HabitWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_habit_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_habit_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widgets.TimeBankWidgetProvider"
+            android:exported="true"
+            android:label="@string/dashboard_time_bank">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_time_bank_info" />
+        </receiver>
+
+        <!-- Only the widgets' own taps and the new-day alarm, sent by this app. -->
+        <receiver
+            android:name=".widgets.WidgetActionsReceiver"
+            android:exported="false" />
+
         <service
             android:name=".service.MathLockService"
             android:exported="true"

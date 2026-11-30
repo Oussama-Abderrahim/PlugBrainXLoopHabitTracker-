@@ -3,7 +3,10 @@ package app.plugbrain.android.habits
 import app.plugbrain.android.habits.loop.LoopHabit
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
+import app.plugbrain.android.repository.HabitRepository
+import app.plugbrain.android.repository.HabitTicks
 import app.plugbrain.android.repository.TrackerRepository
+import app.plugbrain.android.testing.FakeTimeBank
 import app.plugbrain.android.testing.ViewModelTestRule
 import app.plugbrain.android.testing.awaitMatching
 import app.plugbrain.android.ui.habits.presentation.HabitsViewModel
@@ -28,7 +31,8 @@ class HabitsViewModelTest {
 
     private val today = epochDay(NOW)
     private val repository by lazy { TrackerRepository(File(rule.root, "tracker.csv")) }
-    private val viewModel by lazy { rule.cleared(HabitsViewModel(repository, { NOW })) }
+    private val ticks by lazy { HabitTicks(repository, HabitRepository { emptyList() }, rule.dataStore, FakeTimeBank(), { NOW }) }
+    private val viewModel by lazy { rule.cleared(HabitsViewModel(ticks, repository, { NOW })) }
 
     private val fajr = LoopHabit(name = "الفجر 🕌", type = LoopHabit.Type.YES_NO, position = 2, color = "#388E3C")
     private val wird = LoopHabit(name = "📖 الورد الأول", type = LoopHabit.Type.YES_NO, position = 1)
