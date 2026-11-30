@@ -10,6 +10,7 @@ import java.time.LocalTime
  * @param level the difficulty level the habit is asked at. The more the user scrolls, the higher the
  *   level, and habits of the same level come up at random.
  * @param window when the habit can be asked, like a نافلة prayer's time; null for any time of day.
+ * @param rewardMinutes what finishing it adds to the day's time bank, to spend on apps at the gate.
  */
 data class Habit(
   val id: String,
@@ -17,6 +18,7 @@ data class Habit(
   val level: Int,
   val task: HabitTask,
   val window: TimeWindow? = null,
+  val rewardMinutes: Int = DEFAULT_REWARD_MINUTES,
 ) {
   /** Whether the habit still has to be done today, given how many steps were done so far. */
   fun isPending(doneToday: Int): Boolean = doneToday < task.target
@@ -26,4 +28,8 @@ data class Habit(
 
   /** Whether [time] falls in the habit's time slot; always true for a habit without one. */
   fun isInWindow(time: LocalTime): Boolean = window?.contains(time) ?: true
+
+  companion object {
+    const val DEFAULT_REWARD_MINUTES = 10
+  }
 }

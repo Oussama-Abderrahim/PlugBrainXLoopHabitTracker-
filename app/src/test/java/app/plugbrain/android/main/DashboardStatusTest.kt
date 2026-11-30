@@ -23,7 +23,7 @@ class DashboardStatusTest {
     private fun day(
         used: Long,
         allowed: Long,
-    ) = AppToday(InstalledApp("App", "com.example.app$used"), AppLimit(allowed.toInt(), 10), used, allowed)
+    ) = AppToday(InstalledApp("App", "com.example.app$used"), AppLimit(allowed.toInt()), used, allowed)
 
     private val underLimits = listOf(day(used = 4, allowed = 15), day(used = 10, allowed = 30))
 

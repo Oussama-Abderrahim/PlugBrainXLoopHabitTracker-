@@ -14,4 +14,7 @@ interface ChallengeSource {
 
   /** Saves how far a habit task got, so leaving halfway resumes there. Math has nothing to save. */
   suspend fun saveProgress(challenge: HabitChallenge, progress: TaskProgress) = Unit
+
+  /** Another challenge to switch to from [current], for the gate's "Another habit"; null when there's none. */
+  suspend fun anotherChallenge(current: Challenge): Challenge? = null
 }

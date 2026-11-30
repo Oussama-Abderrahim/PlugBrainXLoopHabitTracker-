@@ -32,8 +32,9 @@ habits/                      new pure-Kotlin module (no Android, unit tested)
   TaskProgress               immutable step counter up to the target
   HabitChallenge             a Habit as a Challenge; resumes today's unfinished round (60/100 → 60)
   TimeWindow                 a daily time slot (can cross midnight); Habit.window, null = any time
-  HabitPicker                open slot first, else level + pending-first + random + no immediate repeat
-  MyHabits                   the v1 habits and every setting to try: target, level, slot, SLOT_HABITS_FIRST
+  HabitPicker                open slot first, else level + pending-first + random + no immediate repeat;
+                             alternative() is the next habit for "Another habit"
+  MyHabits                   the gate's habits and every setting to try: target, level, slot, reward
   loop/LoopHabitsCsv         reads Loop's Habits.csv (quotes, Arabic digits, older column sets)
   loop/LoopHabit.toHabit     YES_NO → Confirm, NUMERICAL ≥ target → Counter, level from Loop "Category"
 datastore/HabitsDataManager  today's progress per habit ("day:count"), last habit asked
@@ -50,15 +51,33 @@ app/
 Each blocked app has its own limits, set from the dashboard's **Daily limits** list:
 
 - **Daily limit** (default 15 min): free use each day. 0 asks for a habit from the first open.
-- **Each habit unlocks** (default: the onboarding interval, 5 min): what the first habit done at the
-  gate gives. Each next unlock that day gives half (10, 5, 2, 1, 1…), and each one raises the habit
-  level, so heavy use gets harder habits for less time.
+- Past it, the app's time comes from habits, through the time bank below. Each unlock raises the
+  habit level, so heavy use gets harder habits. (Unlocks no longer give less and less time.)
 - Everything starts over at local midnight.
 
 The gate is owed whenever an app's use today (from Android's usage stats) reaches its limit plus
-today's unlocks, so nothing about it is saved: a restart or a killed service works it out again.
-The rules live in `:blocking` (`AppLimit`, `LimitRules`, `BlockingEngine`); the limits and today's
-unlocks in `datastore/AppLimitsDataManager`.
+the minutes unlocked today, so nothing about it is saved: a restart or a killed service works it
+out again. The rules live in `:blocking` (`AppLimit`, `LimitRules`, `BlockingEngine`); the limits
+and today's unlocks in `datastore/AppLimitsDataManager`.
+
+### The time bank
+
+Every habit has a reward in minutes. Finishing it adds the reward to one bank for the day, shared
+by all apps, whether it was done at a gate or ahead of time:
+
+- **Earn ahead.** The dashboard's **Time bank** card shows today's balance, and **Earn time** opens
+  the habit screen without any app. Do several habits in the morning, and their minutes wait in the
+  bank.
+- **Spend at a gate.** When an app is over its allowance and the bank isn't empty, the gate offers
+  **Use banked time**: a slider picks how much goes to that app (up to all of it). Spending only
+  happens at a gate, for the app it's gating.
+- **Empty bank.** The gate asks for a habit. Its reward goes into the bank and straight out to that
+  app when you unlock, so it works as before.
+- **Midnight.** What's left in the bank is lost at local midnight, like the apps' allowances.
+
+Math, which only comes up when no habit is left, is worth 5 min. `TimeBank` in `:blocking` holds the
+rules (balance, deposit, withdraw); `AppLimitsRepository.spendOn` takes the minutes from the bank
+and adds them to the app's allowance in one go.
 
 ### Habits tab: the tracker from Loop
 
@@ -103,10 +122,14 @@ defaults are `UsageWarnings` in `:blocking`, ready for a settings screen.
    - **Random.** Picks at random, and never the same habit twice in a row when there's another.
    - **Fallback.** If nothing at all can be asked, a math challenge, so there's no free unlock.
 3. Each tap or volume press counts one step, and the progress is saved right away. Leave at 60/100,
-   and the next block resumes at 60.
-4. When the target is reached, the unlock sheet opens ("Done", then stay focused or unlock for N
-   min, that app's next unlock). Unlocking raises the level by one, capped at your highest habit
-   level, and gives only that app its minutes.
+   and the next block resumes at 60. The card shows what the habit earns ("Earns 15 min").
+4. **Another habit** switches to the next one that can be asked now, not done today first. The
+   progress of the one left is kept, so switching back resumes it.
+5. When the target is reached, the habit is ticked in the tracker and its reward is banked. The
+   sheet then offers to stay focused or unlock the app for the reward. Unlocking raises the level by
+   one, capped at your highest habit level, and gives only that app its minutes.
+6. Instead of a habit, **Use banked time** unlocks the app with minutes earned earlier. It doesn't
+   raise the level.
 
 ### When the gate comes late or never
 
@@ -149,7 +172,7 @@ The import screen (next step) should let you untick them.
 (`LoopDBImporter`). So a later version can add the gate completions to your backup and hand it back
 to Loop to import. The HabitBull CSV importer isn't suitable for this: it always creates new habits.
 
-## v1: three habits from the Loop export
+## The gate's habits, from the Loop export
 
 The export (Loop's "Export as CSV", 2026-11-29) has 21 daily yes/no habits, in four colors:
 
@@ -163,13 +186,16 @@ The export (Loop's "Export as CSV", 2026-11-29) has 21 daily yes/no habits, in f
 What the CSV doesn't have: counts (they're all yes/no in Loop), levels (no Category column), and
 reminder times. So targets, levels and time slots are set in `MyHabits` for now.
 
-The v1 picks:
+The gate asks for the four counted adhkar (tasbih only, for now):
 
-| Habit | Task | When | Level |
+| Habit | Task | Level | Reward |
 | --- | --- | --- | --- |
-| 📿 سبحان الله وبحمده | Counter ×100 | Any time | 0 |
-| 📿 أستغفر الله العظيم | Counter ×100 of the full phrase | Any time | 1 |
-| 🛐 نافلة الضحى | Confirm («صلِّ ركعتي الضحى») | 09:00–11:30, fixed for now | 0 (first in its slot) |
+| 📿 سبحان الله وبحمده | Counter ×100 | 0 | 10 min |
+| 📿 الصلاة على النبي | Counter ×100 («اللهم صل وسلم على نبينا محمد») | 0 | 10 min |
+| 📿 أستغفر الله العظيم | Counter ×100 of the full phrase | 1 | 15 min |
+| 📿 وحده لا شريك له | Counter ×100 of the full tahlil | 1 | 15 min |
+
+نافلة الضحى left the gate. Time slots still work for any habit given one in `MyHabits`.
 
 Ids are `loop:` + the exact Loop name, checked against the export, so completions can go back to
 the same Loop habits later.
@@ -177,7 +203,7 @@ the same Loop habits later.
 ## Checks
 
 All of these pass: `./gradlew ktlintCheck detekt test verifyPaparazziDebug :app:lintRelease assembleDebug`
-(672 unit tests, screenshots recorded for every new screen).
+(every unit test, and screenshots recorded for every new screen).
 
 The instrumented tests (`app/src/androidTest`, they need an emulator) still compile but drive the
 old math gate and the old shared interval, so they need rewriting for habits and daily limits.
@@ -188,7 +214,7 @@ catch up later.
 ## Next steps (suggested order)
 
 1. **Try it on the phone.** Set a small daily limit on one app, use it past the limit, and check the
-   gate, the unlock minutes halving, and the Xiaomi notice. Rewrite the instrumented tests.
+   gate, the time bank (earn ahead, spend at the gate), and the Xiaomi notice. Rewrite the instrumented tests.
 2. **Import.** In Loop, export the full backup (`.db`). Then build an import screen: file picker,
    read `Habits`, tick which habits act as gates, set their levels, targets and time slots. Persist
    the habits (Room or a JSON file) in place of `MyHabits`.

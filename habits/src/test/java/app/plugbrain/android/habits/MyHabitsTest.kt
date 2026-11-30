@@ -4,42 +4,46 @@ import java.time.LocalTime
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
-/** The v1 habits behave as planned through a day. */
+/** The habits the gate asks for behave as planned through a day. */
 class MyHabitsTest {
     private val picker = HabitPicker(Random(seed = 7))
+    private val noon = LocalTime.NOON
 
     private fun pickedIds(
         level: Int,
-        time: LocalTime,
         doneToday: Map<String, Int> = emptyMap(),
-    ): Set<String?> = (1..100).map { picker.pick(MyHabits.all, level, doneToday, time)?.habit?.id }.toSet()
+    ): Set<String?> = (1..100).map { picker.pick(MyHabits.all, level, doneToday, noon)?.habit?.id }.toSet()
 
     @Test
     fun idsMatchTheLoopNames() {
         assertEquals(
-            listOf("loop:📿 سبحان الله وبحمده", "loop:📿 أستغفر الله العظيم", "loop:🛐 نافلة الضحى"),
+            listOf("loop:📿 سبحان الله وبحمده", "loop:📿 الصلاة على النبي", "loop:📿 أستغفر الله العظيم", "loop:📿 وحده لا شريك له"),
             MyHabits.all.map { it.id },
         )
     }
 
     @Test
-    fun duhaComesFirstDuringItsSlot() {
-        assertEquals(setOf<String?>(MyHabits.NafilatAdduha.id), pickedIds(level = 1, time = LocalTime.of(10, 0)))
+    fun theyAreAllTasbihCountersOfAHundred() {
+        assertTrue(MyHabits.all.all { it.task is HabitTask.Counter && it.task.target == 100 })
     }
 
     @Test
-    fun outsideTheDuhaSlotTheLevelDecides() {
-        val evening = LocalTime.of(20, 0)
-
-        assertEquals(setOf<String?>(MyHabits.SubhanallahWabihamdih.id), pickedIds(level = 0, time = evening))
-        assertEquals(setOf<String?>(MyHabits.Istighfar.id), pickedIds(level = 1, time = evening))
+    fun theShortAdhkarComeFirstAndTheLongOnesWithHeavierUse() {
+        assertEquals(setOf<String?>(MyHabits.SubhanallahWabihamdih.id, MyHabits.SalatAlaNnabi.id), pickedIds(level = 0))
+        assertEquals(setOf<String?>(MyHabits.Istighfar.id, MyHabits.Tahlil.id), pickedIds(level = 1))
     }
 
     @Test
-    fun onceDuhaIsPrayedTheSlotFallsBackToTheLevel() {
-        val done = mapOf(MyHabits.NafilatAdduha.id to 1)
+    fun onceTheShortOnesAreTickedTheLongOnesComeEvenAtLevelZero() {
+        val done = mapOf(MyHabits.SubhanallahWabihamdih.id to 100, MyHabits.SalatAlaNnabi.id to 100)
 
-        assertEquals(setOf<String?>(MyHabits.Istighfar.id), pickedIds(level = 1, time = LocalTime.of(10, 0), doneToday = done))
+        assertEquals(setOf<String?>(MyHabits.Istighfar.id, MyHabits.Tahlil.id), pickedIds(level = 0, doneToday = done))
+    }
+
+    @Test
+    fun theLongerAdhkarEarnMoreTime() {
+        assertTrue(MyHabits.Istighfar.rewardMinutes > MyHabits.SubhanallahWabihamdih.rewardMinutes)
     }
 }

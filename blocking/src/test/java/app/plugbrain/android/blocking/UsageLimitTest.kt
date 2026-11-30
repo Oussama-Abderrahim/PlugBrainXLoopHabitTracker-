@@ -21,7 +21,7 @@ class UsageLimitTest {
             usedMinutes
         }
 
-    private val state = BlockingState(mapOf(VIDEO to AppLimit(30, 10)), today = TODAY, dayStart = DAY_START)
+    private val state = BlockingState(mapOf(VIDEO to AppLimit(30)), today = TODAY, dayStart = DAY_START)
 
     @Test
     fun `today's use of one app counts from the start of the day`() {

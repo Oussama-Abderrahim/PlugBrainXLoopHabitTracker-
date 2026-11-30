@@ -44,6 +44,27 @@
     <string name="habit_challenge_count_one">Count one</string>
     <string name="habit_challenge_until">Until %s</string>
     <string name="dashboard_daily_limits">Daily limits</string>
+    <string name="dashboard_time_bank">Time bank</string>
+    <string name="dashboard_time_bank_supporting">banked today</string>
+    <string name="dashboard_time_bank_body">Finished habits earn minutes. Spend them at a gate when an app\'s limit is reached. They\'re gone at midnight.</string>
+    <string name="dashboard_earn_time">Earn time</string>
+    <string name="habit_challenge_reward">Earns %d min for your time bank</string>
+    <string name="habit_challenge_another">Another habit</string>
+    <string name="habit_challenge_use_bank">Use banked time · %d min</string>
+    <string name="habit_challenge_close">Close</string>
+    <plurals name="habit_done_banked">
+        <item quantity="one">%d minute banked. Spend it on this app now, or keep it for later today.</item>
+        <item quantity="other">%d minutes banked. Spend them on this app now, or keep them for later today.</item>
+    </plurals>
+    <plurals name="habit_done_earned">
+        <item quantity="one">%d minute banked for today. Spend it at a gate when an app\'s limit is reached.</item>
+        <item quantity="other">%d minutes banked for today. Spend them at a gate when an app\'s limit is reached.</item>
+    </plurals>
+    <string name="bank_sheet_title">Use banked time</string>
+    <plurals name="bank_sheet_balance">
+        <item quantity="one">%d minute banked today</item>
+        <item quantity="other">%d minutes banked today</item>
+    </plurals>
     <string name="dashboard_paused_accessibility_stopped">Android stopped PlugBrain\'s blocking, so no gate can open. In Accessibility, turn PlugBrain off and on again. On Xiaomi, also turn on Autostart for PlugBrain so it doesn\'t happen again.</string>
     <string name="tab_limits">Limits</string>
     <string name="tab_habits">Habits</string>
@@ -71,8 +92,7 @@
     <string name="dashboard_minutes_left_today">left today on your blocked apps</string>
     <string name="app_limit_sheet_save">Save</string>
     <string name="app_limit_sheet_daily_label">Daily limit</string>
-    <string name="app_limit_sheet_unlock_label">Each habit unlocks</string>
-    <string name="app_limit_sheet_description">Past the limit, each habit you finish unlocks the app for this long. Each next one that day gives half as long.</string>
+    <string name="app_limit_sheet_description">Past the limit, the gate asks for a habit. Each habit earns minutes for your time bank, which the gate can spend on this app.</string>
     <string name="app_limit_none">A habit from the first open</string>
     <plurals name="app_limit_minutes_a_day">
         <item quantity="one">%d min a day</item>
@@ -83,7 +103,6 @@
         <item quantity="other">%d min</item>
     </plurals>
     <string name="app_limit_used_of">%1$d of %2$d min today</string>
-    <string name="app_limit_summary">%1$s · %2$s per habit</string>
     <string name="app_limit_with_unlocks">%1$s · %2$s</string>
     <plurals name="app_limit_unlocks_today">
         <item quantity="one">%d unlock today</item>

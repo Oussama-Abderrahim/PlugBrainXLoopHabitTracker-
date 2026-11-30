@@ -28,12 +28,9 @@ import app.plugbrain.android.ui.designsystem.components.slider.PlugSnapSlider
 /** Daily limits the slider snaps to and labels, in minutes; 0 asks for a habit from the first open. */
 val DailyLimitSnapValues = listOf(0, 15, 30, 60, 120, 180)
 
-/** Minutes per unlock the slider snaps to and labels. */
-val UnlockMinutesSnapValues = listOf(1, 5, 10, 15, 30)
-
 /**
- * Sets one app's limits, Digital Wellbeing style: free use a day, then how long each habit done at
- * the gate unlocks it for. Each further unlock that day gives half. Nothing is saved until [onSave].
+ * Sets one app's daily limit, Digital Wellbeing style: free use a day, after which the gate asks for
+ * a habit or banked time. Nothing is saved until [onSave].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,9 +45,6 @@ fun AppLimitSheet(
   var dailyLimit by rememberSaveable {
     mutableIntStateOf(limit.dailyLimitMinutes.coerceIn(DailyLimitSnapValues.first(), DailyLimitSnapValues.last()))
   }
-  var unlockMinutes by rememberSaveable {
-    mutableIntStateOf(limit.unlockMinutes.coerceIn(UnlockMinutesSnapValues.first(), UnlockMinutesSnapValues.last()))
-  }
   val resources = LocalResources.current
   PlugBottomSheetDrawer(
     title = {
@@ -61,7 +55,7 @@ fun AppLimitSheet(
       )
     },
     primaryCtaText = stringResource(R.string.app_limit_sheet_save),
-    primaryCtaAction = { onSave(AppLimit(dailyLimit, unlockMinutes)) },
+    primaryCtaAction = { onSave(AppLimit(dailyLimit)) },
     secondaryCtaText = null,
     onDismiss = onDismiss,
     sheetState = sheetState,
@@ -74,14 +68,6 @@ fun AppLimitSheet(
       snapValues = DailyLimitSnapValues,
       onValueChange = { dailyLimit = it },
       valueDescription = { resources.getQuantityString(R.plurals.app_limit_minutes_a_day, it, it) },
-    )
-    LimitSlider(
-      label = stringResource(R.string.app_limit_sheet_unlock_label),
-      valueText = pluralStringResource(R.plurals.app_limit_minutes, unlockMinutes, unlockMinutes),
-      value = unlockMinutes,
-      snapValues = UnlockMinutesSnapValues,
-      onValueChange = { unlockMinutes = it },
-      valueDescription = { resources.getQuantityString(R.plurals.app_limit_minutes, it, it) },
     )
     Text(
       text = stringResource(R.string.app_limit_sheet_description),

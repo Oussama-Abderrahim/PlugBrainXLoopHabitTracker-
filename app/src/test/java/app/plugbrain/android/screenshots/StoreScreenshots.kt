@@ -153,7 +153,7 @@ class StoreScreenshots {
                 LaunchedEffect(Unit) { sheetState.expand() }
                 AppLimitSheet(
                     appName = "YouTube",
-                    limit = AppLimit(dailyLimitMinutes = 30, unlockMinutes = 10),
+                    limit = AppLimit(dailyLimitMinutes = 30),
                     onSave = {},
                     onDismiss = {},
                     sheetState = sheetState,

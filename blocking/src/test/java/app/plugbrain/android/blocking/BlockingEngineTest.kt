@@ -32,7 +32,7 @@ class BlockingEngineTest {
             ignoredPackages = { setOf(PLUGBRAIN, "com.android.systemui") },
         )
 
-    private val limits = mapOf(VIDEO to AppLimit(dailyLimitMinutes = 30, unlockMinutes = 10), SOCIAL to AppLimit(15, 5))
+    private val limits = mapOf(VIDEO to AppLimit(dailyLimitMinutes = 30), SOCIAL to AppLimit(15))
 
     private fun state(
         unlocks: Map<String, Unlocks> = emptyMap(),
@@ -115,7 +115,7 @@ class BlockingEngineTest {
 
     @Test
     fun `a daily limit of zero asks for a habit from the first open`() {
-        val strict = BlockingState(mapOf(VIDEO to AppLimit(0, 5)), today = TODAY, dayStart = DAY_START)
+        val strict = BlockingState(mapOf(VIDEO to AppLimit(0)), today = TODAY, dayStart = DAY_START)
 
         assertEquals(ShowChallenge(VIDEO), window(VIDEO, strict))
     }

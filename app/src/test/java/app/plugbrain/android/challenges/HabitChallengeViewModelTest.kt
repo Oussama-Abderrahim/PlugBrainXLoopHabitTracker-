@@ -24,7 +24,7 @@ import app.plugbrain.android.repository.HabitChallengeRepository
 import app.plugbrain.android.repository.HabitRepository
 import app.plugbrain.android.repository.MathChallengeRepository
 import app.plugbrain.android.repository.TrackerRepository
-import app.plugbrain.android.testing.RecordingAppUnlocks
+import app.plugbrain.android.testing.FakeTimeBank
 import app.plugbrain.android.testing.ViewModelTestRule
 import app.plugbrain.android.testing.awaitMatching
 import app.plugbrain.android.ui.challenges.presentation.ArithChallengeViewModel
@@ -44,6 +44,7 @@ import kotlin.random.Random
 
 private const val NOW = 1_000 * 60_000L
 private const val MATH_MAX_DIFFICULTY = 5
+private const val VIDEO = "com.example.video"
 
 /** Habits on the challenge screen: the current level's habit, counted one step at a time and saved. */
 class HabitChallengeViewModelTest {
@@ -52,6 +53,7 @@ class HabitChallengeViewModelTest {
 
     private lateinit var dataStore: DataStore<Preferences>
     private lateinit var viewModel: ArithChallengeViewModel
+    private val bank = FakeTimeBank()
     private val tracker by lazy { TrackerRepository(File(rule.root, "tracker.csv")) }
     private var habits: List<Habit> = emptyList()
     private val today = epochDay(NOW)
@@ -74,7 +76,7 @@ class HabitChallengeViewModelTest {
                 picker = HabitPicker(Random(seed = 1)),
                 tracker = tracker,
             )
-        viewModel = rule.cleared(ArithChallengeViewModel(dataStore, repository, clock, RecordingAppUnlocks()))
+        viewModel = rule.cleared(ArithChallengeViewModel(dataStore, repository, clock, bank))
         runBlocking<Unit> {
             dataStore.edit {
                 it[BLOCK_INTERVAL_KEY] = 5
@@ -181,8 +183,71 @@ class HabitChallengeViewModelTest {
         }
     }
 
-    private suspend fun showChallenge(): Challenge? {
-        viewModel.generateChallenge()
+    @Test
+    fun finishingAHabitBanksItsRewardAndUnlockingSpendsItOnTheGatedApp() {
+        runBlocking {
+            habits = listOf(counter("tasbih", level = 0, target = 3))
+            showChallenge(gating = VIDEO)
+
+            repeat(3) { viewModel.stepHabit() }
+            bank.balance().awaitMatching { it == Habit.DEFAULT_REWARD_MINUTES }
+            val unlocked = CompletableDeferred<Unit>()
+            viewModel.unblockApps { unlocked.complete(Unit) }
+
+            withTimeout(5_000) { unlocked.await() }
+            assertEquals(listOf(Habit.DEFAULT_REWARD_MINUTES), bank.deposits)
+            assertEquals(listOf(VIDEO to Habit.DEFAULT_REWARD_MINUTES), bank.spent)
+        }
+    }
+
+    @Test
+    fun bankedTimeUnlocksTheGatedAppWithoutAHabit() {
+        runBlocking {
+            habits = listOf(counter("tasbih", level = 0))
+            bank.deposit(25)
+            showChallenge(gating = VIDEO)
+            val unlocked = CompletableDeferred<Unit>()
+
+            viewModel.useBankedTime(15) { unlocked.complete(Unit) }
+
+            withTimeout(5_000) { unlocked.await() }
+            assertEquals(listOf(VIDEO to 15), bank.spent)
+            assertEquals(0, dataStore.getProgressiveDifficulty().first())
+        }
+    }
+
+    @Test
+    fun anotherHabitSwitchesToTheNextOneAndKeepsTheFirstOnesProgress() {
+        runBlocking {
+            habits = listOf(counter("a", level = 0), counter("b", level = 0))
+            val first = showChallenge() as HabitChallenge
+            viewModel.stepHabit()
+            viewModel.canSwitch.awaitMatching { it }
+
+            viewModel.anotherHabit()
+
+            val second = viewModel.challenge.awaitMatching { it != first } as HabitChallenge
+            assertEquals(setOf("a", "b"), setOf(first.habit.id, second.habit.id))
+            dataStore.getHabitProgress(today).awaitMatching { it[first.habit.id] == 1 }
+        }
+    }
+
+    @Test
+    fun earningAheadBanksTheRewardWithoutAnyApp() {
+        runBlocking {
+            habits = listOf(counter("tasbih", level = 0, target = 2))
+            showChallenge()
+
+            repeat(2) { viewModel.stepHabit() }
+
+            assertTrue(viewModel.isEarning)
+            bank.balance().awaitMatching { it == Habit.DEFAULT_REWARD_MINUTES }
+            assertEquals(emptyList<Pair<String, Int>>(), bank.spent)
+        }
+    }
+
+    private suspend fun showChallenge(gating: String? = null): Challenge? {
+        viewModel.generateChallenge(gating)
         return withTimeout(5_000) { viewModel.challenge.first { it != null } }
     }
 

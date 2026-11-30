@@ -71,20 +71,25 @@ class ChallengeActivity : ComponentActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    // Without an app, the screen was opened from the dashboard to earn time ahead.
+    challengeViewModel.generateChallenge(intent.getStringExtra(EXTRA_PACKAGE))
     handleBackButton()
     // resizeableActivity="false" doesn't stop this on tablets, foldables or Samsung's
     // "multi window for all apps", so close and let MathLockService reopen it full screen.
     addOnMultiWindowModeChangedListener { info ->
       if (info.isInMultiWindowMode) leaveSplitScreen()
     }
-    challengeViewModel.generateChallenge(intent.getStringExtra(EXTRA_PACKAGE))
+    // Earning time ahead just closes; a gate leaves to the home screen, away from the blocked app.
+    val exit: () -> Unit = if (challengeViewModel.isEarning) ::finishAndRemoveTask else exitToHomeScreen
 
     enableEdgeToEdge()
     setContent {
       // Brand colors rather than the wallpaper's, so the screen matches the design in both themes.
       PlugBrainTheme(dynamicColor = false) {
         val challenge by challengeViewModel.challenge.collectAsState()
-        val unlockMinutes by challengeViewModel.unlockMinutes.collectAsState()
+        val rewardMinutes by challengeViewModel.rewardMinutes.collectAsState()
+        val bankedMinutes by challengeViewModel.bankedMinutes.collectAsState()
+        val canSwitch by challengeViewModel.canSwitch.collectAsState()
         val habitProgress by challengeViewModel.habitProgress.collectAsState()
         challenge?.let {
           when (it) {
@@ -93,24 +98,32 @@ class ChallengeActivity : ComponentActivity() {
                 modifier = Modifier.fillMaxSize(),
                 challenge = it,
                 progress = progress,
-                unlockMinutes = unlockMinutes,
+                rewardMinutes = rewardMinutes,
+                bankedMinutes = bankedMinutes,
+                isEarning = challengeViewModel.isEarning,
+                canSwitch = canSwitch,
                 onStep = challengeViewModel::stepHabit,
+                onAnotherHabit = challengeViewModel::anotherHabit,
                 onUnlockApp = {
                   challengeViewModel.unblockApps(onUnblocked = ::finishAndRemoveTask)
                 },
-                onExitChallenge = exitToHomeScreen,
+                onUseBankedTime = { minutes ->
+                  challengeViewModel.useBankedTime(minutes, onUnblocked = ::finishAndRemoveTask)
+                },
+                onExitChallenge = exit,
               )
             }
             is NumericalChallenge -> NumericalChallengeScreen(
               modifier = Modifier.fillMaxSize(),
               challenge = it,
-              unlockMinutes = unlockMinutes,
+              unlockMinutes = rewardMinutes,
               onUnlockApp = {
                 // Removes the task too, so the solved challenge can't be reopened from recents.
                 challengeViewModel.unblockApps(onUnblocked = ::finishAndRemoveTask)
               },
-              onExitChallenge = exitToHomeScreen,
+              onExitChallenge = exit,
               onPasteDetected = challengeViewModel::replaceChallenge,
+              onSolved = challengeViewModel::onSolved,
             )
             else -> Unit
           }
@@ -148,7 +161,8 @@ class ChallengeActivity : ComponentActivity() {
   private fun handleBackButton() {
     onBackPressedDispatcher.addCallback(
       this,
-      object : OnBackPressedCallback(true) {
+      // A gate can't be backed out of; earning time ahead can.
+      object : OnBackPressedCallback(!challengeViewModel.isEarning) {
         override fun handleOnBackPressed() {
           // Intentionally do nothing
         }

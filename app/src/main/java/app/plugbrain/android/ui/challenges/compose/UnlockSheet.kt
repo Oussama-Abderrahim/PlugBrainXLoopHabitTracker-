@@ -38,6 +38,7 @@ fun UnlockSheet(
   onStayFocusedClick: () -> Unit,
   modifier: Modifier = Modifier,
   title: String = stringResource(R.string.challenge_correct_answer),
+  message: String = pluralStringResource(R.plurals.challenge_unlock_message, unlockMinutes, unlockMinutes),
 ) {
   PlugBottomSheetDrawer(
     modifier = modifier,
@@ -69,7 +70,7 @@ fun UnlockSheet(
     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
   ) {
     Text(
-      text = pluralStringResource(R.plurals.challenge_unlock_message, unlockMinutes, unlockMinutes),
+      text = message,
       style = MaterialTheme.typography.bodyLarge,
       textAlign = TextAlign.Center,
       modifier = Modifier

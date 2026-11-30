@@ -23,6 +23,7 @@ import app.plugbrain.android.R
 import app.plugbrain.android.ui.about.AboutLink
 import app.plugbrain.android.ui.about.AboutSheet
 import app.plugbrain.android.ui.applimits.AppLimitSheet
+import app.plugbrain.android.ui.challenges.ChallengeActivity
 import app.plugbrain.android.ui.habits.HabitsScreen
 import app.plugbrain.android.ui.habits.presentation.HabitsViewModel
 import app.plugbrain.android.ui.main.compose.HomeTab
@@ -138,6 +139,8 @@ class MainActivity : ComponentActivity() {
       // Like onboarding: the system dialog explains itself, so no sheet first.
       onBatteryOptimizationClick = { openBatteryOptimizationSettings() },
       onBackgroundPopupsClick = { openXiaomiPermissionSettings() },
+      // The gate's screen without an app: habits done there only fill the time bank.
+      onEarnTimeClick = { navigateTo(ChallengeActivity::class.java) },
       onTurnBackOn = { explainedPermission = it },
       onAboutClick = { isShowingAbout = true },
     )

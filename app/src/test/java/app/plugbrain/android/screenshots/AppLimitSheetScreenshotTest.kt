@@ -23,14 +23,14 @@ class AppLimitSheetScreenshotTest {
     @Test
     fun appLimitSheetTest() {
         paparazzi.snapshotWithLargeFont {
-            appLimitSheet(AppLimit(dailyLimitMinutes = 30, unlockMinutes = 10))
+            appLimitSheet(AppLimit(dailyLimitMinutes = 30))
         }
     }
 
     @Test
     fun appLimitSheetDarkTest() {
         paparazzi.snapshot {
-            appLimitSheet(AppLimit(dailyLimitMinutes = 0, unlockMinutes = 5), darkTheme = true)
+            appLimitSheet(AppLimit(dailyLimitMinutes = 0), darkTheme = true)
         }
     }
 

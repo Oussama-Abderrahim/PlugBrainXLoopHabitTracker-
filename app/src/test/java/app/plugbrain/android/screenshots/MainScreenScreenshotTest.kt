@@ -92,7 +92,7 @@ class MainScreenScreenshotTest {
         ).take(appCount).mapIndexed { index, (used, allowed, unlocks) ->
             AppToday(
                 app = InstalledApp("App $index", "com.example.app$index", ColorDrawable(appColors[index])),
-                limit = AppLimit(dailyLimitMinutes = if (index == 2) 30 else allowed.toInt(), unlockMinutes = 15),
+                limit = AppLimit(dailyLimitMinutes = if (index == 2) 30 else allowed.toInt()),
                 usedMinutes = used,
                 allowedMinutes = allowed,
                 unlocks = unlocks,
@@ -120,6 +120,7 @@ class MainScreenScreenshotTest {
                                 )
                             },
                         appsToday = if (status is DashboardStatus.Active) appsToday(appCount) else emptyList(),
+                        bankedMinutes = 25,
                         blockInterval = 15,
                         minDifficulty = 0,
                         isBatteryOptimized = isBatteryOptimized,

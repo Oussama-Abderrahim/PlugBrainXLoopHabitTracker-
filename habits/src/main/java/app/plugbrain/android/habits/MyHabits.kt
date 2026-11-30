@@ -1,21 +1,21 @@
 package app.plugbrain.android.habits
 
 import app.plugbrain.android.habits.loop.LoopHabit.Companion.LOOP_ID_PREFIX
-import java.time.LocalTime
 
 /**
- * The habits the app asks for, and how. Edit this file to try other settings:
+ * The habits the gate asks for, and how. Edit this file to try other settings:
  *
  * - **target**: how many taps a counter takes.
- * - **level**: the difficulty level a habit comes up at. Each unlock raises the level by one, time
- *   away lowers it, and habits of the same level come up at random.
- * - **window**: the daily time slot a habit is limited to, `TimeWindow(start, end)`, or null for any
+ * - **level**: the difficulty level a habit comes up at. Each unlock at a gate raises the level by
+ *   one, time away lowers it, and habits of the same level come up at random.
+ * - **rewardMinutes**: what finishing it adds to the day's time bank, spent on apps at the gate.
+ * - **window**: a daily time slot the habit is limited to, `TimeWindow(start, end)`, or none for any
  *   time. A slot can cross midnight, e.g. 23:00 to 05:00.
  * - [SLOT_HABITS_FIRST]: whether a habit in its open slot comes before everything else.
  *
- * These are the first three picked from the Loop Habit Tracker export (2026-11-29). Ids are the Loop
- * names, so completions can be written back to Loop later. In Loop they are yes/no habits, so
- * targets, levels and slots are set here.
+ * For now these are the four counted adhkar from the Loop Habit Tracker export (2026-11-29), each a
+ * hundred on the tasbih counter, the longer phrases one level up and worth more time. Ids are the
+ * Loop names, so a habit finished here is ticked in the Habits tab under the same habit.
  */
 object MyHabits {
   /**
@@ -24,11 +24,23 @@ object MyHabits {
    */
   const val SLOT_HABITS_FIRST = true
 
+  private const val SHORT_REWARD = 10
+  private const val LONG_REWARD = 15
+
   val SubhanallahWabihamdih = Habit(
     id = LOOP_ID_PREFIX + "📿 سبحان الله وبحمده",
     name = "📿 سبحان الله وبحمده",
     level = 0,
     task = HabitTask.Counter(text = "سبحان الله وبحمده", target = 100),
+    rewardMinutes = SHORT_REWARD,
+  )
+
+  val SalatAlaNnabi = Habit(
+    id = LOOP_ID_PREFIX + "📿 الصلاة على النبي",
+    name = "📿 الصلاة على النبي",
+    level = 0,
+    task = HabitTask.Counter(text = "اللهم صل وسلم على نبينا محمد", target = 100),
+    rewardMinutes = SHORT_REWARD,
   )
 
   val Istighfar = Habit(
@@ -36,16 +48,16 @@ object MyHabits {
     name = "📿 أستغفر الله العظيم",
     level = 1,
     task = HabitTask.Counter(text = "أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه", target = 100),
+    rewardMinutes = LONG_REWARD,
   )
 
-  val NafilatAdduha = Habit(
-    id = LOOP_ID_PREFIX + "🛐 نافلة الضحى",
-    name = "🛐 نافلة الضحى",
-    level = 0,
-    task = HabitTask.Confirm(text = "صلِّ ركعتي الضحى"),
-    // Fixed times inside Duha for most of the year, from a little after sunrise to before Dhuhr.
-    window = TimeWindow(start = LocalTime.of(9, 0), end = LocalTime.of(11, 30)),
+  val Tahlil = Habit(
+    id = LOOP_ID_PREFIX + "📿 وحده لا شريك له",
+    name = "📿 وحده لا شريك له",
+    level = 1,
+    task = HabitTask.Counter(text = "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير", target = 100),
+    rewardMinutes = LONG_REWARD,
   )
 
-  val all: List<Habit> = listOf(SubhanallahWabihamdih, Istighfar, NafilatAdduha)
+  val all: List<Habit> = listOf(SubhanallahWabihamdih, SalatAlaNnabi, Istighfar, Tahlil)
 }

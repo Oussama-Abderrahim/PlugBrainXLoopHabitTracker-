@@ -5,31 +5,41 @@ import androidx.datastore.preferences.core.Preferences
 import app.plugbrain.android.blocking.BlockingState
 import app.plugbrain.android.blocking.LimitRules
 import app.plugbrain.android.blocking.UsageLimit
+import app.plugbrain.android.datastore.depositToTimeBank
 import app.plugbrain.android.datastore.getAppLimits
 import app.plugbrain.android.datastore.getAppUnlocks
+import app.plugbrain.android.datastore.getTimeBank
 import app.plugbrain.android.datastore.setAppUnlocks
+import app.plugbrain.android.datastore.withdrawFromTimeBank
 import app.plugbrain.android.habits.epochDay
 import app.plugbrain.android.util.Clock
 import app.plugbrain.android.util.startOfDay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
-/** What the habit gate does for the app it was shown for. */
-interface AppUnlocks {
-  /** Minutes the next habit done at [packageName]'s gate unlocks it for; 0 for an app without a limit. */
-  suspend fun nextUnlockMinutes(packageName: String): Int
+/** The day's time bank as the gate uses it: habits fill it, apps past their limit spend it. */
+interface TimeBankAccess {
+  /** Minutes banked today. */
+  fun balance(): Flow<Int>
 
-  /** Unlocks [packageName] for its next unlock minutes, counted from today's use so far. */
-  suspend fun unlock(packageName: String)
+  /** Adds [minutes], earned by finishing a habit, to today's bank. */
+  suspend fun deposit(minutes: Int)
+
+  /**
+   * Moves [minutes] from today's bank to [packageName]'s allowance for today.
+   * @return false, changing nothing, when the bank doesn't have them or the app has no limit.
+   */
+  suspend fun spendOn(packageName: String, minutes: Int): Boolean
 }
 
-/** Each blocked app's limit, today's unlocks, and the state the blocking rules read. */
+/** Each blocked app's limit, today's unlocks and time bank, and the state the blocking rules read. */
 class AppLimitsRepository(
   private val dataStore: DataStore<Preferences>,
   private val usageLimit: UsageLimit,
   private val clock: Clock,
-) : AppUnlocks {
+) : TimeBankAccess {
   /** The blocking rules' state for [now], from the saved limits and unlocks. */
   fun blockingState(now: () -> Long = clock::now): Flow<BlockingState> =
     combine(dataStore.getAppLimits(), dataStore.getAppUnlocks()) { limits, unlocks ->
@@ -37,17 +47,21 @@ class AppLimitsRepository(
       BlockingState(limits = limits, unlocks = unlocks, today = epochDay(time), dayStart = startOfDay(time))
     }
 
-  override suspend fun nextUnlockMinutes(packageName: String): Int {
-    val state = blockingState().first()
-    val limit = state.limits[packageName] ?: return 0
-    return LimitRules.nextUnlockMinutes(limit, state.unlocks[packageName], state.today)
+  override fun balance(): Flow<Int> = dataStore.getTimeBank().map { it?.balance(epochDay(clock.now())) ?: 0 }
+
+  override suspend fun deposit(minutes: Int) {
+    dataStore.depositToTimeBank(epochDay(clock.now()), minutes)
   }
 
-  override suspend fun unlock(packageName: String) {
+  override suspend fun spendOn(packageName: String, minutes: Int): Boolean {
     val now = clock.now()
     val state = blockingState { now }.first()
-    val limit = state.limits[packageName] ?: return
-    val used = usageLimit.usedMinutesToday(packageName, state, now)
-    dataStore.setAppUnlocks(packageName, LimitRules.unlock(limit, state.unlocks[packageName], state.today, used))
+    val limit = state.limits[packageName]
+    val spent = limit != null && dataStore.withdrawFromTimeBank(state.today, minutes)
+    if (spent) {
+      val used = usageLimit.usedMinutesToday(packageName, state, now)
+      dataStore.setAppUnlocks(packageName, LimitRules.allocate(limit, state.unlocks[packageName], state.today, used, minutes))
+    }
+    return spent
   }
 }

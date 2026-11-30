@@ -3,7 +3,9 @@ package app.plugbrain.android.testing
 import app.plugbrain.android.appsusage.AppsUsageStats
 import app.plugbrain.android.challenges.Challenge
 import app.plugbrain.android.challenges.factory.ChallengeFactory
-import app.plugbrain.android.repository.AppUnlocks
+import app.plugbrain.android.repository.TimeBankAccess
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.concurrent.CopyOnWriteArrayList
 
 /** One challenge per level from 0 to [maxLevel], whose text names its level. */
@@ -49,14 +51,28 @@ class RecordingAppsUsageStats(
     )
 }
 
-/** Unlocks nothing for real: remembers which apps the gate unlocked, and gives [unlockMinutes] each. */
-class RecordingAppUnlocks(var unlockMinutes: Int = 10) : AppUnlocks {
+/** A time bank in memory: remembers what was deposited and which apps got minutes. */
+class FakeTimeBank(minutes: Int = 0) : TimeBankAccess {
+    private val balance = MutableStateFlow(minutes)
+
     // Written from the ViewModel's background thread, read from the test.
-    val unlocked: MutableList<String> = CopyOnWriteArrayList()
+    val deposits: MutableList<Int> = CopyOnWriteArrayList()
+    val spent: MutableList<Pair<String, Int>> = CopyOnWriteArrayList()
 
-    override suspend fun nextUnlockMinutes(packageName: String): Int = unlockMinutes
+    override fun balance(): Flow<Int> = balance
 
-    override suspend fun unlock(packageName: String) {
-        unlocked += packageName
+    override suspend fun deposit(minutes: Int) {
+        deposits += minutes
+        balance.value += minutes
+    }
+
+    override suspend fun spendOn(
+        packageName: String,
+        minutes: Int,
+    ): Boolean {
+        if (minutes !in 1..balance.value) return false
+        balance.value -= minutes
+        spent += packageName to minutes
+        return true
     }
 }

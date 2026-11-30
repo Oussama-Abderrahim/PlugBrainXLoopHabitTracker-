@@ -15,6 +15,8 @@ data class MainScreenState(
   val isBatteryOptimized: Boolean = false,
   /** True on a Xiaomi phone that won't let the gate open from the background. */
   val needsBackgroundPopups: Boolean = false,
+  /** Minutes in today's time bank, earned by habits, to spend at a gate. */
+  val bankedMinutes: Int = 0,
 )
 
 /**

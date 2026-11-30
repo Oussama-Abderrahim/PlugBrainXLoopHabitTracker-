@@ -3,6 +3,8 @@ package app.plugbrain.android.datastore
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import app.plugbrain.android.blocking.AppLimit
 import app.plugbrain.android.blocking.Unlocks
 import kotlinx.coroutines.CoroutineScope
@@ -13,6 +15,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -21,6 +25,7 @@ import java.io.File
 
 private const val VIDEO = "com.example.video"
 private const val SOCIAL = "com.example.social"
+private const val TODAY = 20_000L
 
 class AppLimitsDataManagerTest {
     @get:Rule
@@ -42,12 +47,43 @@ class AppLimitsDataManagerTest {
     }
 
     @Test
-    fun `blocked apps without a limit of their own get the defaults`() {
+    fun `blocked apps without a limit of their own get the default`() {
         runBlocking {
             dataStore.addDistractiveApp(VIDEO)
-            dataStore.setBlockInterval(10)
 
-            assertEquals(mapOf(VIDEO to AppLimit(DEFAULT_DAILY_LIMIT_MINUTES, 10)), dataStore.getAppLimits().first())
+            assertEquals(mapOf(VIDEO to AppLimit(DEFAULT_DAILY_LIMIT_MINUTES)), dataStore.getAppLimits().first())
+        }
+    }
+
+    @Test
+    fun `limits saved with minutes per unlock by an older version still read`() {
+        runBlocking {
+            dataStore.addDistractiveApp(VIDEO)
+            dataStore.edit { it[stringPreferencesKey("app_limit_$VIDEO")] = "45:8" }
+
+            assertEquals(AppLimit(45), dataStore.getAppLimits().first()[VIDEO])
+        }
+    }
+
+    @Test
+    fun `habits fill today's time bank and spending empties it`() {
+        runBlocking {
+            dataStore.depositToTimeBank(TODAY, 10)
+            dataStore.depositToTimeBank(TODAY, 15)
+
+            assertTrue(dataStore.withdrawFromTimeBank(TODAY, 20))
+            assertFalse(dataStore.withdrawFromTimeBank(TODAY, 6))
+            assertEquals(5, dataStore.getTimeBank().first()?.balance(TODAY))
+        }
+    }
+
+    @Test
+    fun `yesterday's time bank can't be spent today`() {
+        runBlocking {
+            dataStore.depositToTimeBank(TODAY - 1, 30)
+
+            assertFalse(dataStore.withdrawFromTimeBank(TODAY, 5))
+            assertEquals(0, dataStore.getTimeBank().first()?.balance(TODAY))
         }
     }
 
@@ -56,11 +92,11 @@ class AppLimitsDataManagerTest {
         runBlocking {
             dataStore.addDistractiveApp(VIDEO)
             dataStore.addDistractiveApp(SOCIAL)
-            dataStore.setAppLimit(VIDEO, AppLimit(dailyLimitMinutes = 45, unlockMinutes = 8))
+            dataStore.setAppLimit(VIDEO, AppLimit(dailyLimitMinutes = 45))
 
             val limits = dataStore.getAppLimits().first()
-            assertEquals(AppLimit(45, 8), limits[VIDEO])
-            assertEquals(AppLimit(DEFAULT_DAILY_LIMIT_MINUTES, DEFAULT_BLOCK_INTERVAL), limits[SOCIAL])
+            assertEquals(AppLimit(45), limits[VIDEO])
+            assertEquals(AppLimit(DEFAULT_DAILY_LIMIT_MINUTES), limits[SOCIAL])
         }
     }
 
@@ -68,7 +104,7 @@ class AppLimitsDataManagerTest {
     fun `apps no longer blocked have no limit, even one saved before`() {
         runBlocking {
             dataStore.addDistractiveApp(VIDEO)
-            dataStore.setAppLimit(VIDEO, AppLimit(45, 8))
+            dataStore.setAppLimit(VIDEO, AppLimit(45))
             dataStore.removeDistractiveApp(VIDEO)
 
             assertEquals(emptyMap<String, AppLimit>(), dataStore.getAppLimits().first())

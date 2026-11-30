@@ -49,6 +49,13 @@ class HabitChallengeRepository(
     return challenge ?: math.nextChallenge()
   }
 
+  override suspend fun anotherChallenge(current: Challenge): Challenge? {
+    val habits = habitRepository.habits()
+    val today = today()
+    val doneToday = withTrackerChecks(dataStore.getHabitProgress(today).first(), habits, today)
+    return (current as? HabitChallenge)?.let { picker.alternative(habits, it.habit.id, doneToday, timeOfDay(clock.now())) }
+  }
+
   override suspend fun maxDifficulty(): Int = maxLevel(habitRepository.habits()) ?: math.maxDifficulty()
 
   override suspend fun saveProgress(challenge: HabitChallenge, progress: TaskProgress) {

@@ -56,6 +56,7 @@ fun NumericalChallengeScreen(
   onExitChallenge: () -> Unit,
   modifier: Modifier = Modifier,
   onPasteDetected: () -> Unit = {},
+  onSolved: () -> Unit = {},
 ) {
   var answer by rememberSaveable(challenge) { mutableStateOf("") }
   var answerState by remember(challenge) { mutableStateOf(AnswerState.Idle) }
@@ -69,6 +70,7 @@ fun NumericalChallengeScreen(
 
   LaunchedEffect(answerState) {
     if (answerState == AnswerState.Correct) {
+      onSolved()
       keyboardController?.hide()
       delay(UNLOCK_SHEET_DELAY_MILLIS)
       showUnlockSheet = true

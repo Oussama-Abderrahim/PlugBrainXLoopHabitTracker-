@@ -9,12 +9,12 @@ import kotlin.random.Random
  * - **Time slots.** A habit with a time slot (a نافلة prayer) is only asked inside it. While its slot
  *   is open and it isn't done today, it comes before everything else, whatever the level: that's
  *   the moment for it.
- * - **Level.** Otherwise, habits of the current difficulty level. Levels are the user's own and can
- *   have gaps, so when no habit has that level, the closest level below is used, or the lowest one
- *   when the current level is below them all.
- * - **Today first.** Within the level, habits not done today come first, so blocks push the day's
- *   habits forward. Done ones worth another round (more تسبيح) come next. Done ones that aren't (a
- *   prayer) don't come back the same day, and their level is skipped when nothing else is left in it.
+ * - **Today first.** Habits not done today come before any done one, so once a habit is ticked the
+ *   gate moves on to another. Done ones worth another round (more تسبيح) come back only when
+ *   nothing else is left; done ones that aren't (a prayer) don't come back the same day.
+ * - **Level.** Among those, habits of the current difficulty level. Levels are the user's own and
+ *   can have gaps, so when no habit has that level, the closest level below is used, or the lowest
+ *   one when the current level is below them all.
  * - **Variety.** Habits come up at random, and never twice in a row when there is another.
  */
 class HabitPicker(
@@ -38,19 +38,41 @@ class HabitPicker(
     fun done(habit: Habit) = doneToday[habit.id] ?: 0
 
     val available = habits.filter { it.isInWindow(time) }
-    val dueInSlot = if (slotHabitsFirst) available.filter { it.window != null && it.isPending(done(it)) } else emptyList()
-    val pool = dueInSlot.ifEmpty { atLevel(available.filter { it.isAskable(done(it)) }, level, ::done) }
+    val pending = available.filter { it.isPending(done(it)) }
+    val dueInSlot = if (slotHabitsFirst) pending.filter { it.window != null } else emptyList()
+    val pool = dueInSlot
+      .ifEmpty { closestLevel(pending, level) }
+      .ifEmpty { closestLevel(available.filter { it.isAskable(done(it)) }, level) }
     if (pool.isEmpty()) return null
     val habit = pool.filter { it.id != lastHabitId }.ifEmpty { pool }.random(random)
     return HabitChallenge(habit, doneToday = done(habit))
   }
 
-  /** The habits of the level closest to [level], the ones not done today first. */
-  private fun atLevel(askable: List<Habit>, level: Int, done: (Habit) -> Int): List<Habit> {
-    val levels = askable.map { it.level }.toSet()
-    val chosenLevel = levels.filter { it <= level }.maxOrNull() ?: levels.minOrNull() ?: return emptyList()
-    val atLevel = askable.filter { it.level == chosenLevel }
-    return atLevel.filter { it.isPending(done(it)) }.ifEmpty { atLevel }
+  /**
+   * The habit after [currentId] for the gate's "Another habit": the next one in the list not done
+   * today, else the next one worth another round, whatever its level. Pressing again goes on round
+   * the list. Null when there's no other habit to switch to.
+   */
+  fun alternative(
+    habits: List<Habit>,
+    currentId: String,
+    doneToday: Map<String, Int>,
+    time: LocalTime,
+  ): HabitChallenge? {
+    fun done(habit: Habit) = doneToday[habit.id] ?: 0
+
+    val available = habits.filter { it.isInWindow(time) }
+    val current = available.indexOfFirst { it.id == currentId }
+    val others = if (current < 0) available else available.drop(current + 1) + available.take(current)
+    val habit = others.firstOrNull { it.isPending(done(it)) } ?: others.firstOrNull { it.isAskable(done(it)) }
+    return habit?.let { HabitChallenge(it, doneToday = done(it)) }
+  }
+
+  /** The habits of the level closest to [level]: the closest below, or the lowest one above. */
+  private fun closestLevel(candidates: List<Habit>, level: Int): List<Habit> {
+    val levels = candidates.map { it.level }.toSet()
+    val chosen = levels.filter { it <= level }.maxOrNull() ?: levels.minOrNull()
+    return candidates.filter { it.level == chosen }
   }
 }
 

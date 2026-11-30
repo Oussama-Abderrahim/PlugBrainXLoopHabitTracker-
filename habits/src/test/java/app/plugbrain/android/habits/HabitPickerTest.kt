@@ -169,6 +169,39 @@ class HabitPickerTest {
     }
 
     @Test
+    fun aHabitDoneTodayGivesWayToOneNotDoneAtAnotherLevel() {
+        val habits = listOf(counter("tasbih", 1), counter("istighfar", 0))
+
+        assertEquals(setOf<String?>("istighfar"), picker.pickedIds(habits, level = 1, doneToday = mapOf("tasbih" to 100)))
+    }
+
+    @Test
+    fun anotherHabitGoesRoundTheListToTheNextOneNotDoneToday() {
+        val habits = listOf(counter("a", 0), counter("b", 1), counter("c", 0), counter("d", 2))
+        val done = mapOf("c" to 100)
+
+        assertEquals("b", picker.alternative(habits, "a", done, NOON)?.habit?.id)
+        assertEquals("d", picker.alternative(habits, "b", done, NOON)?.habit?.id)
+        assertEquals("a", picker.alternative(habits, "d", done, NOON)?.habit?.id)
+    }
+
+    @Test
+    fun anotherHabitResumesItsProgressOfTheDay() {
+        val habits = listOf(counter("a", 0), counter("b", 0))
+
+        assertEquals(40, picker.alternative(habits, "a", mapOf("b" to 40), NOON)?.startProgress()?.count)
+    }
+
+    @Test
+    fun anotherHabitOffersADoneCounterOnlyWhenNothingElseIsLeft() {
+        val habits = listOf(counter("a", 0), counter("b", 0), confirm("dhuhr", 0))
+        val allDone = mapOf("a" to 100, "b" to 100, "dhuhr" to 1)
+
+        assertEquals("b", picker.alternative(habits, "a", allDone, NOON)?.habit?.id)
+        assertNull(picker.alternative(listOf(counter("a", 0)), "a", emptyMap(), NOON))
+    }
+
+    @Test
     fun maxLevelIsTheHighestHabitLevel() {
         assertEquals(5, maxLevel(listOf(counter("a", 2), counter("b", 5), counter("c", 0))))
         assertNull(maxLevel(emptyList()))

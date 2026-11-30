@@ -85,21 +85,17 @@ fun AppLimitItem(
   )
 }
 
-/** "30 min a day · 10 min per habit", with today's unlocks when there were some. */
+/** "30 min a day", with today's unlocks when there were some. */
 @Composable
 private fun limitsText(day: AppToday): String {
-  val limits = stringResource(
-    R.string.app_limit_summary,
-    dailyLimitText(day.limit.dailyLimitMinutes),
-    pluralStringResource(R.plurals.app_limit_minutes, day.limit.unlockMinutes, day.limit.unlockMinutes),
-  )
+  val limit = dailyLimitText(day.limit.dailyLimitMinutes)
   return if (day.unlocks > 0) {
     stringResource(
       R.string.app_limit_with_unlocks,
-      limits,
+      limit,
       pluralStringResource(R.plurals.app_limit_unlocks_today, day.unlocks, day.unlocks),
     )
   } else {
-    limits
+    limit
   }
 }

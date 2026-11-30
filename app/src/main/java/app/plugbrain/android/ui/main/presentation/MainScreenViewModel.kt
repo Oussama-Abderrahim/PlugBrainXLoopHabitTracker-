@@ -12,6 +12,7 @@ import app.plugbrain.android.challenges.factory.ChallengeFactory
 import app.plugbrain.android.datastore.DEFAULT_DAILY_LIMIT_MINUTES
 import app.plugbrain.android.datastore.getAppLimits
 import app.plugbrain.android.datastore.getAppUnlocks
+import app.plugbrain.android.datastore.getTimeBank
 import app.plugbrain.android.datastore.getTimestamps
 import app.plugbrain.android.datastore.getUserSettings
 import app.plugbrain.android.datastore.hasSavedSetup
@@ -65,9 +66,9 @@ class MainScreenViewModel(
         permissionsRepository.getPermissions(),
         dataStore.getUserSettings(),
         dataStore.getTimestamps(),
-        dataStore.getAppLimits().combine(dataStore.getAppUnlocks(), ::Pair),
+        combine(dataStore.getAppLimits(), dataStore.getAppUnlocks(), dataStore.getTimeBank(), ::Triple),
         installedAppsRepository.getInstalledApps(),
-      ) { permissions, settings, timestamps, (limits, unlocks), installedApps ->
+      ) { permissions, settings, timestamps, (limits, unlocks, bank), installedApps ->
         val now = System.currentTimeMillis()
         val today = epochDay(now)
         val usedMillis = appsUsageStats.getUsagePerPackage(
@@ -102,6 +103,7 @@ class MainScreenViewModel(
           minDifficulty = settings.selectedMinimalDifficulty,
           isBatteryOptimized = !permissions.batteryOptimizationExemption,
           needsBackgroundPopups = !permissions.backgroundPopups,
+          bankedMinutes = bank?.balance(today) ?: 0,
         )
       }.collect {
         _mainScreenState.value = it

@@ -11,7 +11,7 @@ import app.plugbrain.android.datastore.getProgressiveDifficulty
 import app.plugbrain.android.datastore.getTimestamps
 import app.plugbrain.android.datastore.setLastChallengeTime
 import app.plugbrain.android.repository.MathChallengeRepository
-import app.plugbrain.android.testing.RecordingAppUnlocks
+import app.plugbrain.android.testing.FakeTimeBank
 import app.plugbrain.android.testing.ViewModelTestRule
 import app.plugbrain.android.ui.challenges.presentation.ArithChallengeViewModel
 import kotlinx.coroutines.CompletableDeferred
@@ -32,6 +32,9 @@ private const val BLOCK_INTERVAL = 5
 private const val MAX_DIFFICULTY = 5
 private const val VIDEO = "com.example.video"
 
+// What a math challenge earns: less than a habit, as it only comes up when no habit is left.
+private const val MATH_REWARD = 5
+
 /** Difficulty goes up with each solved challenge and back down after long breaks. */
 class ArithChallengeViewModelTest {
     @get:Rule
@@ -39,14 +42,14 @@ class ArithChallengeViewModelTest {
 
     private lateinit var dataStore: DataStore<Preferences>
     private lateinit var viewModel: ArithChallengeViewModel
-    private val unlocks = RecordingAppUnlocks(unlockMinutes = 10)
+    private val bank = FakeTimeBank()
 
     @Before
     fun setup() {
         dataStore = rule.dataStore
         val factory = ChallengeFactory((0..MAX_DIFFICULTY).map { level -> { LevelChallenge(level) } })
         val repository = MathChallengeRepository(dataStore, factory)
-        viewModel = rule.cleared(ArithChallengeViewModel(dataStore, repository, { NOW }, unlocks))
+        viewModel = rule.cleared(ArithChallengeViewModel(dataStore, repository, { NOW }, bank))
         runBlocking<Unit> {
             dataStore.edit {
                 it[BLOCK_INTERVAL_KEY] = BLOCK_INTERVAL
@@ -67,7 +70,9 @@ class ArithChallengeViewModelTest {
 
             // The difficulty is saved last, so everything else is saved once it changes.
             awaitValue(dataStore.getProgressiveDifficulty(), 2)
-            assertEquals(listOf(VIDEO), unlocks.unlocked)
+            // A math challenge banks its small reward, then spends it on the gated app.
+            assertEquals(listOf(MATH_REWARD), bank.deposits)
+            assertEquals(listOf(VIDEO to MATH_REWARD), bank.spent)
             val timestamps = dataStore.getTimestamps().first()
             assertEquals(NOW, timestamps.lastUnblock)
             assertEquals(NOW, timestamps.lastChallenge)
@@ -157,7 +162,7 @@ class ArithChallengeViewModelTest {
             viewModel.unblockApps {
                 // MathLockService reopens the gate if the app is still over its allowance here.
                 val lastUnblock = runBlocking { dataStore.getTimestamps().first().lastUnblock }
-                unblockedWhenClosing.complete(unlocks.unlocked == listOf(VIDEO) && lastUnblock == NOW)
+                unblockedWhenClosing.complete(bank.spent == listOf(VIDEO to MATH_REWARD) && lastUnblock == NOW)
             }
 
             assertTrue(withTimeout(5_000) { unblockedWhenClosing.await() })
@@ -178,12 +183,12 @@ class ArithChallengeViewModelTest {
     }
 
     @Test
-    fun theUnlockTimeShownIsTheGatedAppsNextUnlock() {
+    fun theUnlockTimeShownIsWhatTheChallengeEarns() {
         runBlocking {
             dataStore.setLastChallengeTime(NOW)
             viewModel.generateChallenge(VIDEO)
 
-            awaitValue(viewModel.unlockMinutes, 10)
+            awaitValue(viewModel.rewardMinutes, MATH_REWARD)
         }
     }
 

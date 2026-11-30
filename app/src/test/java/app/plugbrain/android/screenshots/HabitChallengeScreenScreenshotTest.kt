@@ -1,7 +1,10 @@
 package app.plugbrain.android.screenshots
 
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalInspectionMode
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
@@ -9,6 +12,7 @@ import app.plugbrain.android.habits.Habit
 import app.plugbrain.android.habits.HabitChallenge
 import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.TaskProgress
+import app.plugbrain.android.ui.challenges.compose.BankSheet
 import app.plugbrain.android.ui.challenges.compose.HabitChallengeContent
 import app.plugbrain.android.ui.challenges.compose.HabitChallengeScreen
 import app.plugbrain.android.ui.theme.PlugBrainTheme
@@ -46,6 +50,26 @@ class HabitChallengeScreenScreenshotTest {
     }
 
     @Test
+    fun habitChallengeScreenEarningTest() {
+        paparazzi.snapshot {
+            habitChallengeScreenTest(darkTheme = false, isEarning = true)
+        }
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Test
+    fun bankSheetTest() {
+        paparazzi.snapshotWithLargeFont {
+            screenshotTheme {
+                // The sheet animates in, so a snapshot of its first frame is blank unless it's expanded first.
+                val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+                LaunchedEffect(Unit) { sheetState.expand() }
+                BankSheet(bankedMinutes = 25, onUse = {}, onDismiss = {}, sheetState = sheetState)
+            }
+        }
+    }
+
+    @Test
     fun habitChallengeScreenConfirmationTest() {
         paparazzi.snapshotWithLargeFont {
             screenshotTheme {
@@ -79,14 +103,22 @@ class HabitChallengeScreenScreenshotTest {
     }
 
     @Composable
-    private fun habitChallengeScreenTest(darkTheme: Boolean) {
+    private fun habitChallengeScreenTest(
+        darkTheme: Boolean,
+        isEarning: Boolean = false,
+    ) {
         screenshotTheme(darkTheme = darkTheme) {
             HabitChallengeScreen(
                 challenge = HabitChallenge(istighfar, doneToday = 37),
                 progress = TaskProgress(count = 37, target = 100),
-                unlockMinutes = 5,
+                rewardMinutes = 15,
+                bankedMinutes = if (isEarning) 0 else 25,
+                isEarning = isEarning,
+                canSwitch = true,
                 onStep = {},
+                onAnotherHabit = {},
                 onUnlockApp = {},
+                onUseBankedTime = {},
                 onExitChallenge = {},
             )
         }

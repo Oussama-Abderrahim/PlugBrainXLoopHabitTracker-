@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.WarningAmber
@@ -68,6 +69,7 @@ fun MainScreen(
   onAboutClick: () -> Unit,
   modifier: Modifier = Modifier,
   onBackgroundPopupsClick: () -> Unit = {},
+  onEarnTimeClick: () -> Unit = {},
 ) {
   Scaffold(
     modifier = modifier.fillMaxSize(),
@@ -109,6 +111,16 @@ fun MainScreen(
           onTurnBackOn = onTurnBackOn,
         )
         if (state.appsToday.isNotEmpty()) {
+          PlugStatusCard(
+            label = stringResource(R.string.dashboard_time_bank),
+            icon = Icons.Rounded.Savings,
+            headline = stringResource(R.string.dashboard_minutes_short, state.bankedMinutes),
+            headlineSupportingText = stringResource(R.string.dashboard_time_bank_supporting),
+            body = stringResource(R.string.dashboard_time_bank_body),
+            actionText = stringResource(R.string.dashboard_earn_time),
+            onAction = onEarnTimeClick,
+            modifier = Modifier.fillMaxWidth(),
+          )
           DailyLimitsSection(appsToday = state.appsToday, onAppLimitClick = onAppLimitClick)
         }
         SetupSection(

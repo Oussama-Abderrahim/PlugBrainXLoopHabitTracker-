@@ -76,7 +76,7 @@ class MainScreenViewModelTest {
         runBlocking {
             rule.dataStore.addDistractiveApp(instagram.packageName)
             rule.dataStore.addDistractiveApp(youtube.packageName)
-            rule.dataStore.setAppLimit(youtube.packageName, AppLimit(dailyLimitMinutes = 30, unlockMinutes = 10))
+            rule.dataStore.setAppLimit(youtube.packageName, AppLimit(dailyLimitMinutes = 30))
             usage.usageByPackage = mapOf(instagram.packageName to 3 * ONE_MINUTE, youtube.packageName to 12 * ONE_MINUTE)
 
             val state = refreshAndAwait { it.blockedApps.size == 2 }
@@ -84,8 +84,8 @@ class MainScreenViewModelTest {
             assertEquals(listOf(instagram, youtube), state.blockedApps)
             assertEquals(
                 listOf(
-                    AppToday(instagram, AppLimit(DEFAULT_DAILY_LIMIT_MINUTES, 5), usedMinutes = 3, allowedMinutes = 15),
-                    AppToday(youtube, AppLimit(30, 10), usedMinutes = 12, allowedMinutes = 30),
+                    AppToday(instagram, AppLimit(DEFAULT_DAILY_LIMIT_MINUTES), usedMinutes = 3, allowedMinutes = 15),
+                    AppToday(youtube, AppLimit(30), usedMinutes = 12, allowedMinutes = 30),
                 ),
                 state.appsToday,
             )
@@ -159,9 +159,9 @@ class MainScreenViewModelTest {
             rule.dataStore.addDistractiveApp(instagram.packageName)
             refreshAndAwait { it.appsToday.isNotEmpty() }
 
-            viewModel.updateAppLimit(instagram.packageName, AppLimit(dailyLimitMinutes = 60, unlockMinutes = 15))
+            viewModel.updateAppLimit(instagram.packageName, AppLimit(dailyLimitMinutes = 60))
 
-            viewModel.mainScreenState.awaitMatching { it?.appsToday?.firstOrNull()?.limit == AppLimit(60, 15) }
+            viewModel.mainScreenState.awaitMatching { it?.appsToday?.firstOrNull()?.limit == AppLimit(60) }
         }
     }
 

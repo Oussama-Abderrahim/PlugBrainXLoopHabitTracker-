@@ -22,8 +22,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Savings
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -40,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -50,6 +54,7 @@ import app.plugbrain.android.habits.HabitChallenge
 import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.TaskProgress
 import app.plugbrain.android.ui.designsystem.components.button.PlugButtonPrimary
+import app.plugbrain.android.ui.designsystem.components.button.PlugButtonSecondary
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -60,27 +65,37 @@ private const val HABIT_UNLOCK_SHEET_DELAY_MILLIS = 600L
 
 /**
  * A habit as the challenge: its text on a card and a big counter to tap, like a تسبيح. The volume
- * keys count too (see ChallengeActivity), so there's no need to look at the screen. Finishing the
- * task asks to stay focused or unlock, like a correct answer does.
+ * keys count too (see ChallengeActivity), so there's no need to look at the screen. Finishing it
+ * banks its reward; at a gate the minutes can go to the app right away, or stay in the bank.
+ *
+ * @param isEarning opened from the dashboard to earn time ahead, rather than gating an app.
+ * @param bankedMinutes today's time bank, which a gate can spend on its app instead of a habit.
  */
+@OptIn(ExperimentalMaterial3Api::class) // The bank and done sheets take a SheetState.
 @Composable
 fun HabitChallengeScreen(
   challenge: HabitChallenge,
   progress: TaskProgress,
-  unlockMinutes: Int,
+  rewardMinutes: Int,
+  bankedMinutes: Int,
+  isEarning: Boolean,
+  canSwitch: Boolean,
   onStep: () -> Unit,
+  onAnotherHabit: () -> Unit,
   onUnlockApp: () -> Unit,
+  onUseBankedTime: (minutes: Int) -> Unit,
   onExitChallenge: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  var showUnlockSheet by rememberSaveable(challenge) { mutableStateOf(false) }
+  var showDoneSheet by rememberSaveable(challenge) { mutableStateOf(false) }
+  var showBankSheet by rememberSaveable { mutableStateOf(false) }
   val haptics = LocalHapticFeedback.current
 
   LaunchedEffect(progress.isComplete) {
     if (progress.isComplete) {
       haptics.performHapticFeedback(HapticFeedbackType.LongPress)
       delay(HABIT_UNLOCK_SHEET_DELAY_MILLIS)
-      showUnlockSheet = true
+      showDoneSheet = true
     }
   }
 
@@ -89,21 +104,48 @@ fun HabitChallengeScreen(
     taskText = challenge.habit.task.text,
     isConfirmation = challenge.habit.task is HabitTask.Confirm,
     progress = progress,
+    rewardMinutes = rewardMinutes,
+    bankedMinutes = if (isEarning) 0 else bankedMinutes,
+    isEarning = isEarning,
+    canSwitch = canSwitch,
     availableUntil = challenge.habit.window?.end?.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)),
     onStep = {
       haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
       onStep()
     },
+    onAnotherHabit = onAnotherHabit,
+    onUseBankedTime = { showBankSheet = true },
     onExitChallenge = onExitChallenge,
     modifier = modifier,
   )
 
-  if (showUnlockSheet) {
-    UnlockSheet(
-      unlockMinutes = unlockMinutes,
-      onUnlockApp = onUnlockApp,
-      onStayFocusedClick = onExitChallenge,
-      title = stringResource(R.string.habit_challenge_done),
+  if (showDoneSheet) {
+    if (isEarning) {
+      EarnedSheet(
+        rewardMinutes = rewardMinutes,
+        canSwitch = canSwitch,
+        onAnotherHabit = onAnotherHabit,
+        onClose = onExitChallenge,
+      )
+    } else {
+      UnlockSheet(
+        unlockMinutes = rewardMinutes,
+        onUnlockApp = onUnlockApp,
+        onStayFocusedClick = onExitChallenge,
+        title = stringResource(R.string.habit_challenge_done),
+        message = pluralStringResource(R.plurals.habit_done_banked, rewardMinutes, rewardMinutes),
+      )
+    }
+  }
+
+  if (showBankSheet && bankedMinutes > 0) {
+    BankSheet(
+      bankedMinutes = bankedMinutes,
+      onUse = {
+        showBankSheet = false
+        onUseBankedTime(it)
+      },
+      onDismiss = { showBankSheet = false },
     )
   }
 }
@@ -117,7 +159,13 @@ internal fun HabitChallengeContent(
   onStep: () -> Unit,
   onExitChallenge: () -> Unit,
   modifier: Modifier = Modifier,
+  rewardMinutes: Int = 0,
+  bankedMinutes: Int = 0,
+  isEarning: Boolean = false,
+  canSwitch: Boolean = false,
   availableUntil: String? = null,
+  onAnotherHabit: () -> Unit = {},
+  onUseBankedTime: () -> Unit = {},
 ) {
   val entrance = rememberEntranceState()
 
@@ -145,6 +193,7 @@ internal fun HabitChallengeContent(
           HabitTextCard(
             name = habitName,
             text = taskText,
+            rewardMinutes = rewardMinutes,
             availableUntil = availableUntil,
             modifier = Modifier.fillMaxWidth(),
           )
@@ -153,12 +202,30 @@ internal fun HabitChallengeContent(
           HabitCounter(progress = progress, isConfirmation = isConfirmation, onStep = onStep)
         }
         EntranceItem(entrance, order = 4) {
-          PlugButtonPrimary(
-            text = stringResource(R.string.challenge_leave_app),
-            onClick = onExitChallenge,
-            icon = Icons.AutoMirrored.Filled.ExitToApp,
-            modifier = Modifier.fillMaxWidth(),
-          )
+          Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (canSwitch) {
+              PlugButtonSecondary(
+                text = stringResource(R.string.habit_challenge_another),
+                onClick = onAnotherHabit,
+                icon = Icons.Rounded.Shuffle,
+                modifier = Modifier.fillMaxWidth(),
+              )
+            }
+            if (bankedMinutes > 0) {
+              PlugButtonSecondary(
+                text = stringResource(R.string.habit_challenge_use_bank, bankedMinutes),
+                onClick = onUseBankedTime,
+                icon = Icons.Rounded.Savings,
+                modifier = Modifier.fillMaxWidth(),
+              )
+            }
+            PlugButtonPrimary(
+              text = stringResource(if (isEarning) R.string.habit_challenge_close else R.string.challenge_leave_app),
+              onClick = onExitChallenge,
+              icon = Icons.AutoMirrored.Filled.ExitToApp,
+              modifier = Modifier.fillMaxWidth(),
+            )
+          }
         }
       }
     }
@@ -172,6 +239,7 @@ private fun HabitTextCard(
   name: String,
   text: String,
   modifier: Modifier = Modifier,
+  rewardMinutes: Int = 0,
   availableUntil: String? = null,
 ) {
   OutlinedCard(
@@ -198,6 +266,14 @@ private fun HabitTextCard(
           text = text,
           style = MaterialTheme.typography.headlineSmall,
           color = MaterialTheme.colorScheme.onSurface,
+          textAlign = TextAlign.Center,
+        )
+      }
+      if (rewardMinutes > 0) {
+        Text(
+          text = stringResource(R.string.habit_challenge_reward, rewardMinutes),
+          style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.primary,
           textAlign = TextAlign.Center,
         )
       }
@@ -302,9 +378,14 @@ private fun HabitChallengeScreenPreview() {
     HabitChallengeScreen(
       challenge = HabitChallenge(PreviewHabit),
       progress = TaskProgress(count = 37, target = 100),
-      unlockMinutes = 5,
+      rewardMinutes = 15,
+      bankedMinutes = 25,
+      isEarning = false,
+      canSwitch = true,
       onStep = {},
+      onAnotherHabit = {},
       onUnlockApp = {},
+      onUseBankedTime = {},
       onExitChallenge = {},
     )
   }
