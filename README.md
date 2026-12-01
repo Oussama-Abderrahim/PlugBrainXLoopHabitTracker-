@@ -82,7 +82,7 @@ Android SDK (platform 35).
 ./gradlew test             # unit tests
 ```
 
-It installs as `app.plugbrain.android`, so it replaces PlugBrain if that's on the phone. On Xiaomi
+It installs as `app.brainenforcer.android`, next to PlugBrain if that's on the phone. On Xiaomi
 phones, turn on Autostart and "Display pop-up windows while running in the background", or the gate
 can't open.
 

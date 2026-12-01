@@ -1,6 +1,6 @@
 # Brain Enforcer: PlugBrain × Loop Habit Tracker
 
-The app was called Habit Enforcer while it was explored; it's now **Brain Enforcer**, in the README and on the phone (the package id stays `app.plugbrain.android`).
+The app was called Habit Enforcer while it was explored; it's now **Brain Enforcer**, in the README and on the phone (app id `app.brainenforcer.android`; the code keeps PlugBrain's `app.plugbrain.android` packages).
 
 Personal fork. The gate between you and a distracting app is a habit you have to do, not a math
 problem. Example: after the time limit on a blocked app, a تسبيح counter asks for 100

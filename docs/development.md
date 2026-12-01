@@ -39,9 +39,14 @@ drive the old math gate.
 
 ## Getting it on the phone
 
-- `./gradlew assembleDebug` writes `app/build/outputs/apk/debug/app-debug.apk`; it installs over
-  earlier builds and keeps the data. Play Protect warns about an unknown app: "More details",
-  "Install anyway".
+- **For the phone, build a release:** `./gradlew :app:assembleRelease -PsignWithTestKey` writes
+  `app/build/outputs/apk/release/app-release.apk` (about 5 MB, optimized by R8, smoother than
+  debug). It's signed with the committed `app/ci-test.keystore`, the same in every session, so it
+  installs over the last one and keeps the data. App id `app.brainenforcer.android`.
+- `./gradlew assembleDebug` writes `app/build/outputs/apk/debug/app-debug.apk` (about 70 MB, slower),
+  a separate app (`app.brainenforcer.android.debug`) signed with the session's own debug key: a
+  new session's debug build won't install over an old one without uninstalling it.
+- Play Protect warns about an unknown app: "More details", "Install anyway".
 - **Xiaomi (HyperOS/MIUI)**: Autostart on, battery "No restrictions", "Display pop-up windows while
   running in the background" on, and Brain Enforcer locked in recent apps. Without them the gate
   opens late or never, and Android stops the accessibility service.

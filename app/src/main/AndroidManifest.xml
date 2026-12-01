@@ -37,7 +37,7 @@
              a challenge with nothing blocked (#229), and launching it cleared the dashboard's task. -->
         <activity
             android:name=".ui.challenges.ChallengeActivity"
-            android:taskAffinity="app.plugbrain.android.challenge"
+            android:taskAffinity="${applicationId}.challenge"
             android:excludeFromRecents="true"
             android:resizeableActivity="false"
             tools:ignore="LockedOrientationActivity,NonResizeableActivity,DiscouragedApi"
@@ -49,7 +49,7 @@
              would bring that task to the front and hide the calculator. -->
         <activity
             android:name=".ui.calculator.CalculatorDialogActivity"
-            android:taskAffinity="app.plugbrain.android.calculator"
+            android:taskAffinity="${applicationId}.calculator"
             android:excludeFromRecents="true"
             android:noHistory="true"
             android:exported="false"
@@ -71,7 +71,7 @@
             android:name=".widgets.HabitWidgetConfigActivity"
             android:excludeFromRecents="true"
             android:exported="true"
-            android:taskAffinity="app.plugbrain.android.widgets">
+            android:taskAffinity="${applicationId}.widgets">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>

@@ -14,8 +14,14 @@ is in [brain-enforcer.md](brain-enforcer.md), how to work on it in [development.
   line-art monochrome version for themed icons; `assets/readme/brain-enforcer/icon.png` for the
   README.
 - **Name: Brain Enforcer** (picked over Habit Enforcer, Scroll Toll and Deeds Before Feeds). On the
-  phone and in the README; PlugBrain is credited under the name and in About. The package id stays
-  `app.plugbrain.android`, so it installs over earlier builds.
+  phone and in the README; PlugBrain is credited under the name and in About.
+- **App id `app.brainenforcer.android`** (debug builds add `.debug`), so it never clashes with
+  PlugBrain on the phone; it was `app.plugbrain.android` until 2026-12-01, so builds from before
+  are a separate app. The code keeps PlugBrain's `app.plugbrain.android` packages and namespace:
+  renaming them would touch every file and break upstream merges.
+- **Release builds for the phone**, signed with the throwaway key committed in the repo
+  (`-PsignWithTestKey`): every session can build one that installs over the last and keeps the
+  data. The key is public; fine for an app that's only sideloaded onto one phone.
 - **Honor system.** The app trusts its user: 100 taps are 100 adhkar, a tick is the habit done. No
   anti-cheat, no pace checks. "I assume I'll never lie about a habit being done."
 - **Built on PlugBrain** (GPL-3.0). The habit code lives in its own modules so upstream merges stay

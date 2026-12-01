@@ -22,7 +22,9 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "app.plugbrain.android"
+        // Its own id, so it never clashes with PlugBrain on a phone. The code keeps PlugBrain's
+        // packages (the namespace above) so upstream changes still merge.
+        applicationId = "app.brainenforcer.android"
         minSdk = 28
         targetSdk = 36
         versionCode = 165
