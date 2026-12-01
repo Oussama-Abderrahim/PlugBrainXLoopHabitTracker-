@@ -8,13 +8,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -44,21 +42,14 @@ internal fun ChallengeHeader(
   }
 }
 
-// The launcher drawables are adaptive icon layers (108dp with a 72dp safe zone),
-// so they are stacked and cropped to the visible area, like a launcher would.
+// The launcher icon's foreground alone, the ring and brain without the navy tile. It's an adaptive
+// icon layer (108dp around a 72dp visible area), so it's drawn at 1.5 times the box to fill it.
 @Composable
 private fun AppIcon() {
   Box(
-    modifier = Modifier
-      .size(AppIconSize)
-      .clip(RoundedCornerShape(16.dp)),
+    modifier = Modifier.size(AppIconSize),
     contentAlignment = Alignment.Center,
   ) {
-    Image(
-      painter = painterResource(R.drawable.ic_launcher_background),
-      contentDescription = null,
-      modifier = Modifier.requiredSize(AppIconSize * 1.5f),
-    )
     Image(
       painter = painterResource(R.drawable.ic_launcher),
       contentDescription = null,
