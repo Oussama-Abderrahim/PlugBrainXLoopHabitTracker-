@@ -26,28 +26,11 @@ What was missing and is now on this branch:
 - A **counter screen** (tap or volume keys), with progress that survives leaving the screen.
 - A **reader for Loop's export**.
 
-## What's on this branch
+## What the app does
 
-```
-habits/                      new pure-Kotlin module (no Android, unit tested)
-  Habit, HabitTask           Counter(text, target) | Confirm(text)
-  TaskProgress               immutable step counter up to the target
-  HabitChallenge             a Habit as a Challenge; resumes today's unfinished round (60/100 → 60)
-  TimeWindow                 a daily time slot (can cross midnight); Habit.window, null = any time
-  HabitPicker                open slot first, else level + pending-first + random + no immediate repeat;
-                             alternative() is the next habit for "Another habit"
-  HabitSetup                 how a habit is done here: counter or tick, time of day, reward, gate level
-  MyHabits                   presets for the four adhkar, and a new install's starter habits
-  loop/LoopHabitsCsv         reads Loop's Habits.csv (quotes, Arabic digits, older column sets)
-  loop/LoopHabit.toHabit     YES_NO → Confirm, NUMERICAL ≥ target → Counter, level from Loop "Category"
-datastore/HabitsDataManager  today's progress per habit ("day:count"), last habit asked
-app/
-  repository/ChallengeSource      interface the challenge ViewModel now depends on
-  repository/HabitChallengeRepository  habits first, falls back to math when nothing is left to ask
-  repository/HabitRepository      the habit list (MyHabits for now)
-  ui/challenges/compose/HabitChallengeScreen  card + big round counter with progress ring; "Until 11:30" for timed habits
-  ChallengeActivity               shows HabitChallenge, volume keys count a step
-```
+How each part works, from the user's side. The code map, commands and pitfalls are in
+[development.md](development.md); the choices behind each rule, and the open questions, are in
+[decisions.md](decisions.md).
 
 ### Daily limits, Digital Wellbeing style
 
@@ -284,8 +267,8 @@ back to the same Loop habits later.
 
 ## Checks
 
-All of these pass: `./gradlew ktlintCheck detekt test verifyPaparazziDebug :app:lintRelease assembleDebug`
-(every unit test, and screenshots recorded for every new screen).
+See [development.md](development.md#checks): every unit test and every screenshot passes, and
+screenshots are recorded for every new screen.
 
 The instrumented tests (`app/src/androidTest`, they need an emulator) still compile but drive the
 old math gate and the old shared interval, so they need rewriting for habits and daily limits.
@@ -295,8 +278,10 @@ catch up later.
 
 ## Next steps (suggested order)
 
-1. **Try it on the phone.** Set a small daily limit on one app, use it past the limit, and check the
-   gate, the time bank (earn ahead, spend at the gate), and the Xiaomi notice. Rewrite the instrumented tests.
+1. **Gamification and habit health.** Ideas (XP and levels, stakes on missed habits, quests, a
+   rewards shop, habit health, "falling behind" notifications, stats) are being explored before
+   anything is built; see [decisions.md](decisions.md#open-questions).
+1. **Rewrite the instrumented tests** for habits, daily limits and the time bank.
 2. **Import from the `.db` backup.** Habits are now made, set up and saved in the app; the `.db`
    would bring Loop's stable `uuid`s in place of names.
 3. **Prayer-time slots.** Work out each نافلة's slot from the day's prayer times (e.g. the Adhan
@@ -305,8 +290,9 @@ catch up later.
 4. **Levels and onboarding.** Remap the onboarding presets (Beginner 0 / Intermediate 5 / Expert 10
    are math levels) to habit levels; today Intermediate/Expert just sit on the top habit level. Ask
    for daily limits in onboarding instead of the interval.
-5. **Rebrand the copy.** "Let's slow down", the onboarding and accessibility texts mention math. Add
-   Arabic strings (the app already has `values-ar`).
+5. **Rebrand the copy.** The app is called Brain Enforcer now, but "Let's slow down", the onboarding
+   and the accessibility texts still mention math challenges. Add Arabic strings (the app already
+   has `values-ar`).
 6. **Task polish.** An optional full-screen dark "energy saver" counter, like your second
    screenshot. Hold-to-confirm for `Confirm` tasks.
 7. **Write-back to Loop** through the `.db` merge described above, so check marks made here (by

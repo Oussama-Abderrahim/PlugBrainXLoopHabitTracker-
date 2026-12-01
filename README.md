@@ -84,7 +84,8 @@ It installs as `app.plugbrain.android`, so it replaces PlugBrain if that's on th
 phones, turn on Autostart and "Display pop-up windows while running in the background", or the gate
 can't open.
 
-Design notes, decisions and next steps are in [docs/habit-enforcer.md](docs/habit-enforcer.md).
+How it works in detail is in [docs/brain-enforcer.md](docs/brain-enforcer.md), the choices behind it in
+[docs/decisions.md](docs/decisions.md), and how to work on it in [docs/development.md](docs/development.md).
 
 ## Credits and license
 

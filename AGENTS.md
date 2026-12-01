@@ -1,5 +1,19 @@
 # AGENTS.md
 
+## Brain Enforcer
+
+This is Brain Enforcer, a personal fork of PlugBrain: habits instead of math at the gate, a time
+bank, a habit tracker from Loop Habit Tracker. Read these before changing anything:
+
+- [docs/brain-enforcer.md](docs/brain-enforcer.md): what the app does, part by part.
+- [docs/decisions.md](docs/decisions.md): the user's choices and why, and the open questions. Don't
+  ask again what's answered there.
+- [docs/development.md](docs/development.md): setup, the full check command, the code map, rules of
+  thumb and the pitfalls met so far.
+
+Work on `project/habit-enforcer-exploration-2fztwi`; `master` fast-forwards to it when asked. Never
+commit the user's Loop export or any of their check marks: the repo is public.
+
 ## Commands
 
 ```bash
