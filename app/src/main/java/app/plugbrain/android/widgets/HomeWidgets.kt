@@ -10,13 +10,13 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import app.plugbrain.android.R
 import app.plugbrain.android.datastore.getWidgetHabits
-import app.plugbrain.android.habits.epochDay
 import app.plugbrain.android.repository.TimeBankAccess
 import app.plugbrain.android.repository.TrackerRepository
 import app.plugbrain.android.ui.challenges.ChallengeActivity
 import app.plugbrain.android.ui.main.MainActivity
 import app.plugbrain.android.util.Clock
 import app.plugbrain.android.util.startOfNextDay
+import app.plugbrain.android.util.today
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -44,7 +44,7 @@ class HomeWidgets(
     if (ids.isEmpty()) return
     val checks = tracker.current()
     val habits = dataStore.getWidgetHabits().first()
-    val today = epochDay(clock.now())
+    val today = clock.today()
     ids.forEach { widgetId ->
       val state = habits[widgetId]?.let { habitWidgetState(checks, it, today) }
       val views = habitWidgetViews(context, state)
@@ -97,6 +97,6 @@ class HomeWidgets(
   private fun scheduleNewDay() {
     val alarms = context.getSystemService(AlarmManager::class.java) ?: return
     val newDay = PendingIntent.getBroadcast(context, 0, WidgetActionsReceiver.newDay(context), UPDATE_INTENT_FLAGS)
-    alarms.set(AlarmManager.RTC, startOfNextDay(clock.now()) + NEW_DAY_DELAY_MILLIS, newDay)
+    alarms.set(AlarmManager.RTC, clock.startOfNextDay(clock.now()) + NEW_DAY_DELAY_MILLIS, newDay)
   }
 }

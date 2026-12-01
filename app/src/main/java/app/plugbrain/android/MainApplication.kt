@@ -1,16 +1,23 @@
 package app.plugbrain.android
 
 import android.app.Application
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import app.plugbrain.android.datastore.getDayStart
 import app.plugbrain.android.di.appsUsageModule
 import app.plugbrain.android.di.challengesModule
 import app.plugbrain.android.di.dataStoreModule
 import app.plugbrain.android.di.repositoryModule
 import app.plugbrain.android.di.viewModelModule
+import app.plugbrain.android.util.SystemClock
 import app.plugbrain.android.widgets.HomeWidgets
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
@@ -32,12 +39,19 @@ class MainApplication : Application() {
         challengesModule,
       )
     }
+    keepDayStartUpdated(get())
     // Home-screen widgets follow every tick and every banked minute while the app runs.
-    get<HomeWidgets>().keepUpdated(widgetScope)
+    get<HomeWidgets>().keepUpdated(appScope)
   }
 
-  private val widgetScope =
+  // The clock knows when the day starts before anything asks it what day it is, then follows changes.
+  private fun keepDayStartUpdated(dataStore: DataStore<Preferences>) {
+    SystemClock.dayStarts = runBlocking { dataStore.getDayStart().first() }
+    appScope.launch { dataStore.getDayStart().collect { SystemClock.dayStarts = it } }
+  }
+
+  private val appScope =
     CoroutineScope(
-      SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, error -> Timber.e(error, "Widget update failed") },
+      SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, error -> Timber.e(error, "Background update failed") },
     )
 }

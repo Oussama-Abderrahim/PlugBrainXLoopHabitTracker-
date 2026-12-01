@@ -12,9 +12,10 @@ import app.plugbrain.android.datastore.getTimeBank
 import app.plugbrain.android.datastore.setAppUnlocks
 import app.plugbrain.android.datastore.takeBackFromTimeBank
 import app.plugbrain.android.datastore.withdrawFromTimeBank
-import app.plugbrain.android.habits.epochDay
 import app.plugbrain.android.util.Clock
+import app.plugbrain.android.util.dayOf
 import app.plugbrain.android.util.startOfDay
+import app.plugbrain.android.util.today
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -48,17 +49,18 @@ class AppLimitsRepository(
   fun blockingState(now: () -> Long = clock::now): Flow<BlockingState> =
     combine(dataStore.getAppLimits(), dataStore.getAppUnlocks()) { limits, unlocks ->
       val time = now()
-      BlockingState(limits = limits, unlocks = unlocks, today = epochDay(time), dayStart = startOfDay(time))
+      val today = clock.dayOf(time)
+      BlockingState(limits = limits.mapValues { it.value.on(today) }, unlocks = unlocks, today = today, dayStart = clock.startOfDay(time))
     }
 
-  override fun balance(): Flow<Int> = dataStore.getTimeBank().map { it?.balance(epochDay(clock.now())) ?: 0 }
+  override fun balance(): Flow<Int> = dataStore.getTimeBank().map { it?.balance(clock.today()) ?: 0 }
 
   override suspend fun deposit(minutes: Int) {
-    dataStore.depositToTimeBank(epochDay(clock.now()), minutes)
+    dataStore.depositToTimeBank(clock.today(), minutes)
   }
 
   override suspend fun takeBack(minutes: Int) {
-    dataStore.takeBackFromTimeBank(epochDay(clock.now()), minutes)
+    dataStore.takeBackFromTimeBank(clock.today(), minutes)
   }
 
   override suspend fun spendOn(packageName: String, minutes: Int): Boolean {

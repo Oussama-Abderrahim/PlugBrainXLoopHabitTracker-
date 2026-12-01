@@ -24,6 +24,7 @@ import app.plugbrain.android.ui.about.AboutLink
 import app.plugbrain.android.ui.about.AboutSheet
 import app.plugbrain.android.ui.applimits.AppLimitSheet
 import app.plugbrain.android.ui.challenges.ChallengeActivity
+import app.plugbrain.android.ui.daystart.DayStartSheet
 import app.plugbrain.android.ui.habits.HabitsScreen
 import app.plugbrain.android.ui.habits.editor.HabitEditorActivity
 import app.plugbrain.android.ui.habits.presentation.HabitsViewModel
@@ -170,6 +171,7 @@ class MainActivity : ComponentActivity() {
     // The package of the app whose limits are being edited.
     var editingLimitsOf by rememberSaveable { mutableStateOf<String?>(null) }
     var isEditingMinDifficulty by rememberSaveable { mutableStateOf(false) }
+    var isEditingDayStart by rememberSaveable { mutableStateOf(false) }
     var isShowingAbout by rememberSaveable { mutableStateOf(false) }
     MainScreen(
       state = state,
@@ -183,7 +185,20 @@ class MainActivity : ComponentActivity() {
       onEarnTimeClick = { navigateTo(ChallengeActivity::class.java) },
       onTurnBackOn = onTurnBackOn,
       onAboutClick = { isShowingAbout = true },
+      onDayStartClick = { isEditingDayStart = true },
     )
+
+    val dayStart = state?.let { it.nextDayStart ?: it.dayStart }
+    if (isEditingDayStart && dayStart != null) {
+      DayStartSheet(
+        dayStart = dayStart,
+        onSave = {
+          mainScreenViewModel.updateDayStart(it)
+          isEditingDayStart = false
+        },
+        onDismiss = { isEditingDayStart = false },
+      )
+    }
 
     if (isShowingAbout) {
       AboutSheet(
@@ -198,6 +213,7 @@ class MainActivity : ComponentActivity() {
       AppLimitSheet(
         appName = editedDay.app.name,
         limit = editedDay.limit,
+        nextLimit = editedDay.nextLimit,
         onSave = {
           mainScreenViewModel.updateAppLimit(editedDay.app.packageName, it)
           editingLimitsOf = null

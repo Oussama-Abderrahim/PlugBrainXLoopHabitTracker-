@@ -54,7 +54,20 @@ Each blocked app has its own limits, set from the dashboard's **Daily limits** l
 - **Daily limit** (default 15 min): free use each day. 0 asks for a habit from the first open.
 - Past it, the app's time comes from habits, through the time bank below. Each unlock raises the
   habit level, so heavy use gets harder habits. (Unlocks no longer give less and less time.)
-- Everything starts over at local midnight.
+- Everything starts over when the day does: at midnight, or at the time set in **New day starts
+  at** (see below).
+- **Locked for the day.** A new limit applies from tomorrow; today keeps the one it started with,
+  so a limit can't be loosened the moment it's reached. It can be changed as often as wanted, and
+  the list shows "60 min a day from tomorrow" until then. (`DayLocked` in `:blocking`.)
+
+### When the day starts
+
+**New day starts at** (Limits tab, under Your setup) moves the day's start from midnight to any hour
+up to 06:00. App use, limits, unlocks, the time bank, the gate's counts and today's habits all start
+over then, and a habit ticked at 01:30 with a 04:00 start counts for the day before (Isha, Qiyam).
+Like a limit, a new start applies from tomorrow, or moving it to "now" would start a fresh day on
+the spot. Every "what day is it" in the app goes through the `Clock` (`dayStart`, `today()`,
+`startOfDay()`), which `MainApplication` keeps in sync with the setting.
 
 The gate is owed whenever an app's use today (from Android's usage stats) reaches its limit plus
 the minutes unlocked today, so nothing about it is saved: a restart or a killed service works it
@@ -78,9 +91,9 @@ by all apps, whether it was done at a gate or ahead of time:
   any habit for today, in the Habits tab or from a widget, banks its reward, even when it's ticked
   after its time. Unticking it (a tick by mistake) takes the whole reward back and starts its count
   at the gate over. If those minutes were spent already, the bank goes below zero ("owed"): the next
-  habits pay them back before anything can be spent, and midnight clears it like the rest. Ticks on
+  habits pay them back before anything can be spent, and the new day clears it like the rest. Ticks on
   other days earn nothing. `HabitTicks` holds this rule.
-- **Midnight.** What's left in the bank is lost at local midnight, like the apps' allowances.
+- **New day.** What's left in the bank is lost when the day starts over, like the apps' allowances.
 
 Math, which only comes up when no habit is left, is worth 5 min. `TimeBank` in `:blocking` holds the
 rules (balance, deposit, withdraw); `AppLimitsRepository.spendOn` takes the minutes from the bank
@@ -162,7 +175,7 @@ tracker:
 - **Time bank** (2×1): today's banked minutes, which open the app, and a "+" that opens Earn time.
 
 They're plain `RemoteViews` (`widgets/`), with no extra library. They redraw on every change to the
-tracker or the bank while the app runs, and again just after midnight (an inexact alarm, so the
+tracker or the bank while the app runs, and again just after the day starts (an inexact alarm, so the
 first minutes of a day can still show yesterday). The taps go to a receiver other apps can't call.
 
 ### Heads-ups before the gate
@@ -296,7 +309,7 @@ catch up later.
    screenshot. Hold-to-confirm for `Confirm` tasks.
 7. **Write-back to Loop** through the `.db` merge described above, so check marks made here (by
    hand or at the gate) reach Loop. Until then, a re-import keeps them only on days Loop has no mark.
-8. **Day boundaries.** Progress resets at local midnight. Weekly habits (3/7) are asked daily for now,
+8. **Day boundaries.** Progress resets when the day starts. Weekly habits (3/7) are asked daily for now,
    so use Loop's frequency to tell when a habit is really due.
 
 ## Things to keep in mind

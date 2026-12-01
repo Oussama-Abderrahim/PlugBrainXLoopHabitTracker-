@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.plugbrain.android.blocking.AppLimit
+import app.plugbrain.android.blocking.DayLocked
 import app.plugbrain.android.blocking.Unlocks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +23,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.time.LocalTime
 
 private const val VIDEO = "com.example.video"
 private const val SOCIAL = "com.example.social"
@@ -51,7 +53,7 @@ class AppLimitsDataManagerTest {
         runBlocking {
             dataStore.addDistractiveApp(VIDEO)
 
-            assertEquals(mapOf(VIDEO to AppLimit(DEFAULT_DAILY_LIMIT_MINUTES)), dataStore.getAppLimits().first())
+            assertEquals(mapOf(VIDEO to DayLocked(AppLimit(DEFAULT_DAILY_LIMIT_MINUTES))), dataStore.getAppLimits().first())
         }
     }
 
@@ -61,7 +63,33 @@ class AppLimitsDataManagerTest {
             dataStore.addDistractiveApp(VIDEO)
             dataStore.edit { it[stringPreferencesKey("app_limit_$VIDEO")] = "45:8" }
 
-            assertEquals(AppLimit(45), dataStore.getAppLimits().first()[VIDEO])
+            assertEquals(DayLocked(AppLimit(45)), dataStore.getAppLimits().first()[VIDEO])
+        }
+    }
+
+    @Test
+    fun `a new limit waits for tomorrow, however often it's changed today`() {
+        runBlocking {
+            dataStore.addDistractiveApp(VIDEO)
+            dataStore.setAppLimit(VIDEO, AppLimit(60), TODAY)
+            dataStore.setAppLimit(VIDEO, AppLimit(0), TODAY)
+
+            val limit = dataStore.getAppLimits().first().getValue(VIDEO)
+            assertEquals(AppLimit(DEFAULT_DAILY_LIMIT_MINUTES), limit.on(TODAY))
+            assertEquals(AppLimit(0), limit.on(TODAY + 1))
+        }
+    }
+
+    @Test
+    fun `the day start waits for tomorrow too, and is midnight until set`() {
+        runBlocking {
+            assertEquals(DayLocked(LocalTime.MIDNIGHT), dataStore.getDayStart().first())
+
+            dataStore.setDayStart(LocalTime.of(4, 0), TODAY)
+
+            val dayStart = dataStore.getDayStart().first()
+            assertEquals(LocalTime.MIDNIGHT, dayStart.on(TODAY))
+            assertEquals(LocalTime.of(4, 0), dayStart.on(TODAY + 1))
         }
     }
 
@@ -92,11 +120,11 @@ class AppLimitsDataManagerTest {
         runBlocking {
             dataStore.addDistractiveApp(VIDEO)
             dataStore.addDistractiveApp(SOCIAL)
-            dataStore.setAppLimit(VIDEO, AppLimit(dailyLimitMinutes = 45))
+            dataStore.setAppLimit(VIDEO, AppLimit(dailyLimitMinutes = 45), TODAY)
 
             val limits = dataStore.getAppLimits().first()
-            assertEquals(AppLimit(45), limits[VIDEO])
-            assertEquals(AppLimit(DEFAULT_DAILY_LIMIT_MINUTES), limits[SOCIAL])
+            assertEquals(AppLimit(45), limits[VIDEO]?.on(TODAY + 1))
+            assertEquals(AppLimit(DEFAULT_DAILY_LIMIT_MINUTES), limits[SOCIAL]?.on(TODAY + 1))
         }
     }
 
@@ -104,10 +132,10 @@ class AppLimitsDataManagerTest {
     fun `apps no longer blocked have no limit, even one saved before`() {
         runBlocking {
             dataStore.addDistractiveApp(VIDEO)
-            dataStore.setAppLimit(VIDEO, AppLimit(45))
+            dataStore.setAppLimit(VIDEO, AppLimit(45), TODAY)
             dataStore.removeDistractiveApp(VIDEO)
 
-            assertEquals(emptyMap<String, AppLimit>(), dataStore.getAppLimits().first())
+            assertEquals(emptyMap<String, DayLocked<AppLimit>>(), dataStore.getAppLimits().first())
         }
     }
 

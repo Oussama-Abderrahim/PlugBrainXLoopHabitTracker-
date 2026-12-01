@@ -3,6 +3,7 @@ package app.plugbrain.android.ui.main.presentation
 import app.plugbrain.android.appsusage.model.InstalledApp
 import app.plugbrain.android.blocking.AppLimit
 import app.plugbrain.android.repository.model.PermissionsState
+import java.time.LocalTime
 
 data class MainScreenState(
   val status: DashboardStatus,
@@ -17,6 +18,10 @@ data class MainScreenState(
   val needsBackgroundPopups: Boolean = false,
   /** Minutes in today's time bank, earned by habits, to spend at a gate. */
   val bankedMinutes: Int = 0,
+  /** When each day starts: limits, the time bank and today's habits start over then. */
+  val dayStart: LocalTime = LocalTime.MIDNIGHT,
+  /** The day start chosen today, which applies from tomorrow; null when it wasn't changed. */
+  val nextDayStart: LocalTime? = null,
 )
 
 /**
@@ -29,6 +34,8 @@ data class AppToday(
   val usedMinutes: Long,
   val allowedMinutes: Long,
   val unlocks: Int = 0,
+  /** The limit chosen today, which applies from tomorrow; null when it wasn't changed. */
+  val nextLimit: AppLimit? = null,
 ) {
   /** Over its allowance: the next open asks for a habit. */
   val isLocked: Boolean get() = usedMinutes >= allowedMinutes

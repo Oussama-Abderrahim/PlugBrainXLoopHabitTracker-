@@ -18,6 +18,8 @@ import app.plugbrain.android.ui.main.presentation.DashboardStatus
 import app.plugbrain.android.ui.main.presentation.MainScreenState
 import app.plugbrain.android.ui.main.presentation.MainScreenViewModel
 import app.plugbrain.android.ui.main.presentation.RequiredPermission
+import app.plugbrain.android.util.Clock
+import app.plugbrain.android.util.today
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -29,6 +31,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+import java.time.LocalTime
 
 private const val ONE_MINUTE = 60_000L
 private const val ONE_DAY = 24 * 60 * ONE_MINUTE
@@ -76,7 +79,8 @@ class MainScreenViewModelTest {
         runBlocking {
             rule.dataStore.addDistractiveApp(instagram.packageName)
             rule.dataStore.addDistractiveApp(youtube.packageName)
-            rule.dataStore.setAppLimit(youtube.packageName, AppLimit(dailyLimitMinutes = 30))
+            // Set yesterday, so it's today's limit.
+            rule.dataStore.setAppLimit(youtube.packageName, AppLimit(dailyLimitMinutes = 30), today = Clock.System.today() - 1)
             usage.usageByPackage = mapOf(instagram.packageName to 3 * ONE_MINUTE, youtube.packageName to 12 * ONE_MINUTE)
 
             val state = refreshAndAwait { it.blockedApps.size == 2 }
@@ -92,6 +96,32 @@ class MainScreenViewModelTest {
             assertEquals(DashboardStatus.Active(15, 45, 0, MAX_LEVEL), state.status)
             val query = usage.queries.last()
             assertEquals(setOf(instagram.packageName, youtube.packageName), query.filterPackages)
+        }
+    }
+
+    @Test
+    fun `a limit changed today is tomorrow's, and today keeps its own`() {
+        runBlocking {
+            rule.dataStore.addDistractiveApp(youtube.packageName)
+            viewModel.updateAppLimit(youtube.packageName, AppLimit(60))
+            viewModel.updateAppLimit(youtube.packageName, AppLimit(0))
+
+            val day = refreshAndAwait { it.appsToday.firstOrNull()?.nextLimit == AppLimit(0) }.appsToday.single()
+
+            assertEquals(AppLimit(DEFAULT_DAILY_LIMIT_MINUTES), day.limit)
+            assertEquals(15L, day.allowedMinutes)
+        }
+    }
+
+    @Test
+    fun `a new day start is tomorrow's too`() {
+        runBlocking {
+            viewModel.updateDayStart(LocalTime.of(4, 0))
+
+            val state = refreshAndAwait { it.nextDayStart != null }
+
+            assertEquals(LocalTime.MIDNIGHT, state.dayStart)
+            assertEquals(LocalTime.of(4, 0), state.nextDayStart)
         }
     }
 
@@ -154,14 +184,15 @@ class MainScreenViewModelTest {
     }
 
     @Test
-    fun `an app's limit is saved and shown`() {
+    fun `an app's new limit is saved and shown as tomorrow's`() {
         runBlocking {
             rule.dataStore.addDistractiveApp(instagram.packageName)
             refreshAndAwait { it.appsToday.isNotEmpty() }
 
             viewModel.updateAppLimit(instagram.packageName, AppLimit(dailyLimitMinutes = 60))
 
-            viewModel.mainScreenState.awaitMatching { it?.appsToday?.firstOrNull()?.limit == AppLimit(60) }
+            val day = checkNotNull(viewModel.mainScreenState.awaitMatching { it?.appsToday?.firstOrNull()?.nextLimit == AppLimit(60) })
+            assertEquals(AppLimit(DEFAULT_DAILY_LIMIT_MINUTES), day.appsToday.single().limit)
         }
     }
 

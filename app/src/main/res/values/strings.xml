@@ -47,7 +47,7 @@
     <string name="dashboard_time_bank">Time bank</string>
     <string name="dashboard_time_bank_supporting">banked today</string>
     <string name="dashboard_time_bank_owed">owed: the next habits pay it back</string>
-    <string name="dashboard_time_bank_body">Finished habits earn minutes. Spend them at a gate when an app\'s limit is reached. They\'re gone at midnight.</string>
+    <string name="dashboard_time_bank_body">Finished habits earn minutes. Spend them at a gate when an app\'s limit is reached. They\'re gone when the day starts over.</string>
     <string name="dashboard_earn_time">Earn time</string>
     <string name="habit_challenge_reward">Earns %d min for your time bank</string>
     <string name="habit_challenge_another">Another habit</string>
@@ -152,6 +152,11 @@
     <string name="app_limit_sheet_save">Save</string>
     <string name="app_limit_sheet_daily_label">Daily limit</string>
     <string name="app_limit_sheet_description">Past the limit, the gate asks for a habit. Each habit earns minutes for your time bank, which the gate can spend on this app.</string>
+    <string name="app_limit_sheet_locked">A new limit applies from tomorrow: today keeps %s. You can change it again today.</string>
+    <string name="app_limit_from_tomorrow">%s from tomorrow</string>
+    <string name="day_start_title">New day starts at</string>
+    <string name="day_start_description">App limits, the time bank and today\'s habits start over at this time. A habit ticked after midnight but before it counts for the day before. A new time applies from tomorrow.</string>
+    <string name="day_start_from_tomorrow">%1$s, %2$s from tomorrow</string>
     <string name="app_limit_none">A habit from the first open</string>
     <plurals name="app_limit_minutes_a_day">
         <item quantity="one">%d min a day</item>

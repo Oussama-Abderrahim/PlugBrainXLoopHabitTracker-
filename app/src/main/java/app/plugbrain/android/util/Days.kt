@@ -1,12 +1,26 @@
 package app.plugbrain.android.util
 
-import java.time.Instant
+import app.plugbrain.android.habits.epochDay
+import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 
-/** When the local day of [millis] started: today's app use counts from there. */
-fun startOfDay(millis: Long, zone: ZoneId = ZoneId.systemDefault()): Long =
-  Instant.ofEpochMilli(millis).atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
+/** When the day of [millis] started, for days that start at [dayStart]: today's app use counts from there. */
+fun dayStartMillis(millis: Long, dayStart: LocalTime = LocalTime.MIDNIGHT, zone: ZoneId = ZoneId.systemDefault()): Long =
+  LocalDate.ofEpochDay(epochDay(millis, zone, dayStart)).atTime(dayStart).atZone(zone).toInstant().toEpochMilli()
 
-/** When the local day after [millis]'s starts: what's counted per day starts over then. */
-fun startOfNextDay(millis: Long, zone: ZoneId = ZoneId.systemDefault()): Long =
-  Instant.ofEpochMilli(millis).atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+/** When the day after [millis]'s starts, for days that start at [dayStart]: what's counted per day starts over then. */
+fun nextDayStartMillis(millis: Long, dayStart: LocalTime = LocalTime.MIDNIGHT, zone: ZoneId = ZoneId.systemDefault()): Long =
+  LocalDate.ofEpochDay(epochDay(millis, zone, dayStart) + 1).atTime(dayStart).atZone(zone).toInstant().toEpochMilli()
+
+/** Today, as an epoch day, with the day start in effect now. */
+fun Clock.today(): Long = dayOf(now())
+
+/** The day [millis] falls in, as an epoch day, with the day start in effect then. */
+fun Clock.dayOf(millis: Long): Long = epochDay(millis, dayStart = dayStart(millis))
+
+/** When the day of [millis] started. */
+fun Clock.startOfDay(millis: Long): Long = dayStartMillis(millis, dayStart(millis))
+
+/** When the day after [millis]'s starts. */
+fun Clock.startOfNextDay(millis: Long): Long = nextDayStartMillis(millis, dayStart(millis))

@@ -12,11 +12,11 @@ import app.plugbrain.android.habits.Habit
 import app.plugbrain.android.habits.HabitChallenge
 import app.plugbrain.android.habits.HabitPicker
 import app.plugbrain.android.habits.TaskProgress
-import app.plugbrain.android.habits.epochDay
 import app.plugbrain.android.habits.maxLevel
 import app.plugbrain.android.habits.timeOfDay
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.util.Clock
+import app.plugbrain.android.util.today
 import kotlinx.coroutines.flow.first
 
 /**
@@ -80,5 +80,5 @@ class HabitChallengeRepository(
     }
   }
 
-  private fun today(): Long = epochDay(clock.now())
+  private fun today(): Long = clock.today()
 }

@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.SignalCellularAlt
+import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,6 +28,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -41,6 +43,9 @@ import app.plugbrain.android.ui.main.presentation.AppToday
 import app.plugbrain.android.ui.main.presentation.MainScreenState
 import app.plugbrain.android.ui.main.presentation.RequiredPermission
 import app.plugbrain.android.ui.mindifficulty.difficultyLevelText
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 /**
  * The dashboard: what PlugBrain is doing right now, then the user's setup. When PlugBrain is
@@ -59,6 +64,7 @@ fun MainScreen(
   modifier: Modifier = Modifier,
   onBackgroundPopupsClick: () -> Unit = {},
   onEarnTimeClick: () -> Unit = {},
+  onDayStartClick: () -> Unit = {},
 ) {
   Scaffold(
     modifier = modifier.fillMaxSize(),
@@ -107,6 +113,7 @@ fun MainScreen(
           state = state,
           onAppsClick = onAppsClick,
           onMinDifficultyClick = onMinDifficultyClick,
+          onDayStartClick = onDayStartClick,
         )
       }
     }
@@ -144,6 +151,7 @@ private fun SetupSection(
   state: MainScreenState,
   onAppsClick: () -> Unit,
   onMinDifficultyClick: () -> Unit,
+  onDayStartClick: () -> Unit,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     SectionTitle(stringResource(R.string.dashboard_your_setup))
@@ -178,7 +186,21 @@ private fun SetupSection(
       icon = Icons.Rounded.SignalCellularAlt,
       onClick = onMinDifficultyClick,
     )
+    PlugNavigationListItem(
+      title = stringResource(R.string.day_start_title),
+      description = dayStartText(state.dayStart, state.nextDayStart),
+      icon = Icons.Rounded.WbTwilight,
+      onClick = onDayStartClick,
+    )
   }
+}
+
+/** "00:00", or "00:00, 04:00 from tomorrow" once it was changed today. */
+@Composable
+private fun dayStartText(dayStart: LocalTime, nextDayStart: LocalTime?): String {
+  val format = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(LocalConfiguration.current.locales[0])
+  return nextDayStart?.let { stringResource(R.string.day_start_from_tomorrow, dayStart.format(format), it.format(format)) }
+    ?: dayStart.format(format)
 }
 
 // The stack shows five icons and "+N" for the rest, so only those five are drawn.

@@ -30,7 +30,8 @@ val DailyLimitSnapValues = listOf(0, 15, 30, 60, 120, 180)
 
 /**
  * Sets one app's daily limit, Digital Wellbeing style: free use a day, after which the gate asks for
- * a habit or banked time. Nothing is saved until [onSave].
+ * a habit or banked time. Nothing is saved until [onSave], and what's saved applies from tomorrow:
+ * today keeps [limit]. The slider starts on [nextLimit], the one already chosen for tomorrow, if any.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,10 +41,11 @@ fun AppLimitSheet(
   onSave: (AppLimit) -> Unit,
   onDismiss: () -> Unit,
   modifier: Modifier = Modifier,
+  nextLimit: AppLimit? = null,
   sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
 ) {
   var dailyLimit by rememberSaveable {
-    mutableIntStateOf(limit.dailyLimitMinutes.coerceIn(DailyLimitSnapValues.first(), DailyLimitSnapValues.last()))
+    mutableIntStateOf((nextLimit ?: limit).dailyLimitMinutes.coerceIn(DailyLimitSnapValues.first(), DailyLimitSnapValues.last()))
   }
   val resources = LocalResources.current
   PlugBottomSheetDrawer(
@@ -73,6 +75,13 @@ fun AppLimitSheet(
       text = stringResource(R.string.app_limit_sheet_description),
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
+      textAlign = TextAlign.Center,
+    )
+    // Locked for the day, so a limit can't be loosened the moment it's reached.
+    Text(
+      text = stringResource(R.string.app_limit_sheet_locked, dailyLimitText(limit.dailyLimitMinutes)),
+      style = MaterialTheme.typography.bodyMedium,
+      color = MaterialTheme.colorScheme.primary,
       textAlign = TextAlign.Center,
     )
   }

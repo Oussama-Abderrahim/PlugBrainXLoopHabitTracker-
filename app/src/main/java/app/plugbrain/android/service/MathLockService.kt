@@ -10,16 +10,17 @@ import app.plugbrain.android.R
 import app.plugbrain.android.blocking.AppLimit
 import app.plugbrain.android.blocking.BlockingEngine
 import app.plugbrain.android.blocking.BlockingState
+import app.plugbrain.android.blocking.DayLocked
 import app.plugbrain.android.blocking.Decision
 import app.plugbrain.android.blocking.Unlocks
 import app.plugbrain.android.blocking.UsageLimit
 import app.plugbrain.android.datastore.getAppLimits
 import app.plugbrain.android.datastore.getAppUnlocks
 import app.plugbrain.android.datastore.setLastUsageTime
-import app.plugbrain.android.habits.epochDay
 import app.plugbrain.android.ui.calculator.CalculatorDialogActivity
 import app.plugbrain.android.ui.challenges.ChallengeActivity
 import app.plugbrain.android.util.Clock
+import app.plugbrain.android.util.dayOf
 import app.plugbrain.android.util.startOfDay
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -63,7 +64,7 @@ class MathLockService : AccessibilityService() {
 
   private val warningToasts by lazy { WarningToasts(this) }
 
-  private var limits: Map<String, AppLimit> = emptyMap()
+  private var limits: Map<String, DayLocked<AppLimit>> = emptyMap()
   private var unlocks: Map<String, Unlocks> = emptyMap()
 
   private val engine by lazy {
@@ -135,11 +136,12 @@ class MathLockService : AccessibilityService() {
 
   private fun blockingState(): BlockingState {
     val now = clock.now()
+    val today = clock.dayOf(now)
     return BlockingState(
-      limits = limits,
+      limits = limits.mapValues { it.value.on(today) },
       unlocks = unlocks,
-      today = epochDay(now),
-      dayStart = startOfDay(now),
+      today = today,
+      dayStart = clock.startOfDay(now),
       challengeOnScreenAt = if (ChallengeActivity.isCoveringScreen) now else ChallengeActivity.leftScreenAt,
     )
   }

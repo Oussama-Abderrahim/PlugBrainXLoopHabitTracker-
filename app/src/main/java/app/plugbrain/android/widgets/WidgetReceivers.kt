@@ -8,9 +8,9 @@ import android.content.Intent
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import app.plugbrain.android.datastore.removeWidgetHabits
-import app.plugbrain.android.habits.epochDay
 import app.plugbrain.android.repository.HabitTicks
 import app.plugbrain.android.util.Clock
+import app.plugbrain.android.util.today
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -52,7 +52,7 @@ class WidgetActionsReceiver :
     when (intent.action) {
       ACTION_FLIP -> intent.getStringExtra(EXTRA_HABIT_ID)?.let { habitId ->
         runAsync {
-          ticks.flip(habitId, epochDay(clock.now()))
+          ticks.flip(habitId, clock.today())
           widgets.updateAll()
         }
       }

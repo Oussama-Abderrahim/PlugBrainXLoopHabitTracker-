@@ -3,10 +3,10 @@ package app.plugbrain.android.repository
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import app.plugbrain.android.datastore.setHabitProgress
-import app.plugbrain.android.habits.epochDay
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
 import app.plugbrain.android.util.Clock
+import app.plugbrain.android.util.today
 
 /**
  * Ticks made by hand, in the Habits tab or from a home-screen widget. A tick means the habit was done
@@ -38,7 +38,7 @@ class HabitTicks(
       wasDone = Checkmark.isYes(checks.value(habitId, day))
       change(checks).also { isDone = Checkmark.isYes(it.value(habitId, day)) }
     }
-    val today = epochDay(clock.now())
+    val today = clock.today()
     val habit = habitRepository.habits().firstOrNull { it.id == habitId }
     if (habit == null || day != today) return
     if (isDone && !wasDone) timeBank.deposit(habit.rewardMinutes)

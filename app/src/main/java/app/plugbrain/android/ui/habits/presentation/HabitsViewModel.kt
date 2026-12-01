@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.TimeWindow
-import app.plugbrain.android.habits.epochDay
 import app.plugbrain.android.habits.tracker.LoopCsvExport
 import app.plugbrain.android.habits.tracker.Tracker
 import app.plugbrain.android.habits.tracker.mergedWith
@@ -13,6 +12,7 @@ import app.plugbrain.android.repository.TrackerRepository
 import app.plugbrain.android.ui.today.presentation.TodayHabits
 import app.plugbrain.android.ui.today.presentation.todayHabits
 import app.plugbrain.android.util.Clock
+import app.plugbrain.android.util.today
 import java.io.IOException
 import java.io.InputStream
 import kotlinx.coroutines.CoroutineDispatcher
@@ -78,12 +78,12 @@ class HabitsViewModel(
   private val io: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
   val state: StateFlow<HabitsState?> = repository.tracker
-    .map { habitsState(it, epochDay(clock.now())) }
+    .map { habitsState(it, clock.today()) }
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
   /** Today's habits in rows by tag, with the day's stats, for the Today screen. */
   val today: StateFlow<TodayHabits?> = repository.tracker
-    .map { todayHabits(it, epochDay(clock.now())) }
+    .map { todayHabits(it, clock.today()) }
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
   /** A tap on one day of a habit, as in Loop: unknown, then done, then not done. A gate habit done today earns its reward. */
@@ -93,7 +93,7 @@ class HabitsViewModel(
 
   /** A tap on a habit's tile on the Today screen: done today, or not done once it was. */
   fun flipToday(habitId: String) {
-    viewModelScope.launch { ticks.flip(habitId, epochDay(clock.now())) }
+    viewModelScope.launch { ticks.flip(habitId, clock.today()) }
   }
 
   /**

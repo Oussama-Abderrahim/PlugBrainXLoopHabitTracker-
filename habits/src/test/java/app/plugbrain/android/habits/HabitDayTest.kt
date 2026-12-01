@@ -22,6 +22,16 @@ class HabitDayTest {
     }
 
     @Test
+    fun aDayThatStartsAtFourEndsAtFourTheNextMorning() {
+        val day = LocalDate.of(2026, 11, 29)
+        val four = LocalTime.of(4, 0)
+
+        assertEquals(day.toEpochDay() - 1, epochDay(millisAt(day.atTime(1, 30)), zone, dayStart = four))
+        assertEquals(day.toEpochDay(), epochDay(millisAt(day.atTime(4, 0)), zone, dayStart = four))
+        assertEquals(day.toEpochDay(), epochDay(millisAt(day.plusDays(1).atTime(3, 59)), zone, dayStart = four))
+    }
+
+    @Test
     fun theTimeOfDayIsLocal() {
         val dateTime = LocalDateTime.of(2026, 11, 29, 10, 15)
 

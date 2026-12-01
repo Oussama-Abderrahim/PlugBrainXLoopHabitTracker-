@@ -96,6 +96,8 @@ class MainScreenScreenshotTest {
                 usedMinutes = used,
                 allowedMinutes = allowed,
                 unlocks = unlocks,
+                // The first app's limit was changed today, for tomorrow.
+                nextLimit = if (index == 0) AppLimit(60) else null,
             )
         }
 
