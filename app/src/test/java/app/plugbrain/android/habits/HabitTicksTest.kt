@@ -13,7 +13,7 @@ import app.plugbrain.android.testing.ViewModelTestRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
@@ -84,25 +84,33 @@ class HabitTicksTest {
     }
 
     @Test
-    fun `a timed habit can't be ticked today outside its time, but can be unticked`() {
+    fun `a timed habit ticked after its time still counts and earns`() {
         runBlocking {
             val now = timeOfDay(NOW)
-            val later = HabitTask.Confirm("الظهر")
-            val timed = Habit(dhuhr.id, dhuhr.name, 0, later, window = TimeWindow(now.plusHours(1), now.plusHours(2)), rewardMinutes = 5)
+            val over = TimeWindow(now.minusHours(3), now.minusHours(2))
+            val timed = Habit(dhuhr.id, dhuhr.name, 0, HabitTask.Confirm("الظهر"), window = over, rewardMinutes = 5)
             val ticks = HabitTicks(tracker, HabitRepository { listOf(timed) }, rule.dataStore, bank, { NOW })
             tracker.update { Tracker(listOf(dhuhr)) }
 
             ticks.toggle(dhuhr.id, today)
-            assertNull(tracker.current().value(dhuhr.id, today))
 
-            // Other days are only records, ticked at any time.
-            ticks.toggle(dhuhr.id, today - 1)
-            assertEquals(Checkmark.YES_MANUAL, tracker.current().value(dhuhr.id, today - 1))
+            assertEquals(Checkmark.YES_MANUAL, tracker.current().value(dhuhr.id, today))
+            assertEquals(listOf(5), bank.deposits)
+        }
+    }
 
-            tracker.update { it.withValue(dhuhr.id, today, Checkmark.YES_MANUAL) }
-            ticks.toggle(dhuhr.id, today)
-            assertEquals(Checkmark.NO, tracker.current().value(dhuhr.id, today))
-            assertEquals(emptyList<Int>(), bank.deposits)
+    @Test
+    fun `unticking a mistake takes the whole reward back, even once it was spent`() {
+        runBlocking {
+            tracker.update { Tracker(listOf(istighfarInLoop)) }
+            ticks.toggle(istighfar.id, today)
+            assertTrue(bank.spendOn("com.example.video", 10))
+
+            ticks.flip(istighfar.id, today)
+
+            assertEquals(Checkmark.NO, tracker.current().value(istighfar.id, today))
+            assertEquals(listOf(15), bank.takenBack)
+            assertEquals(-10, bank.balance().first())
         }
     }
 

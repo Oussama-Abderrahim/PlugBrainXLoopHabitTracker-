@@ -115,7 +115,10 @@ fun MainScreen(
             label = stringResource(R.string.dashboard_time_bank),
             icon = Icons.Rounded.Savings,
             headline = stringResource(R.string.dashboard_minutes_short, state.bankedMinutes),
-            headlineSupportingText = stringResource(R.string.dashboard_time_bank_supporting),
+            // Below zero when a habit ticked by mistake was unticked after its minutes were spent.
+            headlineSupportingText = stringResource(
+              if (state.bankedMinutes < 0) R.string.dashboard_time_bank_owed else R.string.dashboard_time_bank_supporting,
+            ),
             body = stringResource(R.string.dashboard_time_bank_body),
             actionText = stringResource(R.string.dashboard_earn_time),
             onAction = onEarnTimeClick,

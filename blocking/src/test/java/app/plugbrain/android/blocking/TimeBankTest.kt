@@ -24,10 +24,18 @@ class TimeBankTest {
     }
 
     @Test
-    fun `taking back a reward takes what is left of it, down to zero`() {
+    fun `taking back a reward takes all of it, below zero once it was spent`() {
         assertEquals(TimeBank(TODAY, 10), TimeBank(TODAY, 25).takeBack(TODAY, 15))
-        assertEquals(TimeBank(TODAY, 0), TimeBank(TODAY, 5).takeBack(TODAY, 15))
-        assertEquals(TimeBank(TODAY, 0), TimeBank(TODAY - 1, 40).takeBack(TODAY, 15))
+        assertEquals(TimeBank(TODAY, -10), TimeBank(TODAY, 5).takeBack(TODAY, 15))
+    }
+
+    @Test
+    fun `minutes owed are paid back by the next rewards before any can be spent`() {
+        val owing = TimeBank(TODAY, -10)
+
+        assertNull(owing.withdraw(TODAY, 1))
+        assertEquals(TimeBank(TODAY, 5), owing.deposit(TODAY, 15))
+        assertEquals(0, owing.balance(TODAY + 1))
     }
 
     @Test

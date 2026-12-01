@@ -112,14 +112,15 @@ class AppLimitsDataManagerTest {
     }
 
     @Test
-    fun `taking back leaves what is left of the minutes, never less than zero`() {
+    fun `taking back minutes already spent leaves the bank owing them`() {
         runBlocking {
             dataStore.depositToTimeBank(TODAY, 25)
             assertTrue(dataStore.withdrawFromTimeBank(TODAY, 20))
 
             dataStore.takeBackFromTimeBank(TODAY, 15)
 
-            assertEquals(0, dataStore.getTimeBank().first()?.balance(TODAY))
+            assertEquals(-10, dataStore.getTimeBank().first()?.balance(TODAY))
+            assertFalse(dataStore.withdrawFromTimeBank(TODAY, 1))
         }
     }
 

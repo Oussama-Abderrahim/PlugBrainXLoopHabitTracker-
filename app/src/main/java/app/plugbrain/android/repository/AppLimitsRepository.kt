@@ -28,7 +28,7 @@ interface TimeBankAccess {
   /** Adds [minutes], earned by finishing a habit, to today's bank. */
   suspend fun deposit(minutes: Int)
 
-  /** Takes back what's left of [minutes] from today's bank, for a habit unticked. */
+  /** Takes [minutes] back from today's bank, for a habit unticked: below zero if they were spent. */
   suspend fun takeBack(minutes: Int)
 
   /**

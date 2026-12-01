@@ -69,7 +69,7 @@ class FakeTimeBank(minutes: Int = 0) : TimeBankAccess {
 
     override suspend fun takeBack(minutes: Int) {
         takenBack += minutes
-        balance.value = (balance.value - minutes).coerceAtLeast(0)
+        balance.value -= minutes
     }
 
     override suspend fun spendOn(

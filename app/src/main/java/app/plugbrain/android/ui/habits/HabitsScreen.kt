@@ -26,7 +26,6 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -214,12 +213,9 @@ private fun HabitRowItem(
       }
       row.values.forEachIndexed { index, value ->
         val day = days[index]
-        // Today, a timed habit outside its time can't be ticked; one already done can still be unticked.
-        val isClosed = index == row.values.lastIndex && row.isClosedNow && !Checkmark.isYes(value)
         CheckCell(
           value = value,
           isNumerical = row.isNumerical,
-          isEnabled = !isClosed,
           color = color,
           description = cellDescription(value, day),
           onClick = { onToggle(row.id, day) },
@@ -233,7 +229,6 @@ private fun HabitRowItem(
 private fun CheckCell(
   value: Int?,
   isNumerical: Boolean,
-  isEnabled: Boolean,
   color: Color,
   description: String,
   onClick: () -> Unit,
@@ -244,7 +239,7 @@ private fun CheckCell(
       .width(CellWidth)
       .height(RowHeight)
       // Amounts of numerical habits are entered in Loop for now.
-      .clickable(enabled = !isNumerical && isEnabled, onClickLabel = stringResource(R.string.habits_change), onClick = onClick)
+      .clickable(enabled = !isNumerical, onClickLabel = stringResource(R.string.habits_change), onClick = onClick)
       .semantics { contentDescription = description },
   ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
@@ -255,8 +250,6 @@ private fun CheckCell(
         color = color,
       )
       value == Checkmark.YES_MANUAL -> Icon(Icons.Rounded.Check, contentDescription = null, tint = color)
-      // Outside its time today: a clock rather than a question nobody can answer yet.
-      !isEnabled && !Checkmark.isYes(value) -> Icon(Icons.Rounded.Schedule, contentDescription = null, tint = muted)
       value == Checkmark.YES_AUTO -> Icon(Icons.Rounded.Check, contentDescription = null, tint = color.copy(alpha = 0.4f))
       value == Checkmark.NO -> Icon(Icons.Rounded.Close, contentDescription = null, tint = muted)
       value == Checkmark.SKIP -> Icon(Icons.Rounded.Remove, contentDescription = null, tint = muted)

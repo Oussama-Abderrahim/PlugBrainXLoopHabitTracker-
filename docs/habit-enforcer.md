@@ -75,9 +75,11 @@ by all apps, whether it was done at a gate or ahead of time:
 - **Empty bank.** The gate asks for a habit. Its reward goes into the bank and straight out to that
   app when you unlock, so it works as before.
 - **Ticks earn too.** A tick means the habit is done (the 100 counted, the pages read), so ticking
-  any habit for today, in the Habits tab or from a widget, banks its reward. Unticking it takes back
-  what's left of that reward, and its count at the gate starts over. Ticks on other days earn
-  nothing. `HabitTicks` holds this rule.
+  any habit for today, in the Habits tab or from a widget, banks its reward, even when it's ticked
+  after its time. Unticking it (a tick by mistake) takes the whole reward back and starts its count
+  at the gate over. If those minutes were spent already, the bank goes below zero ("owed"): the next
+  habits pay them back before anything can be spent, and midnight clears it like the rest. Ticks on
+  other days earn nothing. `HabitTicks` holds this rule.
 - **Midnight.** What's left in the bank is lost at local midnight, like the apps' allowances.
 
 Math, which only comes up when no habit is left, is worth 5 min. `TimeBank` in `:blocking` holds the
@@ -94,9 +96,9 @@ Every habit is one of two kinds, with an optional time of day, and a reward:
 | **Done, then ticked** | الورد, a prayer, pages read | Away from the phone, then ticked in the Habits tab or a widget | No: its reward waits in the time bank |
 
 **Timed** isn't a third kind: either kind can have a time of day ("until 12:00", "09:00–11:30").
-Outside it, the habit can't be done that day: the gate doesn't ask a timed counter, and today's
-tick is refused (a clock shows in its cell). Unticking still works, and other days are records that
-can be ticked at any time.
+It's a reminder of when to do it, shown in the list, and the gate only asks for a timed counter in
+it. Ticks aren't checked against it: a habit done in its time is often ticked later, and still
+counts and earns.
 
 So the gate offers two things: spend banked time, earned by any habit, or do a counter now.
 

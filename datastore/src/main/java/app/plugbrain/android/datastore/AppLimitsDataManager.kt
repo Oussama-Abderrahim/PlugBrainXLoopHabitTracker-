@@ -65,7 +65,7 @@ suspend fun DataStore<Preferences>.withdrawFromTimeBank(today: Long, minutes: In
   return withdrawn
 }
 
-/** Takes back up to [minutes] from [today]'s time bank, for a habit unticked: whatever is left of them. */
+/** Takes [minutes] back from [today]'s time bank, for a habit unticked: below zero if they were spent. */
 suspend fun DataStore<Preferences>.takeBackFromTimeBank(today: Long, minutes: Int) {
   edit { prefs ->
     val bank = prefs[TIME_BANK_KEY]?.let(::decodeBank) ?: TimeBank(today, 0)

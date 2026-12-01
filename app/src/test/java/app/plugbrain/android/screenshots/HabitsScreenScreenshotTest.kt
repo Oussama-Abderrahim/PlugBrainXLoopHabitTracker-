@@ -53,7 +53,6 @@ class HabitsScreenScreenshotTest {
                         listOf(YES_AUTO, null, null, null),
                         rewardMinutes = 15,
                         window = TimeWindow(LocalTime.of(9, 0), LocalTime.of(11, 30)),
-                        isClosedNow = true,
                     ),
                     HabitRow(
                         "loop:tasbih",

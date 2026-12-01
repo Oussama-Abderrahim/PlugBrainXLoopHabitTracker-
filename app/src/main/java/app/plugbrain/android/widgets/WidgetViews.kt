@@ -33,4 +33,6 @@ internal fun habitWidgetViews(context: Context, state: HabitWidgetState?): Remot
 internal fun timeBankWidgetViews(context: Context, minutes: Int): RemoteViews =
   RemoteViews(context.packageName, R.layout.widget_time_bank).apply {
     setTextViewText(R.id.widget_bank_minutes, context.getString(R.string.widget_bank_minutes, minutes))
+    // Below zero when a habit ticked by mistake was unticked after its minutes were spent.
+    setTextViewText(R.id.widget_bank_label, context.getString(if (minutes < 0) R.string.widget_bank_owed else R.string.widget_bank_label))
   }

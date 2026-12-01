@@ -63,7 +63,8 @@ class HomeWidgetsScreenshotTest {
         }
         screen.addView(habits)
         val banks = LinearLayout(context)
-        listOf(25, 0).forEach { minutes ->
+        // Below zero, owed after a habit ticked by mistake was unticked once its minutes were spent.
+        listOf(25, -5).forEach { minutes ->
             val widget = timeBankWidgetViews(context, minutes).apply(context, banks)
             banks.addView(widget, cell(px(2 * CELL_WIDTH), px(CELL_HEIGHT), px(8)))
         }

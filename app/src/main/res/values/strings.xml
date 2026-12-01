@@ -46,6 +46,7 @@
     <string name="dashboard_daily_limits">Daily limits</string>
     <string name="dashboard_time_bank">Time bank</string>
     <string name="dashboard_time_bank_supporting">banked today</string>
+    <string name="dashboard_time_bank_owed">owed: the next habits pay it back</string>
     <string name="dashboard_time_bank_body">Finished habits earn minutes. Spend them at a gate when an app\'s limit is reached. They\'re gone at midnight.</string>
     <string name="dashboard_earn_time">Earn time</string>
     <string name="habit_challenge_reward">Earns %d min for your time bank</string>
@@ -91,7 +92,7 @@
     <string name="habit_editor_what_hint">Read two pages of Quran</string>
     <string name="habit_editor_time">When</string>
     <string name="habit_editor_timed">Only at certain times</string>
-    <string name="habit_editor_timed_description">Outside this time, it can\'t be done that day.</string>
+    <string name="habit_editor_timed_description">A reminder of when to do it. The gate only asks for a counter in this time, and a late tick still counts.</string>
     <string name="habit_editor_from">From %s</string>
     <string name="habit_editor_until">Until %s</string>
     <string name="habit_editor_window_invalid">Pick two different times</string>
@@ -262,6 +263,7 @@
     <string name="widget_bank_description">Minutes banked today, and a button to earn more.</string>
     <string name="widget_bank_minutes">%d min</string>
     <string name="widget_bank_label">banked today</string>
+    <string name="widget_bank_owed">owed</string>
     <string name="widget_picker_title">Pick a habit</string>
     <string name="widget_picker_description">The widget ticks this habit for today. A tick means it\'s done, the 100 counted or the prayer prayed.</string>
     <string name="widget_picker_reward">Earns %d min when ticked</string>
