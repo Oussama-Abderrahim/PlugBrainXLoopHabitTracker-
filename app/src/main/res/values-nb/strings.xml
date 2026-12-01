@@ -50,24 +50,24 @@
 
     <string name="onboarding_skip">Hopp over</string>
     <string name="onboarding_permissions_title">La oss gjøre alt klart</string>
-    <string name="onboarding_permissions_subtitle">PlugBrain trenger disse tillatelsene for å fungere som det skal.</string>
+    <string name="onboarding_permissions_subtitle">Brain Enforcer trenger disse tillatelsene for å fungere som det skal.</string>
     <string name="onboarding_permissions_cta">Fortsett</string>
     <string name="onboarding_permissions_helper">Gi de nødvendige tillatelsene for å fortsette.</string>
     <string name="onboarding_usage_access_title">Tilgang til appbruk</string>
-    <string name="onboarding_usage_access_description">Lar PlugBrain følge med på appbruken din, så distraherende apper blokkeres til rett tid.</string>
+    <string name="onboarding_usage_access_description">Lar Brain Enforcer følge med på appbruken din, så distraherende apper blokkeres til rett tid.</string>
     <string name="onboarding_overlay_title">Vis over andre apper</string>
-    <string name="onboarding_overlay_description">Lar PlugBrain vise en utfordring mens du bruker en distraherende app.</string>
+    <string name="onboarding_overlay_description">Lar Brain Enforcer vise en utfordring mens du bruker en distraherende app.</string>
     <string name="onboarding_accessibility_title">Tillatelse for tilgjengelighet</string>
-    <string name="onboarding_accessibility_description">Lar PlugBrain se når apper åpnes.</string>
+    <string name="onboarding_accessibility_description">Lar Brain Enforcer se når apper åpnes.</string>
     <string name="onboarding_battery_title">Batterioptimalisering (valgfritt)</string>
-    <string name="onboarding_battery_description">Sørger for at PlugBrain kjører stabilt, selv når enheten prøver å spare batteri.</string>
+    <string name="onboarding_battery_description">Sørger for at Brain Enforcer kjører stabilt, selv når enheten prøver å spare batteri.</string>
 
     <string name="onboarding_sheet_cta">Skjønner</string>
-    <string name="onboarding_accessibility_disclosure">PlugBrain bruker tilgjengelighetstjenesten for å se hvilken app som er åpen. Når du åpner en app du har valgt å blokkere, viser PlugBrain en regneoppgave først. Hvis du åpner en kalkulator under en utfordring, kan PlugBrain minne deg på å løse den selv.\n\nPlugBrain leser bare navnet på appen. Den leser ikke det som står på skjermen eller det du skriver, og ingenting forlater telefonen din.</string>
+    <string name="onboarding_accessibility_disclosure">Brain Enforcer bruker tilgjengelighetstjenesten for å se hvilken app som er åpen. Når du åpner en app du har valgt å blokkere, viser Brain Enforcer en regneoppgave først. Hvis du åpner en kalkulator under en utfordring, kan Brain Enforcer minne deg på å løse den selv.\n\nBrain Enforcer leser bare navnet på appen. Den leser ikke det som står på skjermen eller det du skriver, og ingenting forlater telefonen din.</string>
     <string name="onboarding_accessibility_accept">Godta og fortsett</string>
     <string name="onboarding_accessibility_decline">Ikke nå</string>
-    <string name="accessibility_service_description">Ser når du åpner en app du har valgt å blokkere, slik at PlugBrain kan vise en regneoppgave. Bare navnet på appen leses.</string>
-    <string name="onboarding_sheet_find_app">Først: finn og velg PlugBrain i listen over apper.</string>
+    <string name="accessibility_service_description">Ser når du åpner en app du har valgt å blokkere, slik at Brain Enforcer kan vise en regneoppgave. Bare navnet på appen leses.</string>
+    <string name="onboarding_sheet_find_app">Først: finn og velg Brain Enforcer i listen over apper.</string>
     <string name="onboarding_usage_access_sheet_title">Slå på brukstilgang</string>
     <string name="onboarding_usage_access_sheet_switch">Tillat brukstilgang</string>
     <string name="onboarding_usage_access_sheet_toggle">Slå deretter på bryteren for brukstilgang.</string>
@@ -75,8 +75,8 @@
     <string name="onboarding_overlay_sheet_switch">Tillat visning over andre apper</string>
     <string name="onboarding_overlay_sheet_toggle">Slå deretter på bryteren for visning over andre apper.</string>
     <string name="onboarding_accessibility_sheet_title">Slå på tilgjengelighetstjenesten</string>
-    <string name="onboarding_accessibility_sheet_switch">Bruk PlugBrain</string>
-    <string name="onboarding_accessibility_sheet_toggle">Finn PlugBrain, slå på bryteren og bekreft.</string>
+    <string name="onboarding_accessibility_sheet_switch">Bruk Brain Enforcer</string>
+    <string name="onboarding_accessibility_sheet_toggle">Finn Brain Enforcer, slå på bryteren og bekreft.</string>
 
     <string name="onboarding_apps_title">Hva distraherer deg?</string>
     <string name="onboarding_apps_subtitle">Slapp av, du kan endre listen senere.</string>
@@ -99,22 +99,22 @@
     <string name="onboarding_difficulty_expert_description">Gangestykker med flere sifre.</string>
     <string name="onboarding_preferences_cta">Fullfør oppsettet</string>
     <!-- Main screen (dashboard) -->
-    <string name="dashboard_active">PlugBrain er på</string>
+    <string name="dashboard_active">Brain Enforcer er på</string>
     <string name="dashboard_minutes_short">%d min</string>
     <string name="dashboard_next_challenge_level">Neste utfordring: nivå %1$d av %2$d</string>
     <string name="dashboard_apps_locked">Apper låst</string>
     <string name="dashboard_away">Borte i %s</string>
     <string name="dashboard_hours_minutes_short">%1$d t %2$d min</string>
     <string name="dashboard_unlock_level">Løs en utfordring på nivå %d for å låse opp. Jo lenger du holder deg unna, desto lettere blir den.</string>
-    <string name="dashboard_paused">PlugBrain er satt på pause</string>
-    <string name="dashboard_paused_accessibility">Tilgjengelighetstjenesten ble slått av, så PlugBrain kan ikke blokkere appene dine.</string>
-    <string name="dashboard_paused_usage_access">Brukstilgangen ble slått av, så PlugBrain vet ikke når appene dine skal blokkeres.</string>
-    <string name="dashboard_paused_overlay">Visning over andre apper ble slått av, så PlugBrain kan ikke vise utfordringer.</string>
+    <string name="dashboard_paused">Brain Enforcer er satt på pause</string>
+    <string name="dashboard_paused_accessibility">Tilgjengelighetstjenesten ble slått av, så Brain Enforcer kan ikke blokkere appene dine.</string>
+    <string name="dashboard_paused_usage_access">Brukstilgangen ble slått av, så Brain Enforcer vet ikke når appene dine skal blokkeres.</string>
+    <string name="dashboard_paused_overlay">Visning over andre apper ble slått av, så Brain Enforcer kan ikke vise utfordringer.</string>
     <string name="dashboard_turn_back_on">Slå på igjen</string>
     <string name="dashboard_nothing_to_block">Ingenting å blokkere ennå</string>
     <plurals name="dashboard_nothing_to_block_description">
-        <item quantity="one">Velg appene som suger deg inn, så ber PlugBrain om en utfordring etter %d minutt i dem.</item>
-        <item quantity="other">Velg appene som suger deg inn, så ber PlugBrain om en utfordring etter %d minutter i dem.</item>
+        <item quantity="one">Velg appene som suger deg inn, så ber Brain Enforcer om en utfordring etter %d minutt i dem.</item>
+        <item quantity="other">Velg appene som suger deg inn, så ber Brain Enforcer om en utfordring etter %d minutter i dem.</item>
     </plurals>
     <string name="dashboard_choose_apps">Velg apper</string>
     <string name="dashboard_your_setup">Oppsettet ditt</string>
@@ -132,12 +132,11 @@
     <string name="min_difficulty_sheet_example">For eksempel</string>
     <string name="min_difficulty_sheet_save">Lagre</string>
     <string name="dashboard_battery_title">Kjør i bakgrunnen</string>
-    <string name="dashboard_battery_description">Hindre Android i å lukke PlugBrain for å spare batteri.</string>
-    <string name="about_open">Om PlugBrain</string>
+    <string name="dashboard_battery_description">Hindre Android i å lukke Brain Enforcer for å spare batteri.</string>
+    <string name="about_open">Om Brain Enforcer</string>
     <string name="about_version">Versjon %s</string>
     <string name="about_source_code_title">Kildekode</string>
     <string name="about_source_code_description">Fri og åpen kildekode under GPLv3</string>
     <string name="about_report_bug_title">Rapporter en feil</string>
     <string name="about_report_bug_description">Opprett en sak på GitHub</string>
-    <string name="about_website_title">Nettsted</string>
 </resources>

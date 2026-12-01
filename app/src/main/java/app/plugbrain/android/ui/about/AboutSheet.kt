@@ -72,10 +72,10 @@ fun AboutSheet(
         onClick = { onLinkClick(AboutLink.ReportBug) },
       )
       PlugNavigationListItem(
-        title = stringResource(R.string.about_website_title),
-        description = stringResource(R.string.about_website_description),
+        title = stringResource(R.string.about_original_title),
+        description = stringResource(R.string.about_original_description),
         icon = Icons.Rounded.Language,
-        onClick = { onLinkClick(AboutLink.Website) },
+        onClick = { onLinkClick(AboutLink.Original) },
       )
     }
   }

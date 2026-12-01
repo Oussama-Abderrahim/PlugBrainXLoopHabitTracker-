@@ -57,24 +57,24 @@
 
     <string name="onboarding_skip">Pular</string>
     <string name="onboarding_permissions_title">Vamos configurar</string>
-    <string name="onboarding_permissions_subtitle">O PlugBrain precisa destas permissões para funcionar direito.</string>
+    <string name="onboarding_permissions_subtitle">O Brain Enforcer precisa destas permissões para funcionar direito.</string>
     <string name="onboarding_permissions_cta">Continuar</string>
     <string name="onboarding_permissions_helper">Conceda as permissões necessárias para continuar.</string>
     <string name="onboarding_usage_access_title">Acesso ao uso de apps</string>
-    <string name="onboarding_usage_access_description">Permite que o PlugBrain saiba quanto você usa cada app, para bloquear os que distraem na hora certa.</string>
+    <string name="onboarding_usage_access_description">Permite que o Brain Enforcer saiba quanto você usa cada app, para bloquear os que distraem na hora certa.</string>
     <string name="onboarding_overlay_title">Sobrepor a outros apps</string>
-    <string name="onboarding_overlay_description">Permite que o PlugBrain mostre um desafio enquanto você usa um app que distrai.</string>
+    <string name="onboarding_overlay_description">Permite que o Brain Enforcer mostre um desafio enquanto você usa um app que distrai.</string>
     <string name="onboarding_accessibility_title">Permissão de acessibilidade</string>
-    <string name="onboarding_accessibility_description">Permite que o PlugBrain saiba qual app está aberto.</string>
+    <string name="onboarding_accessibility_description">Permite que o Brain Enforcer saiba qual app está aberto.</string>
     <string name="onboarding_battery_title">Otimização de bateria (opcional)</string>
-    <string name="onboarding_battery_description">Mantém o PlugBrain funcionando mesmo quando o celular tenta economizar bateria.</string>
+    <string name="onboarding_battery_description">Mantém o Brain Enforcer funcionando mesmo quando o celular tenta economizar bateria.</string>
 
     <string name="onboarding_sheet_cta">Entendi</string>
-    <string name="onboarding_accessibility_disclosure">O PlugBrain usa o serviço de acessibilidade para saber qual app está aberto. Quando você abre um app que escolheu bloquear, o PlugBrain mostra primeiro um desafio de matemática. Se você abrir uma calculadora durante um desafio, o PlugBrain pode lembrar você de resolvê-lo sozinho.\n\nO PlugBrain só lê o nome do app. Ele não lê o que aparece na sua tela nem o que você digita, e nada sai do seu celular.</string>
+    <string name="onboarding_accessibility_disclosure">O Brain Enforcer usa o serviço de acessibilidade para saber qual app está aberto. Quando você abre um app que escolheu bloquear, o Brain Enforcer mostra primeiro um desafio de matemática. Se você abrir uma calculadora durante um desafio, o Brain Enforcer pode lembrar você de resolvê-lo sozinho.\n\nO Brain Enforcer só lê o nome do app. Ele não lê o que aparece na sua tela nem o que você digita, e nada sai do seu celular.</string>
     <string name="onboarding_accessibility_accept">Aceitar e continuar</string>
     <string name="onboarding_accessibility_decline">Agora não</string>
-    <string name="accessibility_service_description">Detecta quando você abre um app que escolheu bloquear, para que o PlugBrain possa mostrar um desafio de matemática. Só o nome do app é lido.</string>
-    <string name="onboarding_sheet_find_app">Primeiro, encontre e toque em PlugBrain na lista de apps.</string>
+    <string name="accessibility_service_description">Detecta quando você abre um app que escolheu bloquear, para que o Brain Enforcer possa mostrar um desafio de matemática. Só o nome do app é lido.</string>
+    <string name="onboarding_sheet_find_app">Primeiro, encontre e toque em Brain Enforcer na lista de apps.</string>
     <string name="onboarding_usage_access_sheet_title">Ative o acesso ao uso</string>
     <string name="onboarding_usage_access_sheet_switch">Permitir acesso ao uso</string>
     <string name="onboarding_usage_access_sheet_toggle">Depois, ative a chave de acesso ao uso.</string>
@@ -82,8 +82,8 @@
     <string name="onboarding_overlay_sheet_switch">Permitir sobreposição a outros apps</string>
     <string name="onboarding_overlay_sheet_toggle">Depois, ative a chave de sobreposição a outros apps.</string>
     <string name="onboarding_accessibility_sheet_title">Ative o serviço de acessibilidade</string>
-    <string name="onboarding_accessibility_sheet_switch">Usar o PlugBrain</string>
-    <string name="onboarding_accessibility_sheet_toggle">Encontre o PlugBrain, ative a chave e confirme.</string>
+    <string name="onboarding_accessibility_sheet_switch">Usar o Brain Enforcer</string>
+    <string name="onboarding_accessibility_sheet_toggle">Encontre o Brain Enforcer, ative a chave e confirme.</string>
 
     <string name="onboarding_apps_title">O que tira seu foco?</string>
     <string name="onboarding_apps_subtitle">Relaxa, você pode mudar esta lista depois.</string>
@@ -107,7 +107,7 @@
     <string name="onboarding_difficulty_expert_description">Multiplicações com vários dígitos.</string>
     <string name="onboarding_preferences_cta">Concluir</string>
     <!-- Main screen (dashboard) -->
-    <string name="dashboard_active">O PlugBrain está ligado</string>
+    <string name="dashboard_active">O Brain Enforcer está ligado</string>
     <string name="dashboard_minutes_short">%d min</string>
     <string name="dashboard_next_challenge_level">Próximo desafio: nível %1$d de %2$d</string>
     <string name="dashboard_apps_locked">Apps bloqueados</string>
@@ -115,16 +115,16 @@
     <string name="dashboard_hours_minutes_short">%1$d h %2$d min</string>
     <!-- %d is a difficulty level, not a count. -->
     <string name="dashboard_unlock_level" tools:ignore="PluralsCandidate">Resolva um desafio de nível %d para liberar. Quanto mais tempo longe, mais fácil fica.</string>
-    <string name="dashboard_paused">O PlugBrain está pausado</string>
-    <string name="dashboard_paused_accessibility">O serviço de acessibilidade foi desativado, então o PlugBrain não consegue bloquear seus apps.</string>
-    <string name="dashboard_paused_usage_access">O acesso ao uso foi desativado, então o PlugBrain não sabe quando bloquear seus apps.</string>
-    <string name="dashboard_paused_overlay">A sobreposição a outros apps foi desativada, então o PlugBrain não consegue mostrar desafios.</string>
+    <string name="dashboard_paused">O Brain Enforcer está pausado</string>
+    <string name="dashboard_paused_accessibility">O serviço de acessibilidade foi desativado, então o Brain Enforcer não consegue bloquear seus apps.</string>
+    <string name="dashboard_paused_usage_access">O acesso ao uso foi desativado, então o Brain Enforcer não sabe quando bloquear seus apps.</string>
+    <string name="dashboard_paused_overlay">A sobreposição a outros apps foi desativada, então o Brain Enforcer não consegue mostrar desafios.</string>
     <string name="dashboard_turn_back_on">Ativar de novo</string>
     <string name="dashboard_nothing_to_block">Nada para bloquear ainda</string>
     <plurals name="dashboard_nothing_to_block_description">
-        <item quantity="one">Escolha os apps que prendem você, e o PlugBrain vai pedir um desafio depois de %d minuto neles.</item>
-        <item quantity="many">Escolha os apps que prendem você, e o PlugBrain vai pedir um desafio depois de %d minutos neles.</item>
-        <item quantity="other">Escolha os apps que prendem você, e o PlugBrain vai pedir um desafio depois de %d minutos neles.</item>
+        <item quantity="one">Escolha os apps que prendem você, e o Brain Enforcer vai pedir um desafio depois de %d minuto neles.</item>
+        <item quantity="many">Escolha os apps que prendem você, e o Brain Enforcer vai pedir um desafio depois de %d minutos neles.</item>
+        <item quantity="other">Escolha os apps que prendem você, e o Brain Enforcer vai pedir um desafio depois de %d minutos neles.</item>
     </plurals>
     <string name="dashboard_choose_apps">Escolher apps</string>
     <string name="dashboard_your_setup">Sua configuração</string>
@@ -143,12 +143,11 @@
     <string name="min_difficulty_sheet_example">Por exemplo</string>
     <string name="min_difficulty_sheet_save">Salvar</string>
     <string name="dashboard_battery_title">Funcionar em segundo plano</string>
-    <string name="dashboard_battery_description">Impede que o Android feche o PlugBrain para economizar bateria.</string>
-    <string name="about_open">Sobre o PlugBrain</string>
+    <string name="dashboard_battery_description">Impede que o Android feche o Brain Enforcer para economizar bateria.</string>
+    <string name="about_open">Sobre o Brain Enforcer</string>
     <string name="about_version">Versão %s</string>
     <string name="about_source_code_title">Código-fonte</string>
     <string name="about_source_code_description">Livre e de código aberto, sob a GPLv3</string>
     <string name="about_report_bug_title">Relatar um erro</string>
     <string name="about_report_bug_description">Abra uma issue no GitHub</string>
-    <string name="about_website_title">Site</string>
 </resources>

@@ -1,6 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name" translatable="false">PlugBrain</string>
-    <string name="app_name_with_brain_icon" translatable="false">PlugBrain 🧠</string>
+    <string name="app_name" translatable="false">Brain Enforcer</string>
+    <string name="app_name_with_brain_icon" translatable="false">Brain Enforcer 🧠</string>
     
     <!-- Duration formatting strings -->
     <string name="duration_hours_minutes">%1$s and %2$s</string>
@@ -66,7 +66,7 @@
         <item quantity="one">%d minute banked today</item>
         <item quantity="other">%d minutes banked today</item>
     </plurals>
-    <string name="dashboard_paused_accessibility_stopped">Android stopped PlugBrain\'s blocking, so no gate can open. In Accessibility, turn PlugBrain off and on again. On Xiaomi, also turn on Autostart for PlugBrain so it doesn\'t happen again.</string>
+    <string name="dashboard_paused_accessibility_stopped">Android stopped Brain Enforcer\'s blocking, so no gate can open. In Accessibility, turn Brain Enforcer off and on again. On Xiaomi, also turn on Autostart for Brain Enforcer so it doesn\'t happen again.</string>
     <string name="tab_limits">Limits</string>
     <string name="tab_habits">Habits</string>
     <string name="habits_title">Habits</string>
@@ -188,24 +188,24 @@
 
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_permissions_title">Let\'s get set up</string>
-    <string name="onboarding_permissions_subtitle">PlugBrain needs the following permissions to work correctly.</string>
+    <string name="onboarding_permissions_subtitle">Brain Enforcer needs the following permissions to work correctly.</string>
     <string name="onboarding_permissions_cta">Proceed</string>
     <string name="onboarding_permissions_helper">Allow the required permissions to proceed.</string>
     <string name="onboarding_usage_access_title">App usage access</string>
-    <string name="onboarding_usage_access_description">Lets PlugBrain track app usage so it can block distracting apps at the right time.</string>
+    <string name="onboarding_usage_access_description">Lets Brain Enforcer track app usage so it can block distracting apps at the right time.</string>
     <string name="onboarding_overlay_title">Display over other apps</string>
-    <string name="onboarding_overlay_description">Allows PlugBrain to display a challenge while you use a distracting app.</string>
+    <string name="onboarding_overlay_description">Allows Brain Enforcer to display a challenge while you use a distracting app.</string>
     <string name="onboarding_accessibility_title">Accessibility permission</string>
-    <string name="onboarding_accessibility_description">Allows PlugBrain to detect when apps are open.</string>
+    <string name="onboarding_accessibility_description">Allows Brain Enforcer to detect when apps are open.</string>
     <string name="onboarding_battery_title">Battery optimization (optional)</string>
-    <string name="onboarding_battery_description">Ensures that PlugBrain keeps running reliably even when your device tries to save battery.</string>
+    <string name="onboarding_battery_description">Ensures that Brain Enforcer keeps running reliably even when your device tries to save battery.</string>
 
     <string name="onboarding_sheet_cta">Understood</string>
-    <string name="onboarding_accessibility_disclosure">PlugBrain uses the Accessibility service to see which app is open. When you open an app you chose to block, PlugBrain shows a math challenge first. If you open a calculator during a challenge, PlugBrain may remind you to solve it yourself.\n\nPlugBrain only reads the app\'s name. It doesn\'t read what\'s on your screen or what you type, and nothing leaves your phone.</string>
+    <string name="onboarding_accessibility_disclosure">Brain Enforcer uses the Accessibility service to see which app is open. When you open an app you chose to block, Brain Enforcer shows a math challenge first. If you open a calculator during a challenge, Brain Enforcer may remind you to solve it yourself.\n\nBrain Enforcer only reads the app\'s name. It doesn\'t read what\'s on your screen or what you type, and nothing leaves your phone.</string>
     <string name="onboarding_accessibility_accept">Agree and continue</string>
     <string name="onboarding_accessibility_decline">Not now</string>
-    <string name="accessibility_service_description">Detects when you open an app you chose to block so PlugBrain can show a math challenge. Only the app\'s name is read.</string>
-    <string name="onboarding_sheet_find_app">First, find and select PlugBrain in the list of apps.</string>
+    <string name="accessibility_service_description">Detects when you open an app you chose to block so Brain Enforcer can show a math challenge. Only the app\'s name is read.</string>
+    <string name="onboarding_sheet_find_app">First, find and select Brain Enforcer in the list of apps.</string>
     <string name="onboarding_usage_access_sheet_title">Turn usage access on</string>
     <string name="onboarding_usage_access_sheet_switch">Permit usage access</string>
     <string name="onboarding_usage_access_sheet_toggle">Then turn on the usage access switch.</string>
@@ -213,8 +213,8 @@
     <string name="onboarding_overlay_sheet_switch">Allow display over other apps</string>
     <string name="onboarding_overlay_sheet_toggle">Then turn on the display over other apps switch.</string>
     <string name="onboarding_accessibility_sheet_title">Turn the accessibility service on</string>
-    <string name="onboarding_accessibility_sheet_switch">Use PlugBrain</string>
-    <string name="onboarding_accessibility_sheet_toggle">Find PlugBrain, then turn on the switch and confirm.</string>
+    <string name="onboarding_accessibility_sheet_switch">Use Brain Enforcer</string>
+    <string name="onboarding_accessibility_sheet_toggle">Find Brain Enforcer, then turn on the switch and confirm.</string>
 
     <string name="onboarding_apps_title">What\'s distracting you?</string>
     <string name="onboarding_apps_subtitle">Don\'t worry, you can change this list later.</string>
@@ -237,7 +237,7 @@
     <string name="onboarding_difficulty_expert_description">Multi-digit multiplications.</string>
     <string name="onboarding_preferences_cta">Finish setup</string>
     <!-- Main screen (dashboard) -->
-    <string name="dashboard_active">PlugBrain is on</string>
+    <string name="dashboard_active">Brain Enforcer is on</string>
     <string name="dashboard_minutes_short">%d min</string>
     <string name="dashboard_next_challenge_level">Next challenge: level %1$d of %2$d</string>
     <string name="dashboard_apps_locked">Apps locked</string>
@@ -245,15 +245,15 @@
     <string name="dashboard_hours_minutes_short">%1$dh %2$dm</string>
     <!-- %d is a difficulty level, not a count. -->
     <string name="dashboard_unlock_level" tools:ignore="PluralsCandidate">Solve a level %d challenge to unlock. The longer you stay away, the easier it gets.</string>
-    <string name="dashboard_paused">PlugBrain is paused</string>
-    <string name="dashboard_paused_accessibility">Accessibility access was turned off, so PlugBrain can\'t block your apps.</string>
-    <string name="dashboard_paused_usage_access">Usage access was turned off, so PlugBrain can\'t tell when to block your apps.</string>
-    <string name="dashboard_paused_overlay">Display over other apps was turned off, so PlugBrain can\'t show challenges.</string>
+    <string name="dashboard_paused">Brain Enforcer is paused</string>
+    <string name="dashboard_paused_accessibility">Accessibility access was turned off, so Brain Enforcer can\'t block your apps.</string>
+    <string name="dashboard_paused_usage_access">Usage access was turned off, so Brain Enforcer can\'t tell when to block your apps.</string>
+    <string name="dashboard_paused_overlay">Display over other apps was turned off, so Brain Enforcer can\'t show challenges.</string>
     <string name="dashboard_turn_back_on">Turn it back on</string>
     <string name="dashboard_nothing_to_block">Nothing to block yet</string>
     <plurals name="dashboard_nothing_to_block_description">
-        <item quantity="one">Pick the apps that pull you in, and PlugBrain will ask for a challenge after %d minute on them.</item>
-        <item quantity="other">Pick the apps that pull you in, and PlugBrain will ask for a challenge after %d minutes on them.</item>
+        <item quantity="one">Pick the apps that pull you in, and Brain Enforcer will ask for a challenge after %d minute on them.</item>
+        <item quantity="other">Pick the apps that pull you in, and Brain Enforcer will ask for a challenge after %d minutes on them.</item>
     </plurals>
     <string name="dashboard_choose_apps">Choose apps</string>
     <string name="dashboard_your_setup">Your setup</string>
@@ -271,8 +271,8 @@
     <string name="min_difficulty_sheet_example">For example</string>
     <string name="min_difficulty_sheet_save">Save</string>
     <string name="dashboard_battery_title">Run in the background</string>
-    <string name="dashboard_battery_description">Stop Android from closing PlugBrain to save battery.</string>
-    <string name="about_open">About PlugBrain</string>
+    <string name="dashboard_battery_description">Stop Android from closing Brain Enforcer to save battery.</string>
+    <string name="about_open">About Brain Enforcer</string>
     <string name="about_version">Version %s</string>
     <string name="about_source_code_title">Source code</string>
     <string name="about_source_code_description">Free and open source under GPLv3</string>
@@ -291,6 +291,6 @@
     <string name="widget_picker_empty">No habits yet. Bring in your habits from Loop in the Habits tab first.</string>
     <string name="about_report_bug_title">Report a bug</string>
     <string name="about_report_bug_description">Open an issue on GitHub</string>
-    <string name="about_website_title">Website</string>
-    <string name="about_website_description" translatable="false">plugbrain.app</string>
+    <string name="about_original_title" translatable="false">Based on PlugBrain</string>
+    <string name="about_original_description">By msbelaid and its contributors: the blocking, the levels and most of the app come from it</string>
 </resources>
