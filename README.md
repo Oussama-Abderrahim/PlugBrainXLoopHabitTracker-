@@ -21,6 +21,12 @@ No ads, no tracking, no internet needed.
 
 </div>
 
+> [!NOTE]
+> **A purely personal project.** Brain Enforcer is fine-tuned to my own muscle memory and needs: my
+> habits, my apps, my phone. It isn't meant to be published, and there are no releases or support.
+> Read the code or borrow ideas freely; for an app made for everyone, get
+> [PlugBrain](https://github.com/msbelaid/PlugBrain).
+
 ---
 
 <div align="center">
@@ -65,7 +71,7 @@ then, and a late tick still counts.
 
 ## Build
 
-Not released anywhere: it's built for one phone. Android 9+ (API 28). Needs JDK 17 or newer and the
+Not published anywhere: it's built for one person's phone. Android 9+ (API 28). Needs JDK 17 or newer and the
 Android SDK (platform 35).
 
 ```bash
