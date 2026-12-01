@@ -4,14 +4,15 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import app.plugbrain.android.datastore.setHabitProgress
 import app.plugbrain.android.habits.epochDay
+import app.plugbrain.android.habits.timeOfDay
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
 import app.plugbrain.android.util.Clock
 
 /**
- * Ticks made by hand, in the Habits tab or from a home-screen widget. A tick means the task was done
- * (the 100 تسبيح), so a gate habit ticked today banks its reward as if it was finished at the gate.
- * Unticking it takes back what's left of that reward, and its count at the gate starts over.
+ * Ticks made by hand, in the Habits tab or from a home-screen widget. A tick means the habit was done
+ * (the 100 تسبيح, the pages read), so a habit ticked today banks its reward, as one finished at the
+ * gate does. Unticking it takes back what's left of that reward, and its count at the gate starts over.
  */
 class HabitTicks(
   private val tracker: TrackerRepository,
@@ -30,14 +31,19 @@ class HabitTicks(
     }
 
   private suspend fun change(habitId: String, day: Long, change: (Tracker) -> Tracker) {
+    val now = clock.now()
+    val today = epochDay(now)
+    val habit = habitRepository.habits().firstOrNull { it.id == habitId }
+    // A timed habit can only be done today in its time: before it, or once it's over, a tick is refused.
+    val closed = day == today && habit?.isInWindow(timeOfDay(now)) == false
     var wasDone = false
     var isDone = false
     tracker.update { checks ->
       wasDone = Checkmark.isYes(checks.value(habitId, day))
-      change(checks).also { isDone = Checkmark.isYes(it.value(habitId, day)) }
+      val changed = change(checks)
+      isDone = Checkmark.isYes(changed.value(habitId, day))
+      if (closed && isDone && !wasDone) checks.also { isDone = false } else changed
     }
-    val today = epochDay(clock.now())
-    val habit = habitRepository.habits().firstOrNull { it.id == habitId }
     if (habit == null || day != today) return
     if (isDone && !wasDone) timeBank.deposit(habit.rewardMinutes)
     if (wasDone && !isDone) {

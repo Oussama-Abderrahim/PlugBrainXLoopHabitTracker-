@@ -1,5 +1,7 @@
 package app.plugbrain.android.habits.tracker
 
+import app.plugbrain.android.habits.Habit
+import app.plugbrain.android.habits.HabitSetup
 import app.plugbrain.android.habits.loop.LoopHabit
 
 /** Loop's check mark values, kept as Loop stores them so they can go back to it. A day without one is unknown. */
@@ -15,17 +17,27 @@ object Checkmark {
 }
 
 /**
- * The habits from Loop Habit Tracker and their check marks, by habit id and epoch day. Immutable:
- * every change returns a new one.
+ * The habits, from Loop Habit Tracker or made here, their check marks by habit id and epoch day, and
+ * how each is done in the app ([setups], for the habits set up here). Immutable: every change
+ * returns a new one.
  */
 data class Tracker(
   val habits: List<LoopHabit> = emptyList(),
   val entries: Map<String, Map<Long, Int>> = emptyMap(),
+  val setups: Map<String, HabitSetup> = emptyMap(),
 ) {
   /** The habits to show, in Loop's order: archived ones stay saved but hidden. */
   val activeHabits: List<LoopHabit> get() = habits.filterNot { it.isArchived }.sortedBy { it.position }
 
   fun habit(id: String): LoopHabit? = habits.firstOrNull { it.id == id }
+
+  /** How [id] is done in the app: as set up here, or its default until then. Null for an unknown habit. */
+  fun setup(id: String): HabitSetup? = habit(id)?.let(::setupOf)
+
+  /** The active habits as tasks, with their setups, in the list's order. */
+  fun toHabits(): List<Habit> = activeHabits.map { setupOf(it).habitOf(it.id, it.name.trim()) }
+
+  private fun setupOf(habit: LoopHabit): HabitSetup = setups[habit.id] ?: HabitSetup.defaultFor(habit)
 
   /** [habitId]'s check mark on [day], or null when unknown. */
   fun value(habitId: String, day: Long): Int? = entries[habitId]?.get(day)

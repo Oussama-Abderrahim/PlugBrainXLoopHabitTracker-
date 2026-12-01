@@ -21,8 +21,11 @@ import org.koin.dsl.module
 val repositoryModule = module {
   single { InstalledAppsRepository(androidContext()) }
   single { MathChallengeRepository(get(), get()) }
-  single { HabitRepository() }
-  single { TrackerRepository(File(androidContext().filesDir, "tracker.csv")) }
+  single { TrackerRepository(File(androidContext().filesDir, "tracker.csv"), starter = MyHabits.starter) }
+  single {
+    val tracker = get<TrackerRepository>()
+    HabitRepository { tracker.current().toHabits() }
+  }
   // Habits unlock the apps; math is only the fallback when no habit is left to ask.
   single<ChallengeSource> {
     HabitChallengeRepository(

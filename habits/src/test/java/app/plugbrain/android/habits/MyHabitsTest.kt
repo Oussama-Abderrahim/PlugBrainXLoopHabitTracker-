@@ -46,4 +46,9 @@ class MyHabitsTest {
     fun theLongerAdhkarEarnMoreTime() {
         assertTrue(MyHabits.Istighfar.rewardMinutes > MyHabits.SubhanallahWabihamdih.rewardMinutes)
     }
+
+    @Test
+    fun aNewInstallStartsWithTheFourReadyForTheGate() {
+        assertEquals(MyHabits.all, MyHabits.starter.toHabits())
+    }
 }

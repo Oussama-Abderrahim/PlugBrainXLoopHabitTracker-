@@ -1,0 +1,40 @@
+package app.plugbrain.android.habits
+
+import app.plugbrain.android.habits.loop.LoopHabit
+
+/**
+ * How a habit is done in this app and what it earns, which Loop knows nothing about:
+ *
+ * - [task]: a [HabitTask.Counter], done here on the counter, which the gate can ask for; or a
+ *   [HabitTask.Confirm], done away from the phone and ticked once done.
+ * - [window]: the time of day it can be done in, or null for any time. Outside it, it can't be done
+ *   that day.
+ * - [rewardMinutes]: what doing it adds to the day's time bank, 0 for nothing.
+ * - [level]: the gate level a counter comes up at, as use of the apps raises the level.
+ */
+data class HabitSetup(
+  val task: HabitTask,
+  val window: TimeWindow? = null,
+  val rewardMinutes: Int = Habit.DEFAULT_REWARD_MINUTES,
+  val level: Int = 0,
+) {
+  init {
+    require(rewardMinutes >= 0) { "A reward can't be negative, got $rewardMinutes" }
+    require(level >= 0) { "A level can't be negative, got $level" }
+  }
+
+  fun habitOf(id: String, name: String): Habit = Habit(id = id, name = name, level = level, task = task, window = window, rewardMinutes = rewardMinutes)
+
+  companion object {
+    fun of(habit: Habit): HabitSetup = HabitSetup(habit.task, habit.window, habit.rewardMinutes, habit.level)
+
+    /**
+     * A habit's setup until it's edited here: the preset of one of [MyHabits], or what its Loop
+     * settings give (a confirmation for a yes/no habit), or else a confirmation of its name.
+     */
+    fun defaultFor(habit: LoopHabit): HabitSetup {
+      val preset = MyHabits.all.firstOrNull { it.id == habit.id } ?: habit.toHabit()
+      return preset?.let(::of) ?: HabitSetup(HabitTask.Confirm(habit.name.trim()))
+    }
+  }
+}

@@ -66,8 +66,10 @@ class HabitsViewModelTest {
     }
 
     @Test
-    fun `importing Loop's export replaces the tracker and says how many habits came in`() {
+    fun `importing Loop's export adds its habits, keeps the ones made here, and says how many came in`() {
         runBlocking {
+            val mine = LoopHabit(name = "Mine", type = LoopHabit.Type.YES_NO, position = 1, id = "habit:mine")
+            repository.update { Tracker(listOf(mine)) }
             val habits =
                 "Position,Name,Type,Question,Description,FrequencyNumerator,FrequencyDenominator," +
                     "Color,Unit,Target Type,Target Value,Archived?\n" +
@@ -78,7 +80,7 @@ class HabitsViewModelTest {
             viewModel.import(open = { zip("Habits.csv" to habits).inputStream() }, onResult = { result.complete(it) })
 
             assertEquals(1, withTimeout(5_000) { result.await() })
-            viewModel.state.awaitMatching { it?.rows?.map { row -> row.id } == listOf(fajr.id) }
+            viewModel.state.awaitMatching { it?.rows?.map { row -> row.id } == listOf(mine.id, fajr.id) }
         }
     }
 

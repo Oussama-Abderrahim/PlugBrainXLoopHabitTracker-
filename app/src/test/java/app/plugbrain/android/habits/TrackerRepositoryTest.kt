@@ -22,9 +22,9 @@ class TrackerRepositoryTest {
     private fun file() = File(folder.root, "tracker.csv")
 
     @Test
-    fun `a fresh install has an empty tracker`() {
+    fun `a fresh install starts with the starter habits`() {
         runBlocking {
-            assertEquals(Tracker(), TrackerRepository(file()).current())
+            assertEquals(MyHabits.starter, TrackerRepository(file(), starter = MyHabits.starter).current())
         }
     }
 

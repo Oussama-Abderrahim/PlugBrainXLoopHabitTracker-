@@ -1,0 +1,65 @@
+package app.plugbrain.android.ui.habits.editor
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.plugbrain.android.habits.loop.LoopHabit
+import app.plugbrain.android.habits.tracker.withHabit
+import app.plugbrain.android.habits.tracker.withoutHabit
+import app.plugbrain.android.repository.TrackerRepository
+import java.util.UUID
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+
+/** Adds a habit to the tracker, or edits or deletes one, from [HabitEditorScreen]. */
+class HabitEditorViewModel(
+  private val tracker: TrackerRepository,
+  private val newId: () -> String = { LoopHabit.APP_ID_PREFIX + UUID.randomUUID() },
+) : ViewModel() {
+  private val _form = MutableStateFlow<HabitForm?>(null)
+
+  /** The fields, or null while they load. */
+  val form: StateFlow<HabitForm?> = _form
+
+  /** Opens [habitId] for editing, or a new habit when it's null or gone. Only once, so a rotation keeps the edits. */
+  fun load(habitId: String?) {
+    if (_form.value != null) return
+    viewModelScope.launch {
+      val checks = tracker.current()
+      val habit = habitId?.let(checks::habit)
+      val setup = habit?.let { checks.setup(it.id) }
+      _form.value = if (habit != null && setup != null) HabitForm.of(habit, setup) else HabitForm()
+    }
+  }
+
+  fun edit(form: HabitForm) {
+    _form.value = form
+  }
+
+  /** Saves the habit and calls [onSaved], or shows what's missing. A habit keeps its id, so its check marks stay. */
+  fun save(onSaved: () -> Unit) {
+    val form = _form.value ?: return
+    if (!form.isValid) {
+      _form.value = form.copy(showErrors = true)
+      return
+    }
+    viewModelScope.launch {
+      tracker.update { checks ->
+        val name = form.name.trim()
+        val habit = form.id?.let(checks::habit)?.copy(name = name, color = form.color)
+          ?: LoopHabit(name = name, type = LoopHabit.Type.YES_NO, color = form.color, id = newId())
+        checks.withHabit(habit, form.setup())
+      }
+      onSaved()
+    }
+  }
+
+  /** Deletes the habit with all its check marks, then calls [onDeleted]. */
+  fun delete(onDeleted: () -> Unit) {
+    val id = _form.value?.id ?: return
+    viewModelScope.launch {
+      tracker.update { it.withoutHabit(id) }
+      onDeleted()
+    }
+  }
+}

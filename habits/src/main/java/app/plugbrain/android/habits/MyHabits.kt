@@ -1,9 +1,12 @@
 package app.plugbrain.android.habits
 
+import app.plugbrain.android.habits.loop.LoopHabit
 import app.plugbrain.android.habits.loop.LoopHabit.Companion.LOOP_ID_PREFIX
+import app.plugbrain.android.habits.tracker.Tracker
 
 /**
- * The habits the gate asks for, and how. Edit this file to try other settings:
+ * Presets for the four counted adhkar: their setup until it's edited in the app, and the habits a new
+ * install starts with. Habits are otherwise set up in the app. What a setup holds:
  *
  * - **target**: how many taps a counter takes.
  * - **level**: the difficulty level a habit comes up at. Each unlock at a gate raises the level by
@@ -11,7 +14,8 @@ import app.plugbrain.android.habits.loop.LoopHabit.Companion.LOOP_ID_PREFIX
  * - **rewardMinutes**: what finishing it adds to the day's time bank, spent on apps at the gate.
  * - **window**: a daily time slot the habit is limited to, `TimeWindow(start, end)`, or none for any
  *   time. A slot can cross midnight, e.g. 23:00 to 05:00.
- * - [SLOT_HABITS_FIRST]: whether a habit in its open slot comes before everything else.
+ *
+ * [SLOT_HABITS_FIRST] says whether a habit in its open slot comes before everything else at the gate.
  *
  * For now these are the four counted adhkar from the Loop Habit Tracker export (2026-11-29), each a
  * hundred on the tasbih counter, the longer phrases one level up and worth more time. Ids are the
@@ -60,4 +64,14 @@ object MyHabits {
   )
 
   val all: List<Habit> = listOf(SubhanallahWabihamdih, SalatAlaNnabi, Istighfar, Tahlil)
+
+  // Loop's blue, as in the export.
+  private const val STARTER_COLOR = "#039BE5"
+
+  /** What a new install starts with, before any import: these four, ready for the gate. */
+  val starter: Tracker = Tracker(
+    habits = all.mapIndexed { index, habit ->
+      LoopHabit(name = habit.name, type = LoopHabit.Type.YES_NO, position = index + 1, color = STARTER_COLOR, id = habit.id)
+    },
+  )
 }

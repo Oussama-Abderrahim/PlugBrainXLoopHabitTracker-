@@ -25,6 +25,7 @@ import app.plugbrain.android.ui.about.AboutSheet
 import app.plugbrain.android.ui.applimits.AppLimitSheet
 import app.plugbrain.android.ui.challenges.ChallengeActivity
 import app.plugbrain.android.ui.habits.HabitsScreen
+import app.plugbrain.android.ui.habits.editor.HabitEditorActivity
 import app.plugbrain.android.ui.habits.presentation.HabitsViewModel
 import app.plugbrain.android.ui.main.compose.HomeTab
 import app.plugbrain.android.ui.main.compose.HomeTabs
@@ -109,6 +110,8 @@ class MainActivity : ComponentActivity() {
       state = state,
       onToggle = habitsViewModel::toggle,
       onImportClick = { importLauncher.launch(ZIP_TYPES) },
+      onAddClick = { startActivity(HabitEditorActivity.intent(this, habitId = null)) },
+      onEditClick = { habitId -> startActivity(HabitEditorActivity.intent(this, habitId)) },
     )
   }
 

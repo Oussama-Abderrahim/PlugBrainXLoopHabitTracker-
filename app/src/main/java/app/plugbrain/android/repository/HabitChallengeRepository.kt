@@ -36,7 +36,7 @@ class HabitChallengeRepository(
   private val tracker: TrackerRepository? = null,
 ) : ChallengeSource {
   override suspend fun nextChallenge(): Challenge {
-    val habits = habitRepository.habits()
+    val habits = habitRepository.gateHabits()
     val today = today()
     val challenge = picker.pick(
       habits = habits,
@@ -50,13 +50,13 @@ class HabitChallengeRepository(
   }
 
   override suspend fun anotherChallenge(current: Challenge): Challenge? {
-    val habits = habitRepository.habits()
+    val habits = habitRepository.gateHabits()
     val today = today()
     val doneToday = withTrackerChecks(dataStore.getHabitProgress(today).first(), habits, today)
     return (current as? HabitChallenge)?.let { picker.alternative(habits, it.habit.id, doneToday, timeOfDay(clock.now())) }
   }
 
-  override suspend fun maxDifficulty(): Int = maxLevel(habitRepository.habits()) ?: math.maxDifficulty()
+  override suspend fun maxDifficulty(): Int = maxLevel(habitRepository.gateHabits()) ?: math.maxDifficulty()
 
   override suspend fun saveProgress(challenge: HabitChallenge, progress: TaskProgress) {
     val today = today()

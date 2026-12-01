@@ -13,6 +13,7 @@ import app.plugbrain.android.testing.ViewModelTestRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
@@ -78,6 +79,29 @@ class HabitTicksTest {
 
             assertEquals(Checkmark.YES_MANUAL, tracker.current().value(istighfar.id, today - 1))
             assertEquals(Checkmark.YES_MANUAL, tracker.current().value(dhuhr.id, today))
+            assertEquals(emptyList<Int>(), bank.deposits)
+        }
+    }
+
+    @Test
+    fun `a timed habit can't be ticked today outside its time, but can be unticked`() {
+        runBlocking {
+            val now = timeOfDay(NOW)
+            val later = HabitTask.Confirm("الظهر")
+            val timed = Habit(dhuhr.id, dhuhr.name, 0, later, window = TimeWindow(now.plusHours(1), now.plusHours(2)), rewardMinutes = 5)
+            val ticks = HabitTicks(tracker, HabitRepository { listOf(timed) }, rule.dataStore, bank, { NOW })
+            tracker.update { Tracker(listOf(dhuhr)) }
+
+            ticks.toggle(dhuhr.id, today)
+            assertNull(tracker.current().value(dhuhr.id, today))
+
+            // Other days are only records, ticked at any time.
+            ticks.toggle(dhuhr.id, today - 1)
+            assertEquals(Checkmark.YES_MANUAL, tracker.current().value(dhuhr.id, today - 1))
+
+            tracker.update { it.withValue(dhuhr.id, today, Checkmark.YES_MANUAL) }
+            ticks.toggle(dhuhr.id, today)
+            assertEquals(Checkmark.NO, tracker.current().value(dhuhr.id, today))
             assertEquals(emptyList<Int>(), bank.deposits)
         }
     }

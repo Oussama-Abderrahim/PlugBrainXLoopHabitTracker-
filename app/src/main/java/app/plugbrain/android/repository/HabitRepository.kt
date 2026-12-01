@@ -1,12 +1,13 @@
 package app.plugbrain.android.repository
 
 import app.plugbrain.android.habits.Habit
-import app.plugbrain.android.habits.MyHabits
+import app.plugbrain.android.habits.HabitTask
 
-/**
- * The habits that unlock the apps. For now the first three picked from the Loop export, set in code;
- * a later step saves the habits imported from Loop and lets the user pick and level them.
- */
-class HabitRepository(private val source: () -> List<Habit> = { MyHabits.all }) {
-  fun habits(): List<Habit> = source()
+/** The habits, from the tracker where they're made, imported and set up. */
+class HabitRepository(private val source: suspend () -> List<Habit>) {
+  /** Every habit, with how it's done and what it earns. */
+  suspend fun habits(): List<Habit> = source()
+
+  /** The habits the gate can ask for: the ones done right there, on the counter. The rest are ticked once done. */
+  suspend fun gateHabits(): List<Habit> = habits().filter { it.task is HabitTask.Counter }
 }

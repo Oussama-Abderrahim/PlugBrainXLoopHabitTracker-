@@ -1,27 +1,41 @@
 package app.plugbrain.android.habits.tracker
 
+import app.plugbrain.android.habits.Habit
+import app.plugbrain.android.habits.HabitSetup
+import app.plugbrain.android.habits.HabitTask
+import app.plugbrain.android.habits.TimeWindow
 import app.plugbrain.android.habits.loop.LoopHabit
 import app.plugbrain.android.habits.loop.parseCsvRows
+import java.time.LocalTime
+import java.time.format.DateTimeParseException
 
 /**
- * The tracker as the text of its save file: one CSV line per habit, then one per check mark. Plain
- * text, so it needs no database and opens in any editor if something goes wrong.
+ * The tracker as the text of its save file: one CSV line per habit, one per habit set up here, then
+ * one per check mark. Plain text, so it needs no database and opens in any editor if something goes
+ * wrong.
  *
  * ```
- * PlugBrainTracker,1
- * Habit,<position>,<name>,<type>,<question>,<description>,<frequency>,<per days>,<color>,<unit>,<target type>,<target>,<archived>,<category>
+ * PlugBrainTracker,2
+ * Habit,<position>,<name>,<type>,<question>,<description>,<frequency>,<per days>,<color>,<unit>,<target type>,<target>,<archived>,<category>,<id>
+ * Setup,<habit id>,<COUNTER or CONFIRM>,<target>,<text>,<from>,<until>,<reward minutes>,<level>
  * Entry,<habit id>,<epoch day>,<value>
  * ```
+ *
+ * Version 1 files have neither ids, which then come from the names, nor setups.
  */
 object TrackerCodec {
   private const val HEADER = "PlugBrainTracker"
-  private const val VERSION = "1"
+  private const val VERSION = "2"
   private const val HABIT = "Habit"
+  private const val SETUP = "Setup"
   private const val ENTRY = "Entry"
+  private const val COUNTER = "COUNTER"
+  private const val CONFIRM = "CONFIRM"
 
   fun encode(tracker: Tracker): String = buildString {
     append(csvLine(listOf(HEADER, VERSION)))
     tracker.habits.forEach { append(csvLine(habitFields(it))) }
+    tracker.setups.forEach { (id, setup) -> append(csvLine(setupFields(id, setup))) }
     tracker.entries.forEach { (id, days) ->
       days.toSortedMap().forEach { (day, value) -> append(csvLine(listOf(ENTRY, id, day.toString(), value.toString()))) }
     }
@@ -32,11 +46,12 @@ object TrackerCodec {
     val rows = parseCsvRows(text)
     require(rows.firstOrNull()?.firstOrNull() == HEADER) { "Not a tracker file" }
     val habits = rows.filter { it.firstOrNull() == HABIT }.mapNotNull(::habitOf)
+    val setups = rows.filter { it.firstOrNull() == SETUP }.mapNotNull(::setupOf).toMap()
     val entries = mutableMapOf<String, MutableMap<Long, Int>>()
     rows.filter { it.firstOrNull() == ENTRY }.mapNotNull(::entryOf).forEach { (id, day, value) ->
       entries.getOrPut(id) { mutableMapOf() }[day] = value
     }
-    return Tracker(habits, entries)
+    return Tracker(habits, entries, setups)
   }
 
   @Suppress("MagicNumber") // The column order of an Entry line.
@@ -61,6 +76,7 @@ object TrackerCodec {
     habit.targetValue?.toString().orEmpty(),
     habit.isArchived.toString(),
     habit.category,
+    habit.id,
   )
 
   @Suppress("MagicNumber") // The column order of habitFields.
@@ -69,7 +85,7 @@ object TrackerCodec {
     return if (row.size < HABIT_FIELDS || type == null) {
       null
     } else {
-      LoopHabit(
+      val habit = LoopHabit(
         position = row[1].toIntOrNull() ?: 0,
         name = row[2],
         type = type,
@@ -84,10 +100,56 @@ object TrackerCodec {
         isArchived = row[12].toBoolean(),
         category = row[13],
       )
+      row.getOrNull(HABIT_FIELDS)?.takeIf { it.isNotBlank() }?.let { habit.copy(id = it) } ?: habit
     }
   }
 
+  private fun setupFields(id: String, setup: HabitSetup): List<String> = listOf(
+    SETUP,
+    id,
+    if (setup.task is HabitTask.Counter) COUNTER else CONFIRM,
+    setup.task.target.toString(),
+    setup.task.text,
+    setup.window?.start?.toString().orEmpty(),
+    setup.window?.end?.toString().orEmpty(),
+    setup.rewardMinutes.toString(),
+    setup.level.toString(),
+  )
+
+  @Suppress("MagicNumber") // The column order of setupFields.
+  private fun setupOf(row: List<String>): Pair<String, HabitSetup>? {
+    val task = row.takeIf { it.size >= SETUP_FIELDS }?.let { taskOf(kind = it[2], target = it[3], text = it[4]) }
+    return task?.let {
+      row[1] to HabitSetup(
+        task = it,
+        window = windowOf(row[5], row[6]),
+        rewardMinutes = (row[7].toIntOrNull() ?: Habit.DEFAULT_REWARD_MINUTES).coerceAtLeast(0),
+        level = (row[8].toIntOrNull() ?: 0).coerceAtLeast(0),
+      )
+    }
+  }
+
+  private fun taskOf(kind: String, target: String, text: String): HabitTask? = when (kind) {
+    COUNTER -> target.toIntOrNull()?.takeIf { it > 0 }?.let { HabitTask.Counter(text = text, target = it) }
+    CONFIRM -> HabitTask.Confirm(text)
+    else -> null
+  }
+
+  private fun windowOf(start: String, end: String): TimeWindow? {
+    val from = timeOf(start)
+    val until = timeOf(end)
+    return if (from != null && until != null && from != until) TimeWindow(from, until) else null
+  }
+
+  private fun timeOf(text: String): LocalTime? =
+    try {
+      LocalTime.parse(text)
+    } catch (_: DateTimeParseException) {
+      null
+    }
+
   private const val HABIT_FIELDS = 14
+  private const val SETUP_FIELDS = 9
 }
 
 // Characters that make a CSV field need quotes.

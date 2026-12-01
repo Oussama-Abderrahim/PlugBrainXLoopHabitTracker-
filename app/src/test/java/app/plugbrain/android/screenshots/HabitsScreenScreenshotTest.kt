@@ -3,6 +3,7 @@ package app.plugbrain.android.screenshots
 import androidx.compose.runtime.Composable
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import app.plugbrain.android.habits.TimeWindow
 import app.plugbrain.android.habits.tracker.Checkmark.SKIP
 import app.plugbrain.android.habits.tracker.Checkmark.YES_AUTO
 import app.plugbrain.android.habits.tracker.Checkmark.YES_MANUAL
@@ -13,6 +14,7 @@ import app.plugbrain.android.ui.theme.PlugBrainTheme
 import org.junit.Rule
 import org.junit.Test
 import java.time.LocalDate
+import java.time.LocalTime
 
 class HabitsScreenScreenshotTest {
     @get:Rule
@@ -30,11 +32,29 @@ class HabitsScreenScreenshotTest {
             days = days,
             rows =
                 listOf(
-                    HabitRow("loop:fajr", "الفجر 🕌", "#388E3C", 0.28f, false, listOf(null, null, null, null)),
-                    HabitRow("loop:dhuhr", "الظهر 🕌", "#388E3C", 0.70f, false, listOf(YES_MANUAL, YES_MANUAL, YES_MANUAL, null)),
-                    HabitRow("loop:wird", "📖 الورد الأول", "#388E3C", 0.09f, false, listOf(SKIP, null, null, null)),
+                    HabitRow("loop:fajr", "الفجر 🕌", "#388E3C", 0.28f, false, listOf(null, null, null, null), rewardMinutes = 10),
+                    HabitRow(
+                        "loop:dhuhr",
+                        "الظهر 🕌",
+                        "#388E3C",
+                        0.70f,
+                        false,
+                        listOf(YES_MANUAL, YES_MANUAL, YES_MANUAL, null),
+                        rewardMinutes = 10,
+                    ),
+                    HabitRow("loop:wird", "📖 الورد الأول", "#388E3C", 0.09f, false, listOf(SKIP, null, null, null), rewardMinutes = 20),
                     HabitRow("loop:bread", "No bread before 12 🍞", "#F57C00", 0f, false, listOf(null, null, null, null)),
-                    HabitRow("loop:duha", "🛐 نافلة الضحى", "#F57C00", 0.07f, false, listOf(YES_AUTO, null, null, null)),
+                    HabitRow(
+                        "loop:duha",
+                        "🛐 نافلة الضحى",
+                        "#F57C00",
+                        0.07f,
+                        false,
+                        listOf(YES_AUTO, null, null, null),
+                        rewardMinutes = 15,
+                        window = TimeWindow(LocalTime.of(9, 0), LocalTime.of(11, 30)),
+                        isClosedNow = true,
+                    ),
                     HabitRow(
                         "loop:tasbih",
                         "📿 سبحان الله وبحمده",
@@ -42,6 +62,9 @@ class HabitsScreenScreenshotTest {
                         0.07f,
                         false,
                         listOf(null, YES_MANUAL, null, YES_MANUAL),
+                        counterTarget = 100,
+                        rewardMinutes = 10,
+                        window = TimeWindow(LocalTime.MIDNIGHT, LocalTime.NOON),
                     ),
                     HabitRow("loop:water", "Water", "#00897B", 0.5f, true, listOf(6_000, null, 2_000, null)),
                 ),
@@ -68,7 +91,7 @@ class HabitsScreenScreenshotTest {
         darkTheme: Boolean = false,
     ) {
         PlugBrainTheme(dynamicColor = false, darkTheme = darkTheme) {
-            HabitsScreen(state = state, onToggle = { _, _ -> }, onImportClick = {})
+            HabitsScreen(state = state, onToggle = { _, _ -> }, onImportClick = {}, onAddClick = {}, onEditClick = {})
         }
     }
 }

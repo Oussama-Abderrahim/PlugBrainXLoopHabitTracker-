@@ -21,6 +21,7 @@ import timber.log.Timber
 class TrackerRepository(
   private val file: File,
   private val io: CoroutineDispatcher = Dispatchers.IO,
+  private val starter: Tracker = Tracker(),
 ) {
   private val mutex = Mutex()
   private val state = MutableStateFlow<Tracker?>(null)
@@ -45,7 +46,7 @@ class TrackerRepository(
   private suspend fun loaded(): Tracker = state.value ?: withContext(io) { read() }.also { state.value = it }
 
   private fun read(): Tracker {
-    if (!file.exists()) return Tracker()
+    if (!file.exists()) return starter
     return try {
       TrackerCodec.decode(file.readText())
     } catch (e: IllegalArgumentException) {

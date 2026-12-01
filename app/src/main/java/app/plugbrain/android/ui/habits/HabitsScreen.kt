@@ -5,12 +5,15 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -18,13 +21,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,12 +52,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.plugbrain.android.R
+import app.plugbrain.android.habits.TimeWindow
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.ui.designsystem.components.button.PlugButtonPrimary
 import app.plugbrain.android.ui.habits.presentation.HabitRow
 import app.plugbrain.android.ui.habits.presentation.HabitsState
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.time.format.TextStyle
 
 // Loop shows numerical amounts multiplied by 1000.
@@ -67,6 +77,8 @@ fun HabitsScreen(
   state: HabitsState?,
   onToggle: (habitId: String, day: Long) -> Unit,
   onImportClick: () -> Unit,
+  onAddClick: () -> Unit,
+  onEditClick: (habitId: String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Scaffold(
@@ -88,19 +100,29 @@ fun HabitsScreen(
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
       )
     },
+    floatingActionButton = {
+      ExtendedFloatingActionButton(
+        text = { Text(text = stringResource(R.string.habits_new)) },
+        icon = { Icon(imageVector = Icons.Rounded.Add, contentDescription = null) },
+        onClick = onAddClick,
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+      )
+    },
     containerColor = MaterialTheme.colorScheme.background,
   ) { innerPadding ->
     when {
       state == null -> Unit
       state.rows.isEmpty() -> EmptyHabits(onImportClick = onImportClick, modifier = Modifier.padding(innerPadding))
       else -> LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+        // Room at the bottom for the last habit to scroll above the "New habit" button.
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(innerPadding),
       ) {
         item { DaysHeader(days = state.days) }
         items(state.rows, key = { it.id }) { row ->
-          HabitRowItem(row = row, days = state.days, onToggle = onToggle)
+          HabitRowItem(row = row, days = state.days, onToggle = onToggle, onEdit = { onEditClick(row.id) })
         }
       }
     }
@@ -139,6 +161,7 @@ private fun HabitRowItem(
   row: HabitRow,
   days: List<Long>,
   onToggle: (habitId: String, day: Long) -> Unit,
+  onEdit: () -> Unit,
 ) {
   val color = loopColor(row.color) ?: MaterialTheme.colorScheme.primary
   Surface(
@@ -148,9 +171,11 @@ private fun HabitRowItem(
   ) {
     Row(
       verticalAlignment = Alignment.CenterVertically,
+      // At least a cell high, and taller when the name or the details need two lines.
       modifier = Modifier
         .fillMaxWidth()
-        .height(RowHeight)
+        .heightIn(min = RowHeight)
+        .height(IntrinsicSize.Min)
         .padding(start = 12.dp, end = RowEndPadding),
     ) {
       CircularProgressIndicator(
@@ -161,21 +186,40 @@ private fun HabitRowItem(
         gapSize = 0.dp,
         modifier = Modifier.size(20.dp),
       )
-      Text(
-        text = row.name,
-        color = color,
-        style = MaterialTheme.typography.bodyLarge,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
+      Column(
+        verticalArrangement = Arrangement.Center,
         modifier = Modifier
           .weight(1f)
-          .padding(horizontal = 12.dp),
-      )
+          .fillMaxHeight()
+          .clickable(onClickLabel = stringResource(R.string.habits_edit), onClick = onEdit)
+          .padding(horizontal = 12.dp, vertical = 6.dp),
+      ) {
+        Text(
+          text = row.name,
+          color = color,
+          style = MaterialTheme.typography.bodyLarge,
+          maxLines = 2,
+          overflow = TextOverflow.Ellipsis,
+        )
+        val details = habitDetails(row)
+        if (details.isNotEmpty()) {
+          Text(
+            text = details,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+          )
+        }
+      }
       row.values.forEachIndexed { index, value ->
         val day = days[index]
+        // Today, a timed habit outside its time can't be ticked; one already done can still be unticked.
+        val isClosed = index == row.values.lastIndex && row.isClosedNow && !Checkmark.isYes(value)
         CheckCell(
           value = value,
           isNumerical = row.isNumerical,
+          isEnabled = !isClosed,
           color = color,
           description = cellDescription(value, day),
           onClick = { onToggle(row.id, day) },
@@ -189,6 +233,7 @@ private fun HabitRowItem(
 private fun CheckCell(
   value: Int?,
   isNumerical: Boolean,
+  isEnabled: Boolean,
   color: Color,
   description: String,
   onClick: () -> Unit,
@@ -199,7 +244,7 @@ private fun CheckCell(
       .width(CellWidth)
       .height(RowHeight)
       // Amounts of numerical habits are entered in Loop for now.
-      .clickable(enabled = !isNumerical, onClickLabel = stringResource(R.string.habits_change), onClick = onClick)
+      .clickable(enabled = !isNumerical && isEnabled, onClickLabel = stringResource(R.string.habits_change), onClick = onClick)
       .semantics { contentDescription = description },
   ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
@@ -210,12 +255,34 @@ private fun CheckCell(
         color = color,
       )
       value == Checkmark.YES_MANUAL -> Icon(Icons.Rounded.Check, contentDescription = null, tint = color)
+      // Outside its time today: a clock rather than a question nobody can answer yet.
+      !isEnabled && !Checkmark.isYes(value) -> Icon(Icons.Rounded.Schedule, contentDescription = null, tint = muted)
       value == Checkmark.YES_AUTO -> Icon(Icons.Rounded.Check, contentDescription = null, tint = color.copy(alpha = 0.4f))
       value == Checkmark.NO -> Icon(Icons.Rounded.Close, contentDescription = null, tint = muted)
       value == Checkmark.SKIP -> Icon(Icons.Rounded.Remove, contentDescription = null, tint = muted)
       // Faint, as in Loop: an unmarked day shouldn't look louder than a marked one.
       else -> Text(text = "?", style = MaterialTheme.typography.titleMedium, color = muted.copy(alpha = 0.5f))
     }
+  }
+}
+
+/** "×100 · +10 min · until 12:00": how the habit is done, what it earns, and when. */
+@Composable
+private fun habitDetails(row: HabitRow): String =
+  listOfNotNull(
+    row.counterTarget?.let { stringResource(R.string.habits_row_counter, it) },
+    row.rewardMinutes.takeIf { it > 0 }?.let { stringResource(R.string.habits_row_reward, it) },
+    row.window?.let { timeWindowText(it) },
+  ).joinToString(" · ")
+
+/** "until 12:00" for a window from midnight, or "09:00–11:30", in the user's time format. */
+@Composable
+internal fun timeWindowText(window: TimeWindow): String {
+  val format = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(LocalConfiguration.current.locales[0])
+  return if (window.start == LocalTime.MIDNIGHT) {
+    stringResource(R.string.habits_row_until, window.end.format(format))
+  } else {
+    stringResource(R.string.habits_row_window, window.start.format(format), window.end.format(format))
   }
 }
 
@@ -297,6 +364,8 @@ private fun HabitsScreenPreview() {
       ),
       onToggle = { _, _ -> },
       onImportClick = {},
+      onAddClick = {},
+      onEditClick = {},
     )
   }
 }
@@ -305,6 +374,6 @@ private fun HabitsScreenPreview() {
 @Composable
 private fun HabitsScreenEmptyPreview() {
   PlugBrainTheme(dynamicColor = false) {
-    HabitsScreen(state = HabitsState(emptyList(), emptyList()), onToggle = { _, _ -> }, onImportClick = {})
+    HabitsScreen(state = HabitsState(emptyList(), emptyList()), onToggle = { _, _ -> }, onImportClick = {}, onAddClick = {}, onEditClick = {})
   }
 }

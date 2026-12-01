@@ -25,7 +25,7 @@ fun habitWidgetState(tracker: Tracker, habitId: String, today: Long): HabitWidge
   )
 }
 
-/** A habit a widget can tick, and the minutes ticking it earns when it's one of the gate's. */
+/** A habit a widget can tick, and the minutes ticking it earns, if any. */
 data class HabitChoice(
   val habitId: String,
   val name: String,
@@ -33,7 +33,7 @@ data class HabitChoice(
 )
 
 /** The habits a widget can tick: the tracker's yes/no habits, in Loop's order. */
-fun habitChoices(tracker: Tracker, gateHabits: List<Habit>): List<HabitChoice> =
+fun habitChoices(tracker: Tracker, habits: List<Habit>): List<HabitChoice> =
   tracker.activeHabits.filterNot { it.isNumerical }.map { habit ->
-    HabitChoice(habit.id, habit.name, gateHabits.firstOrNull { it.id == habit.id }?.rewardMinutes)
+    HabitChoice(habit.id, habit.name, habits.firstOrNull { it.id == habit.id }?.rewardMinutes?.takeIf { it > 0 })
   }

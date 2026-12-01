@@ -34,7 +34,8 @@ habits/                      new pure-Kotlin module (no Android, unit tested)
   TimeWindow                 a daily time slot (can cross midnight); Habit.window, null = any time
   HabitPicker                open slot first, else level + pending-first + random + no immediate repeat;
                              alternative() is the next habit for "Another habit"
-  MyHabits                   the gate's habits and every setting to try: target, level, slot, reward
+  HabitSetup                 how a habit is done here: counter or tick, time of day, reward, gate level
+  MyHabits                   presets for the four adhkar, and a new install's starter habits
   loop/LoopHabitsCsv         reads Loop's Habits.csv (quotes, Arabic digits, older column sets)
   loop/LoopHabit.toHabit     YES_NO → Confirm, NUMERICAL ≥ target → Counter, level from Loop "Category"
 datastore/HabitsDataManager  today's progress per habit ("day:count"), last habit asked
@@ -73,32 +74,61 @@ by all apps, whether it was done at a gate or ahead of time:
   happens at a gate, for the app it's gating.
 - **Empty bank.** The gate asks for a habit. Its reward goes into the bank and straight out to that
   app when you unlock, so it works as before.
-- **Ticks earn too.** A tick means the habit is done (the 100 counted), so ticking one of the gate's
-  habits for today, in the Habits tab or from a widget, banks its reward. Unticking it takes back
-  what's left of that reward, and its count at the gate starts over. Ticks on other days, and habits
-  that aren't the gate's (prayers…), earn nothing. `HabitTicks` holds this rule.
+- **Ticks earn too.** A tick means the habit is done (the 100 counted, the pages read), so ticking
+  any habit for today, in the Habits tab or from a widget, banks its reward. Unticking it takes back
+  what's left of that reward, and its count at the gate starts over. Ticks on other days earn
+  nothing. `HabitTicks` holds this rule.
 - **Midnight.** What's left in the bank is lost at local midnight, like the apps' allowances.
 
 Math, which only comes up when no habit is left, is worth 5 min. `TimeBank` in `:blocking` holds the
 rules (balance, deposit, withdraw); `AppLimitsRepository.spendOn` takes the minutes from the bank
 and adds them to the app's allowance in one go.
 
-### Habits tab: the tracker from Loop
+### Habits: three kinds, one setup
+
+Every habit is one of two kinds, with an optional time of day, and a reward:
+
+| Kind | Example | Done | At the gate |
+| --- | --- | --- | --- |
+| **On the counter** | 100 تسبيح | Here, a tap at a time, to a target | Yes: the "do a habit now" option |
+| **Done, then ticked** | الورد, a prayer, pages read | Away from the phone, then ticked in the Habits tab or a widget | No: its reward waits in the time bank |
+
+**Timed** isn't a third kind: either kind can have a time of day ("until 12:00", "09:00–11:30").
+Outside it, the habit can't be done that day: the gate doesn't ask a timed counter, and today's
+tick is refused (a clock shows in its cell). Unticking still works, and other days are records that
+can be ticked at any time.
+
+So the gate offers two things: spend banked time, earned by any habit, or do a counter now.
+
+The setup (`HabitSetup`) is saved per habit in the tracker file. Until a habit is edited here, it
+has a default: the four adhkar get their presets from `MyHabits`, every other habit is ticked once
+done and earns 10 min. A new install, before any import, starts with the four adhkar.
+
+### Habits tab: the tracker, with add, edit and delete
 
 The main screen has two tabs: **Limits** (the dashboard) and **Habits**, a tracker like Loop's main
-list. Each habit shows in its Loop color with its score ring and its last 4 days; a tap cycles a day
-through done, not done and unknown, as in Loop.
+list. Each habit shows in its Loop color with its score ring, how it's done, what it earns and when
+("×100 · +10 min · until 12:00"), and its last 4 days; a tap cycles a day through done, not done
+and unknown, as in Loop.
 
+- **New habit** (the button at the bottom) and a tap on a habit's name open the editor: name, Loop
+  color, kind, the phrase and count of a counter (or what to do, for a habit ticked once done), the
+  time of day, the reward (0 to 60 min), and a counter's gate level. Editing keeps the habit's id,
+  so renaming it keeps its history and widgets. **Delete** (with a confirmation) removes the habit
+  and its check marks.
 - **Import** (empty state, or the download icon): pick the zip from Loop's *Settings → Export as
   CSV*. Habits.csv brings the habits (archived ones are kept but hidden), Checkmarks.csv every day's
-  check marks. An import replaces what the tab had.
+  check marks. An import merges (`Tracker.mergedWith`): Loop's new habits are added, its check marks
+  win on the days it has one, and habits made or edited here keep their name, color, place and
+  setup.
 - **Scores** use Loop's own formula (`HabitScore`, from Loop's ScoreList); on a real export they
   match Loop's Scores.csv to every decimal it writes.
 - **Saved** as a small text file in the app's private storage (`TrackerCodec`, `TrackerRepository`),
   no database needed; written next to the file first, and an unreadable file is kept aside.
 - **Linked with the gate**: finishing a habit at the gate ticks it in the tracker, and a habit
   ticked in the tracker today counts as done for the gate (so a prayer ticked by hand isn't asked).
-  Both use the same id, `loop:` + the Loop name.
+  Both use the same id: `loop:` + the Loop name for an imported habit, `habit:` + a random id for
+  one made here.
 - Numerical habits show their amounts; entering amounts stays in Loop for now.
 
 ### Home-screen widgets
@@ -131,7 +161,7 @@ defaults are `UsageWarnings` in `:blocking`, ready for a settings screen.
 1. A blocked app reaches its allowance for today, so `MathLockService` opens `ChallengeActivity` for
    that app.
 2. `HabitChallengeRepository` reads the current level, today's progress and the time of day, then
-   `HabitPicker` chooses:
+   `HabitPicker` chooses among the counters (habits ticked once done are never asked at the gate):
    - **Time slots.** A habit with a time slot (a نافلة prayer) is only asked inside it. While the
      slot is open and the habit isn't done today, it comes first, whatever the level.
    - **Level.** Otherwise, habits at the current level. If none, the closest level below. If the current level
@@ -185,8 +215,8 @@ Mapping (`LoopHabit.toHabit`):
 - **Level** → the number in Loop's **Category** field ("2", "Level 2", "مستوى ٢"). So you can level
   your habits inside Loop before exporting. Without a number, the default level applies.
 
-Habits like *No bread before 12* are "avoid" habits. They map to a Confirm, but they make poor gates.
-The import screen (next step) should let you untick them.
+Habits like *No bread before 12* are "avoid" habits. They map to a Confirm, ticked once done; give
+them a reward of 0 in the editor, or delete them, if they shouldn't earn time.
 
 **Writing completions back into Loop is possible.** Loop's own `.db` importer merges by `uuid`
 (`LoopDBImporter`). So a later version can add the gate completions to your backup and hand it back
@@ -204,9 +234,9 @@ The export (Loop's "Export as CSV", 2026-11-29) has 21 daily yes/no habits, in f
 | Blue | وحده لا شريك له, سبحان الله وبحمده, أستغفر الله العظيم, الصلاة على النبي | The best fit: done on the spot, on a counter. |
 
 What the CSV doesn't have: counts (they're all yes/no in Loop), levels (no Category column), and
-reminder times. So targets, levels and time slots are set in `MyHabits` for now.
+reminder times. Those are set in the app's habit editor.
 
-The gate asks for the four counted adhkar (tasbih only, for now):
+The four counted adhkar come preset as counters (until edited):
 
 | Habit | Task | Level | Reward |
 | --- | --- | --- | --- |
@@ -215,10 +245,9 @@ The gate asks for the four counted adhkar (tasbih only, for now):
 | 📿 أستغفر الله العظيم | Counter ×100 of the full phrase | 1 | 15 min |
 | 📿 وحده لا شريك له | Counter ×100 of the full tahlil | 1 | 15 min |
 
-نافلة الضحى left the gate. Time slots still work for any habit given one in `MyHabits`.
-
-Ids are `loop:` + the exact Loop name, checked against the export, so completions can go back to
-the same Loop habits later.
+Every other habit from the export is ticked once done and earns 10 min, until set up otherwise in
+the editor. Ids are `loop:` + the exact Loop name, checked against the export, so completions can go
+back to the same Loop habits later.
 
 ## Checks
 
@@ -235,9 +264,8 @@ catch up later.
 
 1. **Try it on the phone.** Set a small daily limit on one app, use it past the limit, and check the
    gate, the time bank (earn ahead, spend at the gate), and the Xiaomi notice. Rewrite the instrumented tests.
-2. **Import.** In Loop, export the full backup (`.db`). Then build an import screen: file picker,
-   read `Habits`, tick which habits act as gates, set their levels, targets and time slots. Persist
-   the habits (Room or a JSON file) in place of `MyHabits`.
+2. **Import from the `.db` backup.** Habits are now made, set up and saved in the app; the `.db`
+   would bring Loop's stable `uuid`s in place of names.
 3. **Prayer-time slots.** Work out each نافلة's slot from the day's prayer times (e.g. the Adhan
    library) for a city typed once, in place of fixed times. قيام الليل crosses midnight, so its
    "day" has to end at Fajr rather than at midnight.
@@ -249,7 +277,7 @@ catch up later.
 6. **Task polish.** An optional full-screen dark "energy saver" counter, like your second
    screenshot. Hold-to-confirm for `Confirm` tasks.
 7. **Write-back to Loop** through the `.db` merge described above, so check marks made here (by
-   hand or at the gate) reach Loop. Until then, re-importing replaces them with Loop's.
+   hand or at the gate) reach Loop. Until then, a re-import keeps them only on days Loop has no mark.
 8. **Day boundaries.** Progress resets at local midnight. Weekly habits (3/7) are asked daily for now,
    so use Loop's frequency to tell when a habit is really due.
 

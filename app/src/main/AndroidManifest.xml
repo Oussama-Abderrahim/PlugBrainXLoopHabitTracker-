@@ -64,6 +64,10 @@
             android:theme="@style/Theme.PlugBrain" />
 
         <activity
+            android:name=".ui.habits.editor.HabitEditorActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".widgets.HabitWidgetConfigActivity"
             android:excludeFromRecents="true"
             android:exported="true"

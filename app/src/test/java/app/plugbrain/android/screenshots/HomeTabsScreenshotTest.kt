@@ -47,7 +47,7 @@ class HomeTabsScreenshotTest {
     private fun home(darkTheme: Boolean) {
         PlugBrainTheme(dynamicColor = false, darkTheme = darkTheme) {
             HomeTabs(selected = HomeTab.Habits, onSelect = {}) {
-                HabitsScreen(state = state, onToggle = { _, _ -> }, onImportClick = {})
+                HabitsScreen(state = state, onToggle = { _, _ -> }, onImportClick = {}, onAddClick = {}, onEditClick = {})
             }
         }
     }

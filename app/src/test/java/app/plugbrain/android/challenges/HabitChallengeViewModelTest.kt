@@ -144,10 +144,9 @@ class HabitChallengeViewModelTest {
     }
 
     @Test
-    fun mathTakesOverWhenNoHabitIsLeftToAsk() {
+    fun habitsTickedOnceDoneAreNeverAskedAtTheGateSoMathTakesOver() {
         runBlocking {
             habits = listOf(Habit(id = "dhuhr", name = "الظهر", level = 0, task = HabitTask.Confirm("الظهر")))
-            dataStore.setHabitProgress("dhuhr", today, 1)
 
             val challenge = showChallenge()
 
@@ -159,14 +158,15 @@ class HabitChallengeViewModelTest {
     @Test
     fun aHabitTickedInTheTrackerCountsAsDoneForTheGate() {
         runBlocking {
-            habits = listOf(Habit(id = "loop:الظهر", name = "الظهر", level = 0, task = HabitTask.Confirm("الظهر")))
+            habits = listOf(counter("loop:a", level = 0), counter("loop:b", level = 0))
             tracker.update {
                 Tracker(
-                    listOf(LoopHabit(name = "الظهر", type = LoopHabit.Type.YES_NO)),
-                ).withValue("loop:الظهر", today, Checkmark.YES_MANUAL)
+                    listOf(LoopHabit(name = "a", type = LoopHabit.Type.YES_NO), LoopHabit(name = "b", type = LoopHabit.Type.YES_NO)),
+                ).withValue("loop:a", today, Checkmark.YES_MANUAL)
             }
 
-            assertFalse(showChallenge() is HabitChallenge)
+            // The one not done yet comes first.
+            assertEquals("loop:b", (showChallenge() as HabitChallenge).habit.id)
         }
     }
 
