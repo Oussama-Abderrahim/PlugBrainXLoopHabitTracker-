@@ -49,12 +49,13 @@ class HabitEditorViewModelTest {
             tracker.update { Tracker(listOf(fajr)).withValue(fajr.id, 20_000, Checkmark.YES_MANUAL) }
             viewModel.load(fajr.id)
             val form = checkNotNull(viewModel.form.awaitMatching { it?.id == fajr.id })
-            viewModel.edit(form.copy(name = "Fajr", rewardMinutes = 20))
+            viewModel.edit(form.copy(name = "Fajr", tag = " Prayers ", rewardMinutes = 20))
 
             save()
 
             val saved = tracker.current()
             assertEquals("Fajr", saved.habit(fajr.id)?.name)
+            assertEquals("Prayers", saved.habit(fajr.id)?.category)
             assertEquals(20, saved.setup(fajr.id)?.rewardMinutes)
             assertEquals(Checkmark.YES_MANUAL, saved.value(fajr.id, 20_000))
         }

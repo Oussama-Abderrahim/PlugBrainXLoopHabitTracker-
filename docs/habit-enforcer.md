@@ -106,10 +106,26 @@ The setup (`HabitSetup`) is saved per habit in the tracker file. Until a habit i
 has a default: the four adhkar get their presets from `MyHabits`, every other habit is ticked once
 done and earns 10 min. A new install, before any import, starts with the four adhkar.
 
+### Today: the first screen
+
+The main screen has three tabs: **Today** (first), **Habits** and **Limits**. Today is the daily
+view, modeled on a home screen of habit widgets:
+
+- **Stats**: habits done today out of all, the minutes they earned, and habit strength (the
+  average Loop score).
+- **Habits as tiles**, five to a row (three with a large system font), each like its widget: the
+  score ring in its color and a tick once done. A tap ticks or unticks today (with the reward going
+  in or back out of the bank); holding a tile opens the habit in the editor.
+- **Rows by tag**: each tag is a titled row, in the order of its first habit in the list. Habits
+  without a tag are grouped by Loop color. The tag is set in the editor (with the tags in use
+  offered as suggestions) and saved as Loop's category, which a Loop import doesn't overwrite.
+- **The two cards** of the Limits screen, the blocking status and the time bank, come after the
+  habits, so ticking needs no scrolling. When blocking needs the user (paused, a permission, or no
+  app chosen) or shows a notice, its card comes first instead.
+
 ### Habits tab: the tracker, with add, edit and delete
 
-The main screen has two tabs: **Limits** (the dashboard) and **Habits**, a tracker like Loop's main
-list. Each habit shows in its Loop color with its score ring, how it's done, what it earns and when
+The **Habits** tab is the tracker, like Loop's main list, for the last few days. Each habit shows in its Loop color with its score ring, how it's done, what it earns and when
 ("×100 · +10 min · until 12:00"), and its last 4 days; a tap cycles a day through done, not done
 and unknown, as in Loop.
 

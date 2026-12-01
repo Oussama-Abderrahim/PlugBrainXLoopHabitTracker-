@@ -22,8 +22,10 @@ class HabitEditorActivity : ComponentActivity() {
     setContent {
       PlugBrainTheme {
         val form by viewModel.form.collectAsState()
+        val tags by viewModel.tags.collectAsState()
         HabitEditorScreen(
           form = form,
+          tags = tags,
           onChange = viewModel::edit,
           onSave = { viewModel.save(::finish) },
           onDelete = { viewModel.delete(::finish) },

@@ -65,7 +65,10 @@ class TrackerTest {
         val mine = LoopHabit(name = "Mine", type = LoopHabit.Type.YES_NO, id = "habit:mine")
         val here =
             tracker
-                .withHabit(fajr.copy(name = "Fajr", color = "#D32F2F"), HabitSetup(HabitTask.Confirm("Fajr"), rewardMinutes = 5))
+                .withHabit(
+                    fajr.copy(name = "Fajr", color = "#D32F2F", category = "Prayers"),
+                    HabitSetup(HabitTask.Confirm("Fajr"), rewardMinutes = 5),
+                )
                 .withHabit(mine, HabitSetup(HabitTask.Confirm("Mine")))
                 .withValue(fajr.id, TODAY, Checkmark.YES_MANUAL)
                 .withValue(fajr.id, TODAY - 1, Checkmark.YES_MANUAL)
@@ -80,6 +83,7 @@ class TrackerTest {
         assertEquals(listOf(fajr.id, wird.id, mine.id, dhuhr.id), merged.activeHabits.map { it.id })
         assertEquals("Fajr", merged.habit(fajr.id)?.name)
         assertEquals("#D32F2F", merged.habit(fajr.id)?.color)
+        assertEquals("Prayers", merged.habit(fajr.id)?.category)
         assertEquals(5, merged.setup(fajr.id)?.rewardMinutes)
         assertEquals(Checkmark.YES_MANUAL, merged.value(fajr.id, TODAY))
         assertEquals(Checkmark.NO, merged.value(fajr.id, TODAY - 1))

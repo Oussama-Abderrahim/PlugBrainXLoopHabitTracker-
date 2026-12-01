@@ -22,6 +22,7 @@ class HabitEditorScreenScreenshotTest {
         HabitForm(
             id = "habit:tasbih",
             name = "📿 سبحان الله وبحمده",
+            tag = "Adhkar",
             color = "#039BE5",
             text = "سبحان الله وبحمده",
             target = "100",
@@ -67,7 +68,14 @@ class HabitEditorScreenScreenshotTest {
         darkTheme: Boolean = false,
     ) {
         PlugBrainTheme(dynamicColor = false, darkTheme = darkTheme) {
-            HabitEditorScreen(form = form, onChange = {}, onSave = {}, onDelete = {}, onClose = {})
+            HabitEditorScreen(
+                form = form,
+                onChange = {},
+                onSave = {},
+                onDelete = {},
+                onClose = {},
+                tags = listOf("Adhkar", "Prayers", "Wird"),
+            )
         }
     }
 }

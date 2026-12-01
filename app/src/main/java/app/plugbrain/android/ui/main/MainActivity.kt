@@ -43,6 +43,7 @@ import app.plugbrain.android.ui.permissions.openUsageAccessSettings
 import app.plugbrain.android.ui.permissions.openXiaomiPermissionSettings
 import app.plugbrain.android.ui.selectapps.AppsSelectionActivity
 import app.plugbrain.android.ui.theme.PlugBrainTheme
+import app.plugbrain.android.ui.today.TodayScreen
 import java.io.IOException
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -83,16 +84,53 @@ class MainActivity : ComponentActivity() {
     mainScreenViewModel.refresh()
   }
 
-  /** Two tabs: the limits dashboard, and the habit tracker from Loop. */
+  /** Three tabs: today's habits and cards, the habit tracker from Loop, and the limits. */
+  @OptIn(ExperimentalMaterial3Api::class)
   @Composable
   private fun Home() {
-    var tab by rememberSaveable { mutableStateOf(HomeTab.Limits) }
+    var tab by rememberSaveable { mutableStateOf(HomeTab.Today) }
+    var explainedPermission by rememberSaveable { mutableStateOf<RequiredPermission?>(null) }
     HomeTabs(selected = tab, onSelect = { tab = it }) {
       when (tab) {
-        HomeTab.Limits -> Dashboard()
+        HomeTab.Today -> Today(onTurnBackOn = { explainedPermission = it })
         HomeTab.Habits -> Habits()
+        HomeTab.Limits -> Dashboard(onTurnBackOn = { explainedPermission = it })
       }
     }
+
+    // The same sheet as onboarding: where to find PlugBrain, then the system settings screen.
+    explainedPermission?.let { permission ->
+      PermissionExplainerSheet(
+        permission = permission.toOnboardingPermission(),
+        onContinue = {
+          explainedPermission = null
+          when (permission) {
+            RequiredPermission.Accessibility, RequiredPermission.AccessibilityStopped -> openAccessibilitySettings()
+            RequiredPermission.UsageAccess -> openUsageAccessSettings()
+            RequiredPermission.Overlay -> openOverlaySettings()
+          }
+        },
+        onDismiss = { explainedPermission = null },
+      )
+    }
+  }
+
+  @Composable
+  private fun Today(onTurnBackOn: (RequiredPermission) -> Unit) {
+    val state by mainScreenViewModel.mainScreenState.collectAsState()
+    val habits by habitsViewModel.today.collectAsState()
+    TodayScreen(
+      state = state,
+      habits = habits,
+      onToggle = habitsViewModel::flipToday,
+      onEdit = { habitId -> startActivity(HabitEditorActivity.intent(this, habitId)) },
+      // The gate's screen without an app: habits done there only fill the time bank.
+      onEarnTimeClick = { navigateTo(ChallengeActivity::class.java) },
+      onAppsClick = { navigateTo(AppsSelectionActivity::class.java) },
+      onTurnBackOn = onTurnBackOn,
+      onBatteryOptimizationClick = { openBatteryOptimizationSettings() },
+      onBackgroundPopupsClick = { openXiaomiPermissionSettings() },
+    )
   }
 
   @Composable
@@ -127,9 +165,8 @@ class MainActivity : ComponentActivity() {
   /** The dashboard and the sheets it opens. */
   @OptIn(ExperimentalMaterial3Api::class)
   @Composable
-  private fun Dashboard() {
+  private fun Dashboard(onTurnBackOn: (RequiredPermission) -> Unit) {
     val state by mainScreenViewModel.mainScreenState.collectAsState()
-    var explainedPermission by rememberSaveable { mutableStateOf<RequiredPermission?>(null) }
     // The package of the app whose limits are being edited.
     var editingLimitsOf by rememberSaveable { mutableStateOf<String?>(null) }
     var isEditingMinDifficulty by rememberSaveable { mutableStateOf(false) }
@@ -144,25 +181,9 @@ class MainActivity : ComponentActivity() {
       onBackgroundPopupsClick = { openXiaomiPermissionSettings() },
       // The gate's screen without an app: habits done there only fill the time bank.
       onEarnTimeClick = { navigateTo(ChallengeActivity::class.java) },
-      onTurnBackOn = { explainedPermission = it },
+      onTurnBackOn = onTurnBackOn,
       onAboutClick = { isShowingAbout = true },
     )
-
-    // The same sheet as onboarding: where to find PlugBrain, then the system settings screen.
-    explainedPermission?.let { permission ->
-      PermissionExplainerSheet(
-        permission = permission.toOnboardingPermission(),
-        onContinue = {
-          explainedPermission = null
-          when (permission) {
-            RequiredPermission.Accessibility, RequiredPermission.AccessibilityStopped -> openAccessibilitySettings()
-            RequiredPermission.UsageAccess -> openUsageAccessSettings()
-            RequiredPermission.Overlay -> openOverlaySettings()
-          }
-        },
-        onDismiss = { explainedPermission = null },
-      )
-    }
 
     if (isShowingAbout) {
       AboutSheet(

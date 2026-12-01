@@ -44,6 +44,7 @@ fun HabitEditorScreen(
   onDelete: () -> Unit,
   onClose: () -> Unit,
   modifier: Modifier = Modifier,
+  tags: List<String> = emptyList(),
 ) {
   var isDeleting by rememberSaveable { mutableStateOf(false) }
   Scaffold(
@@ -96,7 +97,7 @@ fun HabitEditorScreen(
     containerColor = MaterialTheme.colorScheme.background,
   ) { innerPadding ->
     if (form != null) {
-      HabitEditorFields(form = form, onChange = onChange, modifier = Modifier.padding(innerPadding))
+      HabitEditorFields(form = form, tags = tags, onChange = onChange, modifier = Modifier.padding(innerPadding))
     }
   }
   if (isDeleting && form != null) {

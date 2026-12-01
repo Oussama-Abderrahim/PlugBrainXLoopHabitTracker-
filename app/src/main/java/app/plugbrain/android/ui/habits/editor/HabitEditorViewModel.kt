@@ -21,6 +21,11 @@ class HabitEditorViewModel(
   /** The fields, or null while they load. */
   val form: StateFlow<HabitForm?> = _form
 
+  private val _tags = MutableStateFlow<List<String>>(emptyList())
+
+  /** The tags other habits have, to pick from. */
+  val tags: StateFlow<List<String>> = _tags
+
   /** Opens [habitId] for editing, or a new habit when it's null or gone. Only once, so a rotation keeps the edits. */
   fun load(habitId: String?) {
     if (_form.value != null) return
@@ -28,6 +33,7 @@ class HabitEditorViewModel(
       val checks = tracker.current()
       val habit = habitId?.let(checks::habit)
       val setup = habit?.let { checks.setup(it.id) }
+      _tags.value = checks.activeHabits.map { it.category.trim() }.filter { it.isNotEmpty() }.distinct()
       _form.value = if (habit != null && setup != null) HabitForm.of(habit, setup) else HabitForm()
     }
   }
@@ -46,8 +52,9 @@ class HabitEditorViewModel(
     viewModelScope.launch {
       tracker.update { checks ->
         val name = form.name.trim()
-        val habit = form.id?.let(checks::habit)?.copy(name = name, color = form.color)
-          ?: LoopHabit(name = name, type = LoopHabit.Type.YES_NO, color = form.color, id = newId())
+        val tag = form.tag.trim()
+        val habit = form.id?.let(checks::habit)?.copy(name = name, color = form.color, category = tag)
+          ?: LoopHabit(name = name, type = LoopHabit.Type.YES_NO, color = form.color, category = tag, id = newId())
         checks.withHabit(habit, form.setup())
       }
       onSaved()

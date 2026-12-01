@@ -15,13 +15,15 @@ private const val DEFAULT_COLOR = "#039BE5"
 private const val DEFAULT_TARGET = 100
 
 /**
- * The habit editor's fields, as typed. [id] is null for a new habit. A counter is done here, on the
- * counter, and the gate can ask for it; otherwise the habit is done away from the phone and ticked.
+ * The habit editor's fields, as typed. [id] is null for a new habit. [tag] groups habits in rows on
+ * the Today screen, kept as Loop's category. A counter is done here, on the counter, and the gate
+ * can ask for it; otherwise the habit is done away from the phone and ticked.
  * [showErrors] once saving was tried, so a new form doesn't open full of errors.
  */
 data class HabitForm(
   val id: String? = null,
   val name: String = "",
+  val tag: String = "",
   val color: String = DEFAULT_COLOR,
   val isCounter: Boolean = true,
   val text: String = "",
@@ -69,6 +71,7 @@ data class HabitForm(
       return HabitForm(
         id = habit.id,
         name = name,
+        tag = habit.category.trim(),
         color = habit.color.ifEmpty { DEFAULT_COLOR },
         isCounter = counter != null,
         // A confirmation of its own name has nothing more to say.

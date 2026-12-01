@@ -1,0 +1,121 @@
+package app.plugbrain.android.screenshots
+
+import androidx.compose.runtime.Composable
+import app.cash.paparazzi.DeviceConfig
+import app.cash.paparazzi.Paparazzi
+import app.plugbrain.android.ui.main.presentation.DashboardStatus
+import app.plugbrain.android.ui.main.presentation.MainScreenState
+import app.plugbrain.android.ui.main.presentation.RequiredPermission
+import app.plugbrain.android.ui.theme.PlugBrainTheme
+import app.plugbrain.android.ui.today.TodayScreen
+import app.plugbrain.android.ui.today.presentation.HabitGroup
+import app.plugbrain.android.ui.today.presentation.HabitTile
+import app.plugbrain.android.ui.today.presentation.TodayHabits
+import org.junit.Rule
+import org.junit.Test
+import java.time.LocalDate
+
+class TodayScreenScreenshotTest {
+    @get:Rule
+    val paparazzi =
+        Paparazzi(
+            environment = paparazziEnvironment(),
+            deviceConfig = DeviceConfig.PIXEL_5,
+        )
+
+    private val active = DashboardStatus.Active(usedMinutes = 22, allowedMinutes = 60, nextChallengeLevel = 4, maxChallengeLevel = 15)
+
+    private fun group(
+        tag: String,
+        color: String,
+        vararg habits: Pair<String, Boolean>,
+    ) = HabitGroup(
+        tag = tag,
+        tiles =
+            habits.mapIndexed {
+                    index,
+                    (name, isDone),
+                ->
+                HabitTile("$tag:$index", name, color, score = 0.15f + index * 0.12f, isDone, 10)
+            },
+    )
+
+    // Grouped like the home screen of widgets it's modeled on.
+    private val habits =
+        TodayHabits(
+            groups =
+                listOf(
+                    group(
+                        "Adhkar",
+                        "#039BE5",
+                        "📿 وحده لا شريك له" to false,
+                        "📿 سبحان الله وبحمده" to true,
+                        "📿 أستغفر الله العظيم" to false,
+                        "📿 الصلاة على النبي" to false,
+                    ),
+                    group("Morning and evening", "#AFB42B", "📿 أذكار الصباح" to false, "📿 أذكار المساء" to false),
+                    group("Wird", "#388E3C", "📖 الورد الأول" to false, "📖 الورد الثاني" to false),
+                    group(
+                        "Prayers",
+                        "#388E3C",
+                        "الفجر 🕌" to false,
+                        "الظهر 🕌" to true,
+                        "العصر 🕌" to true,
+                        "المغرب 🕌" to true,
+                        "العشاء 🕌" to false,
+                    ),
+                    HabitGroup(
+                        tag = null,
+                        tiles =
+                            listOf("🛐 نافلة الضحى", "🛐 نافلة الظهر", "🛐 نافلة المغرب", "🛐 نافلة العشاء", "🛐 قيام الليل")
+                                .mapIndexed { index, name -> HabitTile("nafila:$index", name, "#F57C00", 0.1f, false, 10) },
+                    ),
+                ),
+            doneCount = 4,
+            totalCount = 18,
+            earnedMinutes = 40,
+            strength = 0.42f,
+        )
+
+    @Test
+    fun todayScreenTest() {
+        paparazzi.snapshotWithLargeFont { today(active) }
+    }
+
+    @Test
+    fun todayScreenDarkTest() {
+        paparazzi.snapshot { today(active, darkTheme = true) }
+    }
+
+    @Test
+    fun todayScreenPausedTest() {
+        paparazzi.snapshot { today(DashboardStatus.Paused(RequiredPermission.AccessibilityStopped)) }
+    }
+
+    @Test
+    fun todayScreenEmptyTest() {
+        paparazzi.snapshot { today(active, habits = TodayHabits(emptyList(), 0, 0, 0, 0f)) }
+    }
+
+    @Composable
+    private fun today(
+        status: DashboardStatus,
+        darkTheme: Boolean = false,
+        habits: TodayHabits = this.habits,
+    ) {
+        PlugBrainTheme(dynamicColor = false, darkTheme = darkTheme) {
+            TodayScreen(
+                state = MainScreenState(status = status, bankedMinutes = 25, blockInterval = 15, minDifficulty = 0),
+                habits = habits,
+                onToggle = {},
+                onEdit = {},
+                onEarnTimeClick = {},
+                onAppsClick = {},
+                onTurnBackOn = {},
+                onBatteryOptimizationClick = {},
+                onBackgroundPopupsClick = {},
+                date = LocalDate.of(2026, 12, 1),
+            )
+        }
+    }
+}

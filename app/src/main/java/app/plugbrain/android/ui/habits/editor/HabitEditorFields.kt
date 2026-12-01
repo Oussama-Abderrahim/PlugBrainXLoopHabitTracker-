@@ -24,6 +24,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -68,6 +70,7 @@ val LevelSnapValues = listOf(0, 1, 2, 3, 4, 5)
 @Composable
 internal fun HabitEditorFields(
   form: HabitForm,
+  tags: List<String>,
   onChange: (HabitForm) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -86,6 +89,7 @@ internal fun HabitEditorFields(
       isError = form.showErrors && form.isNameMissing,
       supportingText = stringResource(R.string.habit_editor_name_missing).takeIf { form.showErrors && form.isNameMissing },
     )
+    TagField(tag = form.tag, tags = tags, onChange = { onChange(form.copy(tag = it)) })
     ColorPicker(selected = form.color, onPick = { onChange(form.copy(color = it)) })
     KindPicker(isCounter = form.isCounter, onPick = { onChange(form.copy(isCounter = it)) })
     if (form.isCounter) {
@@ -126,6 +130,36 @@ internal fun HabitEditorFields(
 @Composable
 private fun SectionTitle(text: String) {
   Text(text = text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+// The tag as typed, and the other habits' tags to pick with a tap.
+@Composable
+private fun TagField(
+  tag: String,
+  tags: List<String>,
+  onChange: (String) -> Unit,
+) {
+  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    PlugTextField(
+      value = tag,
+      onValueChange = onChange,
+      label = stringResource(R.string.habit_editor_tag),
+      placeholder = stringResource(R.string.habit_editor_tag_hint),
+      supportingText = stringResource(R.string.habit_editor_tag_description),
+    )
+    val others = tags.filterNot { it == tag.trim() }
+    if (others.isNotEmpty()) {
+      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        others.forEach { other ->
+          SuggestionChip(
+            onClick = { onChange(other) },
+            label = { Text(text = other) },
+            colors = SuggestionChipDefaults.suggestionChipColors(labelColor = MaterialTheme.colorScheme.onSurface),
+          )
+        }
+      }
+    }
+  }
 }
 
 // Loop's palette, as round swatches; the one picked has a tick.

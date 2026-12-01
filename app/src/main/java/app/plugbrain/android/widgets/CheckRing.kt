@@ -8,15 +8,17 @@ import android.graphics.Path
 import android.graphics.RectF
 import androidx.core.graphics.createBitmap
 
-// Proportions to the picture's size.
-private const val RING_WIDTH = 0.1f
-private const val DISC_RADIUS = 0.28f
-private const val TICK_WIDTH = 0.07f
-private const val OUTLINE_WIDTH = 0.04f
+// Proportions to the picture's size, shared with the habit tiles of the Today screen.
+internal const val RING_WIDTH = 0.1f
+internal const val DISC_RADIUS = 0.28f
+internal const val TICK_WIDTH = 0.07f
+internal const val OUTLINE_WIDTH = 0.04f
 
 // The tick's points, as fractions of the disc's radius from its center.
-private val TickPoints = listOf(-0.45f to 0.02f, -0.12f to 0.35f, 0.48f to -0.3f)
-private const val TRACK_ALPHA = 64
+internal val TickPoints = listOf(-0.45f to 0.02f, -0.12f to 0.35f, 0.48f to -0.3f)
+
+/** The ring's track and an empty disc: the habit's color, faint. */
+internal const val TRACK_ALPHA = 64
 private const val FULL_TURN = 360f
 private const val TOP = -90f
 

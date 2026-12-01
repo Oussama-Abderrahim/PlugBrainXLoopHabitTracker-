@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.TaskAlt
+import androidx.compose.material.icons.rounded.Today
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.plugbrain.android.R
 
@@ -12,6 +13,7 @@ enum class HomeTab(
   @StringRes val label: Int,
   val icon: ImageVector,
 ) {
-  Limits(R.string.tab_limits, Icons.Rounded.HourglassBottom),
+  Today(R.string.tab_today, Icons.Rounded.Today),
   Habits(R.string.tab_habits, Icons.Rounded.TaskAlt),
+  Limits(R.string.tab_limits, Icons.Rounded.HourglassBottom),
 }

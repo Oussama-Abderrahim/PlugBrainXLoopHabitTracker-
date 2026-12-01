@@ -13,7 +13,8 @@ import org.junit.Test
 import java.time.LocalTime
 
 class HabitFormTest {
-    private val duha = LoopHabit(name = "🛐 نافلة الضحى", type = LoopHabit.Type.YES_NO, color = "#F57C00", id = "habit:duha")
+    private val duha =
+        LoopHabit(name = "🛐 نافلة الضحى", type = LoopHabit.Type.YES_NO, color = "#F57C00", category = "Nawafil", id = "habit:duha")
 
     @Test
     fun `a counter needs a name, a phrase and a count from 1 to 10000`() {
@@ -50,6 +51,7 @@ class HabitFormTest {
         val form = HabitForm.of(duha, setup)
 
         assertEquals("habit:duha", form.id)
+        assertEquals("Nawafil", form.tag)
         assertEquals("#F57C00", form.color)
         assertEquals("33", form.target)
         assertEquals(setup, form.setup())

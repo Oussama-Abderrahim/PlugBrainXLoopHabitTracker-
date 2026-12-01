@@ -66,6 +66,21 @@ class HabitsViewModelTest {
     }
 
     @Test
+    fun `a tap on a habit's tile ticks today, and a second one unticks it`() {
+        runBlocking {
+            repository.update { Tracker(listOf(fajr, wird)) }
+            viewModel.today.awaitMatching { it?.totalCount == 2 }
+
+            viewModel.flipToday(fajr.id)
+            viewModel.today.awaitMatching { it?.doneCount == 1 }
+            viewModel.flipToday(fajr.id)
+
+            viewModel.today.awaitMatching { it?.doneCount == 0 }
+            assertEquals(Checkmark.NO, repository.current().value(fajr.id, today))
+        }
+    }
+
+    @Test
     fun `importing Loop's export adds its habits, keeps the ones made here, and says how many came in`() {
         runBlocking {
             val mine = LoopHabit(name = "Mine", type = LoopHabit.Type.YES_NO, position = 1, id = "habit:mine")
