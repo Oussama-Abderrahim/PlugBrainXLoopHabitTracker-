@@ -8,6 +8,11 @@ is in [brain-enforcer.md](brain-enforcer.md), how to work on it in [development.
 
 - **Personal, not published.** Fine-tuned to one person's habits, apps and phone (a Xiaomi). No
   releases, no store listing, no support. The README says so.
+- **Icon: D+G, a brain inside the habit ring** (night navy, cyan, a gold spark), picked from two
+  rounds of directions on the "Brain Enforcer icon directions" design canvas. The ring is the one
+  the app's tiles and widgets draw. Vectors in `app/src/main/res/drawable/ic_launcher*.xml`, with a
+  line-art monochrome version for themed icons; `assets/readme/brain-enforcer/icon.png` for the
+  README.
 - **Name: Brain Enforcer** (picked over Habit Enforcer, Scroll Toll and Deeds Before Feeds). On the
   phone and in the README; PlugBrain is credited under the name and in About. The package id stays
   `app.plugbrain.android`, so it installs over earlier builds.

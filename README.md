@@ -1,6 +1,8 @@
 <div align="center">
 
-# Brain Enforcer 🧠
+<img src="assets/readme/brain-enforcer/icon.png" alt="Brain Enforcer's icon: a brain inside a habit ring, three quarters full, with a gold spark where it ends" width="112" />
+
+# Brain Enforcer
 
 <sub>Built on <a href="https://github.com/msbelaid/PlugBrain"><b>PlugBrain</b></a> by <a href="https://github.com/msbelaid">msbelaid</a> and its contributors. Habits from <a href="https://github.com/iSoron/uhabits"><b>Loop Habit Tracker</b></a>.</sub>
 

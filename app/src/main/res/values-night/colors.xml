@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="icon_primary">#20DFD9</color>
-    <color name="icon_secondary">#001824</color>
-    <color name="icon_tertiary">#0D7777</color>
-    <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="icon_background">#000000</color>
     <color name="widget_surface">#1E3131</color>
     <color name="widget_on_surface">#E5FFFF</color>
     <color name="widget_on_surface_variant">#A6B2B2</color>

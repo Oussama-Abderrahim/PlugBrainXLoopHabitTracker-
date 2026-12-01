@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="icon_primary">#004852</color>
-    <color name="icon_secondary">#20DFD9</color>
-    <color name="icon_tertiary">#ADFEFD</color>
-    <color name="black">#FF000000</color>
+    <!-- The launcher icon, the same in light and dark: night navy, the ring's track, cyan, gold. -->
+    <color name="icon_track">#2B3E57</color>
+    <color name="icon_ring">#20DFD9</color>
+    <color name="icon_spark">#F2B935</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="icon_background">#FFFFFF</color>
+    <color name="icon_background">#13243A</color>
     <!-- Home-screen widgets: the theme's surface, text and primary colors. -->
     <color name="widget_surface">#FFFFFF</color>
     <color name="widget_on_surface">#001414</color>
