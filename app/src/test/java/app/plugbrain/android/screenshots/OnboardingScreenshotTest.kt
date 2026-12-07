@@ -12,8 +12,6 @@ import app.plugbrain.android.ui.onboarding.AppsStep
 import app.plugbrain.android.ui.onboarding.OnboardingPermission
 import app.plugbrain.android.ui.onboarding.PermissionExplainerSheet
 import app.plugbrain.android.ui.onboarding.PermissionsStep
-import app.plugbrain.android.ui.onboarding.PreferencesStep
-import app.plugbrain.android.ui.onboarding.presentation.DifficultyPreset
 import app.plugbrain.android.ui.selectapps.presentation.InstalledAppsState
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 import org.junit.Rule
@@ -94,20 +92,6 @@ class OnboardingScreenshotTest {
         }
     }
 
-    @Test
-    fun preferencesStepTest() {
-        paparazzi.snapshotWithLargeFont {
-            themed { preferencesStep() }
-        }
-    }
-
-    @Test
-    fun preferencesStepDarkTest() {
-        paparazzi.snapshot {
-            themed(darkTheme = true) { preferencesStep() }
-        }
-    }
-
     @Composable
     private fun themed(
         darkTheme: Boolean = false,
@@ -157,18 +141,6 @@ class OnboardingScreenshotTest {
             onQueryChange = {},
             onAppCheckedChange = { _, _ -> },
             onBlockApps = {},
-            onSkip = {},
-        )
-    }
-
-    @Composable
-    private fun preferencesStep() {
-        PreferencesStep(
-            blockInterval = 5,
-            difficulty = DifficultyPreset.Beginner,
-            onBlockIntervalSelect = {},
-            onDifficultySelect = {},
-            onFinish = {},
             onSkip = {},
         )
     }

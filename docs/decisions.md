@@ -33,10 +33,12 @@ is in [brain-enforcer.md](brain-enforcer.md), how to work on it in [development.
 
 | Decision | Why |
 | --- | --- |
-| Habits replace math at the gate; math only when no habit can be asked | The point of the fork: friction that builds a habit |
+| Habits replace math at the gate; the math challenge is removed (2026-12-07) | The point of the fork: friction that builds a habit |
+| A habit done today is **never asked again** that day, at the gate or by Another habit, earning ahead included | "Don't show a habit already done" |
+| With **no habit left** to ask, the gate offers only banked time or Leave; with an empty bank the app stays closed until a time slot opens or the day starts over | No math fallback, and no free unlock either |
 | The gate asks for **counters** only ("do a habit now") | They can be done on the spot. Habits done away from the phone (a prayer, the wird) earn time through ticks instead |
-| **Another habit** switches to the next askable one, not done today first, keeping progress | "Once something is ticked, show something else" |
-| Levels: each unlock +1, time away −1; same-level habits at random, pending first | Heavy use asks for longer habits |
+| **Another habit** switches to the next askable one not done today, keeping progress | "Once something is ticked, show something else" |
+| **No levels**: habits not done today at random, open time slots first (levels, the minimum difficulty and the block interval removed 2026-12-07) | "Levels don't make sense anymore now with custom habits" |
 | The unlock minutes no longer halve with each unlock | Replaced by the time bank |
 
 ## Time and money: limits, the time bank, the day
@@ -58,7 +60,7 @@ is in [brain-enforcer.md](brain-enforcer.md), how to work on it in [development.
 | --- | --- |
 | Two kinds: **counter** (done here) and **done, then ticked**; "timed" is an optional time of day on either | The three types the user described, generalized |
 | **Every habit has a reward** (0–60 min, default 10); imported habits earn 10 until edited | "We get a reward from each habit if done, regardless of the type" |
-| The four counted adhkar are presets (10/10/15/15 min, levels 0/0/1/1) until edited; a new install starts with them | The first gate habits |
+| The four counted adhkar are presets (10/10/15/15 min) until edited; a new install starts with them | The first gate habits |
 | Full CRUD in the app; ids are stable (`loop:` + Loop name, or `habit:` + random), so a rename keeps history and widgets | "A proper CRUD of the habits" |
 | **Tags** group habits in rows; stored as Loop's category; untagged habits group by Loop color | Modeled on how the user lays out habit widgets on the home screen |
 | A Loop import **merges**: new habits and Loop's check marks come in, edits made here stay | Re-importing must not wipe the setup |
@@ -120,8 +122,8 @@ it's detected (or when I open the app, up to 2 times per day in the morning and 
   blocking needs attention. Five tiles a row, three with a large font.
 - **Habits** tab: the Loop-style history list (last 4 days) with New habit and Import; a tap on a
   habit's name opens its page.
-- **Limits** tab: the two cards, daily limits, and setup (blocked apps, minimum difficulty, day
-  start).
+- **Limits** tab: the two cards, daily limits, and setup (blocked apps, day start, reminders,
+  your data).
 - **Widgets**: a 1×1 habit tile (tap ticks or clears today, a dot for its health, a ✗ once missed), a 2×2 habit
   health (today's musts done, the habits that need you, the Brain's level) and a 2×1 time bank,
   plain RemoteViews.
@@ -131,7 +133,6 @@ it's detected (or when I open the app, up to 2 times per day in the morning and 
 - **Unblocking an app frees it at once**, which gets around the next-day lock. Make removing an app
   from the blocked list wait for tomorrow too? The catch: an app removed by mistake stays blocked
   until then. Not answered yet.
-- **Old math wording** in onboarding and accessibility texts. Rewrite for habits? Not answered yet.
 - **`master` or `main`.** The default branch is `master`; renaming it is a GitHub setting.
 
 ## Repository

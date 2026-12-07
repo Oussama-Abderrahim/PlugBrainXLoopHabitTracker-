@@ -22,28 +22,14 @@
     <string name="usage_short_minutes">%1$d分</string>
     <string name="usage_short_less_than_minute">1分未満</string>
     <string name="challenge_title">少しペースを落とそう</string>
-    <string name="challenge_answer_placeholder">答えを入力</string>
-    <string name="challenge_check_answer">答えをチェック</string>
     <string name="challenge_leave_app">アプリを閉じる</string>
-    <string name="challenge_paste_warning">貼り付けは無効です</string>
-    <string name="challenge_correct_answer">正解</string>
     <string name="challenge_stay_focused">集中を続ける</string>
     <string name="challenge_unlock_app">%d分間アプリのロックを解除</string>
-    <plurals name="challenge_unlock_message">
-        <item quantity="other">アプリのロックを%d分間解除するか、アプリを閉じて集中を続けることができます。</item>
-    </plurals>
 
     <string name="welcome_title">頭のスイッチを入れ直そう。</string>
     <string name="welcome_feature_one_title">集中力を取り戻す</string>
     <string name="welcome_feature_one_description">気が散るアプリに使う時間を減らしましょう。</string>
-    <string name="welcome_feature_two_title">チャレンジで解除</string>
-    <string name="welcome_feature_two_description">簡単な計算問題を解くと、アプリを使い続けられます。</string>
-    <string name="welcome_feature_three_title">使うほど難しくなる</string>
-    <string name="welcome_feature_three_description">スクロールを続けるほど、問題が難しくなります。</string>
     <string name="welcome_cta_title">はじめる</string>
-    <string name="calculator_dialog_title">電卓なしで解いてみませんか？</string>
-    <string name="calculator_dialog_back_to_challenge">チャレンジに戻る</string>
-    <string name="calculator_dialog_use_calculator">電卓を使う</string>
     <string name="onboarding_skip">スキップ</string>
     <string name="onboarding_permissions_title">セットアップしましょう</string>
     <string name="onboarding_permissions_subtitle">Brain Enforcer が正しく動作するには、次の権限が必要です。</string>
@@ -58,10 +44,8 @@
     <string name="onboarding_battery_title">電池の最適化（任意）</string>
     <string name="onboarding_battery_description">端末が電池を節約しようとしても、Brain Enforcer が安定して動作し続けるようにします。</string>
     <string name="onboarding_sheet_cta">わかりました</string>
-    <string name="onboarding_accessibility_disclosure">Brain Enforcer はユーザー補助サービスを使って、どのアプリが開いているかを確認します。ブロックすると決めたアプリを開くと、Brain Enforcer が先に計算問題を表示します。チャレンジ中に電卓を開くと、自分で解くよう Brain Enforcer がお知らせすることがあります。\n\nBrain Enforcer が読み取るのはアプリの名前だけです。画面の内容や入力した文字は読み取らず、データが端末の外に送られることはありません。</string>
     <string name="onboarding_accessibility_accept">同意して続行</string>
     <string name="onboarding_accessibility_decline">後で</string>
-    <string name="accessibility_service_description">ブロックすると決めたアプリを開いたことを検出し、Brain Enforcer が計算問題を表示できるようにします。読み取るのはアプリの名前だけです。</string>
     <string name="onboarding_sheet_find_app">まず、アプリの一覧から Brain Enforcer を探して選択します。</string>
     <string name="onboarding_usage_access_sheet_title">使用状況へのアクセスをオンにする</string>
     <string name="onboarding_usage_access_sheet_switch">使用状況へのアクセスを許可</string>
@@ -77,26 +61,11 @@
     <string name="onboarding_apps_search">検索</string>
     <string name="onboarding_apps_clear_search">検索をクリア</string>
     <string name="onboarding_apps_cta">アプリをブロック</string>
-    <string name="onboarding_preferences_title">好みに合わせて設定しよう</string>
-    <string name="onboarding_preferences_interval">どのくらいの頻度でブロックしますか？</string>
-    <plurals name="onboarding_preferences_interval_option">
-        <item quantity="other">%d分ごと</item>
-    </plurals>
-    <string name="onboarding_preferences_difficulty">チャレンジの初期難易度</string>
-    <string name="onboarding_difficulty_beginner">初級</string>
-    <string name="onboarding_difficulty_beginner_description">簡単な足し算と引き算。</string>
-    <string name="onboarding_difficulty_intermediate">中級</string>
-    <string name="onboarding_difficulty_intermediate_description">掛け算と穴埋め問題。</string>
-    <string name="onboarding_difficulty_expert">上級</string>
-    <string name="onboarding_difficulty_expert_description">複数桁の掛け算。</string>
-    <string name="onboarding_preferences_cta">セットアップを完了</string>
     <string name="dashboard_active">Brain Enforcer 作動中</string>
     <string name="dashboard_minutes_short">%d分</string>
-    <string name="dashboard_next_challenge_level">次のチャレンジ：レベル %1$d / %2$d</string>
     <string name="dashboard_apps_locked">アプリをロック中</string>
     <string name="dashboard_away">%s離れています</string>
     <string name="dashboard_hours_minutes_short">%1$d時間%2$d分</string>
-    <string name="dashboard_unlock_level">ロックを解除するには、レベル %d のチャレンジを解いてください。離れている時間が長いほど簡単になります。</string>
     <string name="dashboard_paused">Brain Enforcer は一時停止中です</string>
     <string name="dashboard_paused_accessibility">ユーザー補助サービスがオフになったため、Brain Enforcer はアプリをブロックできません。</string>
     <string name="dashboard_paused_usage_access">使用状況へのアクセスがオフになったため、Brain Enforcer はアプリをブロックするタイミングがわかりません。</string>
@@ -113,12 +82,6 @@
     <plurals name="dashboard_blocked_apps_count">
         <item quantity="other">%d個のアプリをブロック中</item>
     </plurals>
-    <string name="dashboard_min_difficulty">最低難易度</string>
-    <string name="dashboard_min_difficulty_preset">%1$s · レベル %2$d</string>
-    <string name="dashboard_min_difficulty_level">レベル %d</string>
-    <string name="min_difficulty_sheet_description">チャレンジはこのレベルから始まり、ブロック中のアプリを長く使うほど難しくなります。</string>
-    <string name="min_difficulty_sheet_example">例</string>
-    <string name="min_difficulty_sheet_save">保存</string>
     <string name="dashboard_battery_title">バックグラウンドで実行</string>
     <string name="dashboard_battery_description">電池を節約するために Android が Brain Enforcer を終了しないようにします。</string>
     <string name="about_open">Brain Enforcerについて</string>

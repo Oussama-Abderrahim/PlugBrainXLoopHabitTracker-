@@ -23,7 +23,6 @@ rootProject.name = "PlugBrain"
 include(":app")
 include(":appusage")
 include(":designsystem")
-include(":challenges")
 include(":habits")
 include(":datastore")
 include(":blocking")

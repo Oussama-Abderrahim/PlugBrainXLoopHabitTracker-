@@ -27,7 +27,7 @@ class TodayScreenScreenshotTest {
             deviceConfig = DeviceConfig.PIXEL_5,
         )
 
-    private val active = DashboardStatus.Active(usedMinutes = 22, allowedMinutes = 60, nextChallengeLevel = 4, maxChallengeLevel = 15)
+    private val active = DashboardStatus.Active(usedMinutes = 22, allowedMinutes = 60)
 
     private fun group(
         tag: String,
@@ -190,7 +190,7 @@ class TodayScreenScreenshotTest {
     ) {
         PlugBrainTheme(dynamicColor = false, darkTheme = darkTheme) {
             TodayScreen(
-                state = MainScreenState(status = status, bankedMinutes = 25, blockInterval = 15, minDifficulty = 0),
+                state = MainScreenState(status = status, bankedMinutes = 25),
                 habits = habits,
                 onToggle = {},
                 onOpen = {},

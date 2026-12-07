@@ -25,28 +25,13 @@
     <string name="usage_short_minutes">%1$d min</string>
     <string name="usage_short_less_than_minute">&lt;1 min</string>
     <string name="challenge_title">Ta det med ro</string>
-    <string name="challenge_answer_placeholder">Skriv svaret ditt</string>
-    <string name="challenge_check_answer">Sjekk svaret</string>
     <string name="challenge_leave_app">Gå ut av appen</string>
-    <string name="challenge_paste_warning">Ingen innliming</string>
-    <string name="challenge_correct_answer">Riktig svar</string>
     <string name="challenge_stay_focused">Hold fokus</string>
     <string name="challenge_unlock_app">Lås opp appen i %d min</string>
-    <plurals name="challenge_unlock_message">
-        <item quantity="one">Du kan låse opp appen i %d minutt, eller lukke den og holde fokus.</item>
-        <item quantity="other">Du kan låse opp appen i %d minutter, eller lukke den og holde fokus.</item>
-    </plurals>
     <string name="welcome_title">Skru på hjernen igjen.</string>
     <string name="welcome_feature_one_title">Ta tilbake fokuset</string>
     <string name="welcome_feature_one_description">Bruk mindre tid på apper som distraherer deg.</string>
-    <string name="welcome_feature_two_title">Lås opp med en utfordring</string>
-    <string name="welcome_feature_two_description">Løs en kjapp regneoppgave for å fortsette å bruke appen.</string>
-    <string name="welcome_feature_three_title">Vanskeligere jo lenger du blir</string>
-    <string name="welcome_feature_three_description">Utfordringene blir vanskeligere jo lenger du fortsetter å skrolle.</string>
     <string name="welcome_cta_title">Kom i gang</string>
-    <string name="calculator_dialog_title">Løse den uten kalkulator?</string>
-    <string name="calculator_dialog_back_to_challenge">Tilbake til utfordringen</string>
-    <string name="calculator_dialog_use_calculator">Bruk kalkulator</string>
 
     <string name="onboarding_skip">Hopp over</string>
     <string name="onboarding_permissions_title">La oss gjøre alt klart</string>
@@ -63,10 +48,8 @@
     <string name="onboarding_battery_description">Sørger for at Brain Enforcer kjører stabilt, selv når enheten prøver å spare batteri.</string>
 
     <string name="onboarding_sheet_cta">Skjønner</string>
-    <string name="onboarding_accessibility_disclosure">Brain Enforcer bruker tilgjengelighetstjenesten for å se hvilken app som er åpen. Når du åpner en app du har valgt å blokkere, viser Brain Enforcer en regneoppgave først. Hvis du åpner en kalkulator under en utfordring, kan Brain Enforcer minne deg på å løse den selv.\n\nBrain Enforcer leser bare navnet på appen. Den leser ikke det som står på skjermen eller det du skriver, og ingenting forlater telefonen din.</string>
     <string name="onboarding_accessibility_accept">Godta og fortsett</string>
     <string name="onboarding_accessibility_decline">Ikke nå</string>
-    <string name="accessibility_service_description">Ser når du åpner en app du har valgt å blokkere, slik at Brain Enforcer kan vise en regneoppgave. Bare navnet på appen leses.</string>
     <string name="onboarding_sheet_find_app">Først: finn og velg Brain Enforcer i listen over apper.</string>
     <string name="onboarding_usage_access_sheet_title">Slå på brukstilgang</string>
     <string name="onboarding_usage_access_sheet_switch">Tillat brukstilgang</string>
@@ -84,28 +67,12 @@
     <string name="onboarding_apps_clear_search">Tøm søket</string>
     <string name="onboarding_apps_cta">Blokker apper</string>
 
-    <string name="onboarding_preferences_title">Velg innstillingene dine</string>
-    <string name="onboarding_preferences_interval">Hvor ofte skal vi blokkere?</string>
-    <plurals name="onboarding_preferences_interval_option">
-        <item quantity="one">Hvert minutt</item>
-        <item quantity="other">Hvert %d. minutt</item>
-    </plurals>
-    <string name="onboarding_preferences_difficulty">Startnivå for utfordringene</string>
-    <string name="onboarding_difficulty_beginner">Nybegynner</string>
-    <string name="onboarding_difficulty_beginner_description">Enkle pluss- og minusstykker.</string>
-    <string name="onboarding_difficulty_intermediate">Middels</string>
-    <string name="onboarding_difficulty_intermediate_description">Gangestykker og tall som mangler.</string>
-    <string name="onboarding_difficulty_expert">Ekspert</string>
-    <string name="onboarding_difficulty_expert_description">Gangestykker med flere sifre.</string>
-    <string name="onboarding_preferences_cta">Fullfør oppsettet</string>
     <!-- Main screen (dashboard) -->
     <string name="dashboard_active">Brain Enforcer er på</string>
     <string name="dashboard_minutes_short">%d min</string>
-    <string name="dashboard_next_challenge_level">Neste utfordring: nivå %1$d av %2$d</string>
     <string name="dashboard_apps_locked">Apper låst</string>
     <string name="dashboard_away">Borte i %s</string>
     <string name="dashboard_hours_minutes_short">%1$d t %2$d min</string>
-    <string name="dashboard_unlock_level">Løs en utfordring på nivå %d for å låse opp. Jo lenger du holder deg unna, desto lettere blir den.</string>
     <string name="dashboard_paused">Brain Enforcer er satt på pause</string>
     <string name="dashboard_paused_accessibility">Tilgjengelighetstjenesten ble slått av, så Brain Enforcer kan ikke blokkere appene dine.</string>
     <string name="dashboard_paused_usage_access">Brukstilgangen ble slått av, så Brain Enforcer vet ikke når appene dine skal blokkeres.</string>
@@ -124,13 +91,7 @@
         <item quantity="one">%d blokkert app</item>
         <item quantity="other">%d blokkerte apper</item>
     </plurals>
-    <string name="dashboard_min_difficulty">Laveste nivå</string>
-    <string name="dashboard_min_difficulty_preset">%1$s · nivå %2$d</string>
-    <string name="dashboard_min_difficulty_level">Nivå %d</string>
     <!-- Challenges sheet -->
-    <string name="min_difficulty_sheet_description">Utfordringene starter på dette nivået og blir vanskeligere jo lenger du fortsetter å bruke de blokkerte appene.</string>
-    <string name="min_difficulty_sheet_example">For eksempel</string>
-    <string name="min_difficulty_sheet_save">Lagre</string>
     <string name="dashboard_battery_title">Kjør i bakgrunnen</string>
     <string name="dashboard_battery_description">Hindre Android i å lukke Brain Enforcer for å spare batteri.</string>
     <string name="about_open">Om Brain Enforcer</string>

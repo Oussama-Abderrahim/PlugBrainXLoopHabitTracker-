@@ -29,30 +29,14 @@
     <string name="usage_short_less_than_minute">&lt;1min</string>
 
     <string name="challenge_title">Ralentissons un peu</string>
-    <string name="challenge_answer_placeholder">Écris ta réponse</string>
-    <string name="challenge_check_answer">Vérifier la réponse</string>
     <string name="challenge_leave_app">Quitter l\'appli</string>
-    <string name="challenge_paste_warning">Pas de copier-coller</string>
-    <string name="challenge_correct_answer">Bonne réponse</string>
     <string name="challenge_stay_focused">Rester concentré</string>
     <string name="challenge_unlock_app">Débloquer l\'appli pendant %d min</string>
-    <plurals name="challenge_unlock_message">
-        <item quantity="one">Tu peux débloquer l\'appli pendant %d minute, ou la fermer et rester concentré.</item>
-        <item quantity="many">Tu peux débloquer l\'appli pendant %d minutes, ou la fermer et rester concentré.</item>
-        <item quantity="other">Tu peux débloquer l\'appli pendant %d minutes, ou la fermer et rester concentré.</item>
-    </plurals>
 
     <string name="welcome_title">Rebranche ton cerveau.</string>
     <string name="welcome_feature_one_title">Reprends le contrôle de ton attention</string>
     <string name="welcome_feature_one_description">Passe moins de temps sur les applis qui te distraient.</string>
-    <string name="welcome_feature_two_title">Un défi pour débloquer</string>
-    <string name="welcome_feature_two_description">Résous un petit défi de maths pour continuer à utiliser l\'appli.</string>
-    <string name="welcome_feature_three_title">Plus tu restes, plus c\'est dur</string>
-    <string name="welcome_feature_three_description">Les défis deviennent plus difficiles à mesure que tu continues à scroller.</string>
     <string name="welcome_cta_title">Commencer</string>
-    <string name="calculator_dialog_title">Tu le résous sans calculatrice ?</string>
-    <string name="calculator_dialog_back_to_challenge">Retour au défi</string>
-    <string name="calculator_dialog_use_calculator">Utiliser la calculatrice</string>
     <string name="onboarding_skip">Passer</string>
     <string name="onboarding_permissions_title">Passons à la configuration</string>
     <string name="onboarding_permissions_subtitle">Brain Enforcer a besoin des autorisations suivantes pour fonctionner correctement.</string>
@@ -67,10 +51,8 @@
     <string name="onboarding_battery_title">Optimisation de la batterie (facultatif)</string>
     <string name="onboarding_battery_description">Permet à Brain Enforcer de fonctionner sans interruption, même quand ton appareil essaie d\'économiser la batterie.</string>
     <string name="onboarding_sheet_cta">Compris</string>
-    <string name="onboarding_accessibility_disclosure">Brain Enforcer utilise le service d\'accessibilité pour savoir quelle appli est ouverte. Quand tu ouvres une appli que tu as choisi de bloquer, Brain Enforcer affiche d\'abord un défi de maths. Si tu ouvres une calculatrice pendant un défi, Brain Enforcer peut te rappeler de le résoudre toi-même.\n\nBrain Enforcer lit uniquement le nom de l\'appli. Il ne lit ni le contenu de ton écran ni ce que tu tapes, et aucune donnée ne quitte ton téléphone.</string>
     <string name="onboarding_accessibility_accept">Accepter et continuer</string>
     <string name="onboarding_accessibility_decline">Pas maintenant</string>
-    <string name="accessibility_service_description">Détecte quand tu ouvres une appli que tu as choisi de bloquer, pour que Brain Enforcer puisse afficher un défi de maths. Seul le nom de l\'appli est lu.</string>
     <string name="onboarding_sheet_find_app">D\'abord, trouve et sélectionne Brain Enforcer dans la liste des applis.</string>
     <string name="onboarding_usage_access_sheet_title">Active l\'accès aux données d\'utilisation</string>
     <string name="onboarding_usage_access_sheet_switch">Autoriser l\'accès aux données d\'utilisation</string>
@@ -86,29 +68,12 @@
     <string name="onboarding_apps_search">Rechercher</string>
     <string name="onboarding_apps_clear_search">Effacer la recherche</string>
     <string name="onboarding_apps_cta">Bloquer les applis</string>
-    <string name="onboarding_preferences_title">Choisis tes préférences</string>
-    <string name="onboarding_preferences_interval">À quelle fréquence bloquer ?</string>
     <!-- "one" also covers 0 in French, but intervals start at 1 minute. -->
-    <plurals name="onboarding_preferences_interval_option" tools:ignore="ImpliedQuantity">
-        <item quantity="one">Chaque minute</item>
-        <item quantity="many">Toutes les %d minutes</item>
-        <item quantity="other">Toutes les %d minutes</item>
-    </plurals>
-    <string name="onboarding_preferences_difficulty">Difficulté de départ</string>
-    <string name="onboarding_difficulty_beginner">Débutant</string>
-    <string name="onboarding_difficulty_beginner_description">Additions et soustractions simples.</string>
-    <string name="onboarding_difficulty_intermediate">Intermédiaire</string>
-    <string name="onboarding_difficulty_intermediate_description">Multiplications et nombres à trouver.</string>
-    <string name="onboarding_difficulty_expert">Expert</string>
-    <string name="onboarding_difficulty_expert_description">Multiplications à plusieurs chiffres.</string>
-    <string name="onboarding_preferences_cta">Terminer la configuration</string>
     <string name="dashboard_active">Brain Enforcer est activé</string>
     <string name="dashboard_minutes_short">%d min</string>
-    <string name="dashboard_next_challenge_level">Prochain défi : niveau %1$d sur %2$d</string>
     <string name="dashboard_apps_locked">Applis verrouillées</string>
     <string name="dashboard_away">Hors des applis depuis %s</string>
     <string name="dashboard_hours_minutes_short">%1$d h %2$d min</string>
-    <string name="dashboard_unlock_level">Résous un défi de niveau %d pour débloquer. Plus tu restes à l\'écart, plus il est facile.</string>
     <string name="dashboard_paused">Brain Enforcer est en pause</string>
     <string name="dashboard_paused_accessibility">Le service d\'accessibilité a été désactivé, Brain Enforcer ne peut donc plus bloquer tes applis.</string>
     <string name="dashboard_paused_usage_access">L\'accès aux données d\'utilisation a été désactivé, Brain Enforcer ne sait donc plus quand bloquer tes applis.</string>
@@ -131,12 +96,6 @@
     </plurals>
     <!-- "one" also covers 0 in French, but intervals start at 1 minute. -->
     <!-- "one" also covers 0 in French, but intervals start at 1 minute. -->
-    <string name="dashboard_min_difficulty">Difficulté minimale</string>
-    <string name="dashboard_min_difficulty_preset">%1$s · niveau %2$d</string>
-    <string name="dashboard_min_difficulty_level">Niveau %d</string>
-    <string name="min_difficulty_sheet_description">Les défis commencent à ce niveau et deviennent plus difficiles à mesure que tu continues à utiliser tes applis bloquées.</string>
-    <string name="min_difficulty_sheet_example">Par exemple</string>
-    <string name="min_difficulty_sheet_save">Enregistrer</string>
     <string name="dashboard_battery_title">Fonctionner en arrière-plan</string>
     <string name="dashboard_battery_description">Empêche Android de fermer Brain Enforcer pour économiser la batterie.</string>
     <string name="about_open">À propos de Brain Enforcer</string>

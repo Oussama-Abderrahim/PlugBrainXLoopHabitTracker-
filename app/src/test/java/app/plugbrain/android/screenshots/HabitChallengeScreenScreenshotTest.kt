@@ -35,7 +35,6 @@ class HabitChallengeScreenScreenshotTest {
         Habit(
             id = "istighfar",
             name = "📿 أستغفر الله العظيم",
-            level = 1,
             task = HabitTask.Counter(text = "أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه", target = 100),
         )
 

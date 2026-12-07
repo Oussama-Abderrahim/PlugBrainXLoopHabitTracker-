@@ -10,8 +10,6 @@ data class MainScreenState(
   val blockedApps: List<InstalledApp> = emptyList(),
   /** Today's use and limit of each blocked app, in the order of [blockedApps]. */
   val appsToday: List<AppToday> = emptyList(),
-  val blockInterval: Int,
-  val minDifficulty: Int,
   /** True while Android may stop PlugBrain in the background to save battery; granting it is optional. */
   val isBatteryOptimized: Boolean = false,
   /** True on a Xiaomi phone that won't let the gate open from the background. */
@@ -57,17 +55,16 @@ enum class RequiredPermission {
 sealed interface DashboardStatus {
   data class Paused(val missingPermission: RequiredPermission) : DashboardStatus
 
-  data class NothingToBlock(val blockInterval: Int) : DashboardStatus
+  /** [dailyLimit] is the minutes a day an app gets before the gate, by default. */
+  data class NothingToBlock(val dailyLimit: Int) : DashboardStatus
 
   /** [awayMinutes] is null when no blocked app was ever opened. */
-  data class AppsLocked(val awayMinutes: Long?, val challengeLevel: Int) : DashboardStatus
+  data class AppsLocked(val awayMinutes: Long?) : DashboardStatus
 
   /** Today, across the blocked apps: [usedMinutes] of the [allowedMinutes] their limits allow. */
   data class Active(
     val usedMinutes: Long,
     val allowedMinutes: Long,
-    val nextChallengeLevel: Int,
-    val maxChallengeLevel: Int,
   ) : DashboardStatus {
     val minutesLeft: Long get() = (allowedMinutes - usedMinutes).coerceAtLeast(0)
 
@@ -79,14 +76,11 @@ sealed interface DashboardStatus {
  * The first match wins: a missing permission, then no apps to block, then every app locked, then on.
  * The minutes add up today's use of every blocked app, each counted up to its allowance.
  */
-@Suppress("LongParameterList") // A pure mapping of the dashboard inputs, kept flat so tests can set each one.
 internal fun dashboardStatus(
   permissions: PermissionsState,
   appsToday: List<AppToday>,
   awayMinutes: Long?,
   dailyLimit: Int,
-  challengeLevel: Int,
-  maxChallengeLevel: Int,
 ): DashboardStatus {
   val missingPermission = when {
     !permissions.accessibilityPermission -> RequiredPermission.Accessibility
@@ -98,12 +92,10 @@ internal fun dashboardStatus(
   return when {
     missingPermission != null -> DashboardStatus.Paused(missingPermission)
     appsToday.isEmpty() -> DashboardStatus.NothingToBlock(dailyLimit)
-    appsToday.all { it.isLocked } -> DashboardStatus.AppsLocked(awayMinutes, challengeLevel)
+    appsToday.all { it.isLocked } -> DashboardStatus.AppsLocked(awayMinutes)
     else -> DashboardStatus.Active(
       usedMinutes = appsToday.sumOf { minOf(it.usedMinutes, it.allowedMinutes) },
       allowedMinutes = appsToday.sumOf { it.allowedMinutes },
-      nextChallengeLevel = challengeLevel,
-      maxChallengeLevel = maxChallengeLevel,
     )
   }
 }

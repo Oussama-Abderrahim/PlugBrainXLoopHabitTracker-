@@ -38,33 +38,14 @@
     <string name="usage_short_less_than_minute">&lt;1 د</string>
 
     <string name="challenge_title">لنتمهّل قليلًا</string>
-    <string name="challenge_answer_placeholder">اكتب إجابتك</string>
-    <string name="challenge_check_answer">تحقّق من الإجابة</string>
     <string name="challenge_leave_app">مغادرة التطبيق</string>
-    <string name="challenge_paste_warning">اللصق غير مسموح</string>
-    <string name="challenge_correct_answer">إجابة صحيحة</string>
     <string name="challenge_stay_focused">ابقَ مركّزًا</string>
     <string name="challenge_unlock_app">افتح التطبيق لمدة %d د</string>
-    <plurals name="challenge_unlock_message">
-        <item quantity="zero">يمكنك فتح التطبيق لمدة %d دقيقة، أو إغلاقه والبقاء مركّزًا.</item>
-        <item quantity="one">يمكنك فتح التطبيق لمدة دقيقة واحدة، أو إغلاقه والبقاء مركّزًا.</item>
-        <item quantity="two">يمكنك فتح التطبيق لمدة دقيقتين، أو إغلاقه والبقاء مركّزًا.</item>
-        <item quantity="few">يمكنك فتح التطبيق لمدة %d دقائق، أو إغلاقه والبقاء مركّزًا.</item>
-        <item quantity="many">يمكنك فتح التطبيق لمدة %d دقيقة، أو إغلاقه والبقاء مركّزًا.</item>
-        <item quantity="other">يمكنك فتح التطبيق لمدة %d دقيقة، أو إغلاقه والبقاء مركّزًا.</item>
-    </plurals>
 
     <string name="welcome_title">شغّل عقلك من جديد.</string>
     <string name="welcome_feature_one_title">ركّز انتباهك</string>
     <string name="welcome_feature_one_description">اقضِ وقتًا أقل في التطبيقات التي تشتّت انتباهك.</string>
-    <string name="welcome_feature_two_title">افتح القفل بتحدٍّ</string>
-    <string name="welcome_feature_two_description">حُلّ تحديًا رياضيًا قصيرًا لتواصل استخدام التطبيق.</string>
-    <string name="welcome_feature_three_title">كلما أطلت البقاء، زادت الصعوبة</string>
-    <string name="welcome_feature_three_description">تزداد صعوبة التحديات كلما واصلت التمرير.</string>
     <string name="welcome_cta_title">لنبدأ</string>
-    <string name="calculator_dialog_title">هل تحلّها بدون آلة حاسبة؟</string>
-    <string name="calculator_dialog_back_to_challenge">العودة إلى التحدي</string>
-    <string name="calculator_dialog_use_calculator">استخدام الآلة الحاسبة</string>
     <string name="onboarding_skip">تخطٍّ</string>
     <string name="onboarding_permissions_title">لنُجهّز كل شيء</string>
     <string name="onboarding_permissions_subtitle">يحتاج Brain Enforcer إلى الأذونات التالية ليعمل بشكل صحيح.</string>
@@ -79,10 +60,8 @@
     <string name="onboarding_battery_title">تحسين البطارية (اختياري)</string>
     <string name="onboarding_battery_description">يضمن بقاء Brain Enforcer قيد التشغيل دون انقطاع، حتى عندما يحاول جهازك توفير البطارية.</string>
     <string name="onboarding_sheet_cta">فهمت</string>
-    <string name="onboarding_accessibility_disclosure">يستخدم Brain Enforcer خدمة تسهيل الاستخدام لمعرفة التطبيق المفتوح. عندما تفتح تطبيقًا اخترت حظره، يعرض Brain Enforcer تحديًا رياضيًا أولًا. وإذا فتحت آلة حاسبة أثناء تحدٍّ، قد يذكّرك Brain Enforcer بحلّه بنفسك.\n\nيقرأ Brain Enforcer اسم التطبيق فقط. لا يقرأ ما يظهر على شاشتك ولا ما تكتبه، ولا تخرج أي بيانات من هاتفك.</string>
     <string name="onboarding_accessibility_accept">قبول ومتابعة</string>
     <string name="onboarding_accessibility_decline">ليس الآن</string>
-    <string name="accessibility_service_description">يكتشف متى تفتح تطبيقًا اخترت حظره حتى يتمكن Brain Enforcer من عرض تحدٍّ رياضي. لا يُقرأ سوى اسم التطبيق.</string>
     <string name="onboarding_sheet_find_app">أولًا، ابحث عن Brain Enforcer في قائمة التطبيقات واختره.</string>
     <string name="onboarding_usage_access_sheet_title">فعّل الوصول إلى بيانات الاستخدام</string>
     <string name="onboarding_usage_access_sheet_switch">السماح بالوصول إلى بيانات الاستخدام</string>
@@ -98,31 +77,11 @@
     <string name="onboarding_apps_search">بحث</string>
     <string name="onboarding_apps_clear_search">مسح البحث</string>
     <string name="onboarding_apps_cta">حظر التطبيقات</string>
-    <string name="onboarding_preferences_title">اضبط تفضيلاتك</string>
-    <string name="onboarding_preferences_interval">كم مرة نحظر التطبيقات؟</string>
-    <plurals name="onboarding_preferences_interval_option">
-        <item quantity="zero">كل %d دقيقة</item>
-        <item quantity="one">كل دقيقة</item>
-        <item quantity="two">كل دقيقتين</item>
-        <item quantity="few">كل %d دقائق</item>
-        <item quantity="many">كل %d دقيقة</item>
-        <item quantity="other">كل %d دقيقة</item>
-    </plurals>
-    <string name="onboarding_preferences_difficulty">صعوبة التحديات في البداية</string>
-    <string name="onboarding_difficulty_beginner">مبتدئ</string>
-    <string name="onboarding_difficulty_beginner_description">عمليات جمع وطرح بسيطة.</string>
-    <string name="onboarding_difficulty_intermediate">متوسط</string>
-    <string name="onboarding_difficulty_intermediate_description">ضرب وإيجاد العدد الناقص.</string>
-    <string name="onboarding_difficulty_expert">خبير</string>
-    <string name="onboarding_difficulty_expert_description">ضرب أعداد من عدة أرقام.</string>
-    <string name="onboarding_preferences_cta">إنهاء الإعداد</string>
     <string name="dashboard_active">Brain Enforcer يعمل</string>
     <string name="dashboard_minutes_short">%d د</string>
-    <string name="dashboard_next_challenge_level">التحدي التالي: المستوى %1$d من %2$d</string>
     <string name="dashboard_apps_locked">التطبيقات مقفلة</string>
     <string name="dashboard_away">ابتعدت منذ %s</string>
     <string name="dashboard_hours_minutes_short">%1$d س %2$d د</string>
-    <string name="dashboard_unlock_level">حُلّ تحديًا من المستوى %d لفتح القفل. كلما طالت مدة ابتعادك، أصبح التحدي أسهل.</string>
     <string name="dashboard_paused">Brain Enforcer متوقف مؤقتًا</string>
     <string name="dashboard_paused_accessibility">تم إيقاف خدمة تسهيل الاستخدام، لذا لا يستطيع Brain Enforcer حظر تطبيقاتك.</string>
     <string name="dashboard_paused_usage_access">تم إيقاف الوصول إلى بيانات الاستخدام، لذا لا يعرف Brain Enforcer متى يحظر تطبيقاتك.</string>
@@ -149,12 +108,6 @@
         <item quantity="many">%d تطبيقًا محظورًا</item>
         <item quantity="other">%d تطبيق محظور</item>
     </plurals>
-    <string name="dashboard_min_difficulty">الحد الأدنى للصعوبة</string>
-    <string name="dashboard_min_difficulty_preset">%1$s · المستوى %2$d</string>
-    <string name="dashboard_min_difficulty_level">المستوى %d</string>
-    <string name="min_difficulty_sheet_description">تبدأ التحديات من هذا المستوى وتزداد صعوبة كلما واصلت استخدام تطبيقاتك المحظورة.</string>
-    <string name="min_difficulty_sheet_example">على سبيل المثال</string>
-    <string name="min_difficulty_sheet_save">حفظ</string>
     <string name="dashboard_battery_title">التشغيل في الخلفية</string>
     <string name="dashboard_battery_description">امنع Android من إغلاق Brain Enforcer لتوفير البطارية.</string>
     <string name="about_open">حول Brain Enforcer</string>

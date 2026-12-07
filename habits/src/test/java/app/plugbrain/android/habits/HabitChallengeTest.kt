@@ -11,42 +11,18 @@ class HabitChallengeTest {
         Habit(
             id = "istighfar",
             name = "استغفار",
-            level = 2,
             task = HabitTask.Counter(text = "أستغفر الله", target = 100),
         )
 
     @Test
-    fun theChallengeShowsTheHabitAtItsLevel() {
-        val challenge = HabitChallenge(istighfar)
-
-        assertEquals(2, challenge.difficultyLevel)
-        assertEquals("استغفار", challenge.string())
-    }
-
-    @Test
-    fun anUnfinishedRoundResumesWhereItWasLeft() {
+    fun anUnfinishedCounterResumesWhereItWasLeft() {
         assertEquals(60, HabitChallenge(istighfar, doneToday = 60).startProgress().count)
     }
 
     @Test
-    fun aFinishedRoundStartsOver() {
-        assertEquals(0, HabitChallenge(istighfar, doneToday = 100).startProgress().count)
-        assertEquals(60, HabitChallenge(istighfar, doneToday = 160).startProgress().count)
-    }
-
-    @Test
-    fun todaysTotalKeepsTheFinishedRounds() {
-        val challenge = HabitChallenge(istighfar, doneToday = 160)
-        val progress = challenge.startProgress().copy(count = 75)
-
-        assertEquals(175, challenge.doneTodayWith(progress))
-    }
-
-    @Test
-    fun todaysTotalStartsFromTheSavedProgress() {
-        val challenge = HabitChallenge(istighfar, doneToday = 40)
-
-        assertEquals(41, challenge.doneTodayWith(challenge.startProgress().step()))
+    fun aCounterStartsAtZeroWhenNotStarted() {
+        assertEquals(0, HabitChallenge(istighfar).startProgress().count)
+        assertEquals(100, HabitChallenge(istighfar).startProgress().target)
     }
 
     @Test
@@ -55,16 +31,12 @@ class HabitChallengeTest {
     }
 
     @Test
-    fun confirmationsAreOneStepAndNotRepeated() {
-        val dhuhr = Habit(id = "dhuhr", name = "الظهر", level = 1, task = HabitTask.Confirm(text = "الظهر"))
+    fun aHabitIsPendingUntilItsTargetIsReached() {
+        val dhuhr = Habit(id = "dhuhr", name = "الظهر", task = HabitTask.Confirm(text = "الظهر"))
 
-        assertTrue(dhuhr.isAskable(doneToday = 0))
-        assertFalse(dhuhr.isAskable(doneToday = 1))
-    }
-
-    @Test
-    fun countersStayAskableOnceDone() {
-        assertTrue(istighfar.isAskable(doneToday = 100))
+        assertTrue(dhuhr.isPending(doneToday = 0))
+        assertFalse(dhuhr.isPending(doneToday = 1))
+        assertTrue(istighfar.isPending(doneToday = 99))
         assertFalse(istighfar.isPending(doneToday = 100))
     }
 }

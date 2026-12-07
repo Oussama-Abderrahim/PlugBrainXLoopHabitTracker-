@@ -5,7 +5,6 @@ import androidx.datastore.preferences.core.Preferences
 import app.plugbrain.android.appsusage.AppsUsageStats
 import app.plugbrain.android.appsusage.DayUsage
 import app.plugbrain.android.datastore.getClosedDay
-import app.plugbrain.android.datastore.getProgressiveDifficulty
 import app.plugbrain.android.datastore.getTimeBank
 import app.plugbrain.android.datastore.setClosedDay
 import app.plugbrain.android.habits.journal.JournalEntry
@@ -59,7 +58,6 @@ class DayClose(
       }
       if (isYesterday) {
         dataStore.getTimeBank().first()?.takeIf { it.day == day }?.let { add(entry(JournalEvent.BANK_END, it.minutes.toLong())) }
-        add(entry(JournalEvent.GATE_DIFFICULTY_END, dataStore.getProgressiveDifficulty().first().toLong()))
       }
     }
   }

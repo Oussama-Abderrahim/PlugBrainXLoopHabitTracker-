@@ -5,7 +5,6 @@ enum class OnboardingStep {
   Welcome,
   Permissions,
   Apps,
-  Preferences,
   ;
 
   /** Position in the progress bar, from 1 for the first step after Welcome. */
@@ -19,18 +18,3 @@ enum class OnboardingStep {
     val progressSteps: Int = entries.size - 1
   }
 }
-
-/** Starting difficulty choices, mapped to the challenges' minimal difficulty level (0 to 15). */
-enum class DifficultyPreset(val minimalDifficulty: Int) {
-  Beginner(0),
-  Intermediate(5),
-  Expert(10),
-  ;
-
-  companion object {
-    fun fromMinimalDifficulty(level: Int): DifficultyPreset? = entries.firstOrNull { it.minimalDifficulty == level }
-  }
-}
-
-/** Block interval choices offered during onboarding, in minutes. */
-val OnboardingBlockIntervals = listOf(1, 2, 5)

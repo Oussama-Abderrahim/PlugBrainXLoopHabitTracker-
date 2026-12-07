@@ -40,7 +40,7 @@ class MainScreenScreenshotTest {
     @Test
     fun appsLockedTest() {
         paparazzi.snapshotWithLargeFont {
-            mainScreen(status = DashboardStatus.AppsLocked(awayMinutes = 6, challengeLevel = 5))
+            mainScreen(status = DashboardStatus.AppsLocked(awayMinutes = 6))
         }
     }
 
@@ -61,7 +61,7 @@ class MainScreenScreenshotTest {
     @Test
     fun nothingToBlockTest() {
         paparazzi.snapshotWithLargeFont {
-            mainScreen(status = DashboardStatus.NothingToBlock(blockInterval = 15), appCount = 0)
+            mainScreen(status = DashboardStatus.NothingToBlock(dailyLimit = 15), appCount = 0)
         }
     }
 
@@ -79,8 +79,6 @@ class MainScreenScreenshotTest {
         DashboardStatus.Active(
             usedMinutes = 22,
             allowedMinutes = 60,
-            nextChallengeLevel = 4,
-            maxChallengeLevel = 15,
         )
 
     // Three apps under, at and past their limit with an unlock, like a real day.
@@ -123,13 +121,10 @@ class MainScreenScreenshotTest {
                             },
                         appsToday = if (status is DashboardStatus.Active) appsToday(appCount) else emptyList(),
                         bankedMinutes = 25,
-                        blockInterval = 15,
-                        minDifficulty = 0,
                         isBatteryOptimized = isBatteryOptimized,
                     ),
                 onAppsClick = {},
                 onAppLimitClick = {},
-                onMinDifficultyClick = {},
                 onBatteryOptimizationClick = {},
                 onTurnBackOn = {},
                 onAboutClick = {},

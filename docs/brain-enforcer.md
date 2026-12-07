@@ -85,7 +85,8 @@ by all apps, whether it was done at a gate or ahead of time:
   sheet says so ("10 minutes paid back what the bank owed. 5 minutes banked.") and unlocks the app
   only with what's left; with nothing left, only **Stay focused** remains.
 
-Math, which only comes up when no habit is left, is worth 5 min. `TimeBank` in `:blocking` holds the
+When every habit that can be asked now is done today, only banked time opens the app (see
+[How a block plays out](#how-a-block-plays-out)). `TimeBank` in `:blocking` holds the
 rules (balance, deposit, withdraw); `AppLimitsRepository.spendOn` takes the minutes from the bank
 and adds them to the app's allowance in one go.
 
@@ -158,8 +159,7 @@ bank, for a must with a time of day ([Missed musts](#missed-musts)).
   Counted from Loop's first day, years of history put it at level 37, which said nothing. The Brain
   report says the day. A tick that fills a row, makes
   the day perfect or reaches a level says so in a toast, and the journal writes it down
-  (`full_row`, `perfect_day`, `level_up`).
-- The gate's own "level" is now its **difficulty**, so the two don't mix.
+  (`full_row`, `perfect_day`, `level_up`). The Brain's is the only level: the gate's levels are gone.
 
 ### Today: the first screen
 
@@ -191,8 +191,7 @@ not done and unknown, as in Loop with skips on. Skipping a missed must excuses i
 - A tap on a habit's name opens its page, with **Edit** at the top.
 - **New habit** (the button at the bottom) and Edit open the editor: name, Loop
   color, kind, the phrase and count of a counter (or what to do, for a habit ticked once done), the
-  schedule and whether it's a bonus, the time of day, the reward (0 to 60 min), and a counter's
-  gate difficulty (called its level before the Brain got one). Editing keeps the habit's id, so
+  schedule and whether it's a bonus, the time of day, and the reward (0 to 60 min). Editing keeps the habit's id, so
   renaming it keeps its history and widgets. **Delete** (with a confirmation) removes the habit
   and its check marks.
 - **Import** (empty state, or the download icon): pick the zip from Loop's *Settings → Export as
@@ -324,14 +323,14 @@ Everything that happens is appended to `journal.csv` in the app's files, one lin
 can be worked out later from what happened rather than from where things ended up: every tick,
 untick and other mark (with its day, the minutes it moved and where it was made: Today, a widget,
 the Habits tab, the gate), each gate (shown, the habit asked, how long the counter took, unlocked
-with a habit, math or banked minutes, or walked away from), every minute deposited, taken back or
+with a habit or banked minutes, or walked away from), every minute deposited, taken back or
 spent, the heads-ups, and every settings change and habit edit. Columns: `time` (local, with its
 UTC offset), `day` (the app's day), `event`, `habit`, `app`, `value`, `source`, `detail`. The events
 and what their value means are `JournalEvent` in `:habits`.
 
 Once a day ends, `DayClose` adds that day's numbers from Android's usage events: each app's
 foreground time and opens, the screen's time on, how often it turned on and was unlocked, and the
-time bank and gate difficulty the day ended with. Android keeps those events for about a week, so
+time bank the day ended with. Android keeps those events for about a week, so
 the first run filled in the days it still had. It runs the first time the blocking service sees a
 window on a new day, and when the app starts.
 
@@ -344,26 +343,24 @@ day, so the data outlives an uninstall.
 
 1. A blocked app reaches its allowance for today, so `MathLockService` opens `ChallengeActivity` for
    that app.
-2. `HabitChallengeRepository` reads the current level, today's progress and the time of day, then
-   `HabitPicker` chooses among the counters (habits ticked once done are never asked at the gate):
+2. `HabitChallengeRepository` reads today's progress and the time of day, then `HabitPicker`
+   chooses among the counters (habits ticked once done are never asked at the gate):
+   - **Not done today.** A habit done today (at the gate, ticked, or not due today) doesn't come
+     back the same day.
    - **Time slots.** A habit with a time slot (a نافلة prayer) is only asked inside it. While the
-     slot is open and the habit isn't done today, it comes first, whatever the level.
-   - **Level.** Otherwise, habits at the current level. If none, the closest level below. If the current level
-     is below every habit, the lowest one.
-   - **Pending first.** Within that level, habits not done today come first. Next come counters
-     already done today, for another round. Confirmations already done (a prayer) never come back
-     the same day.
+     slot is open, it comes first.
    - **Random.** Picks at random, and never the same habit twice in a row when there's another.
-   - **Fallback.** If nothing at all can be asked, a math challenge, so there's no free unlock.
+   - **None left.** When every habit that can be asked now is done, the gate says so and offers
+     only **Use banked time** and **Leave App** (`NoHabitScreen`). With the bank empty, the app
+     stays closed until another habit's time slot opens or the day starts over.
 3. Each tap or volume press counts one step, and the progress is saved right away. Leave at 60/100,
    and the next block resumes at 60. The card shows what the habit earns ("Earns 15 min").
-4. **Another habit** switches to the next one that can be asked now, not done today first. The
+4. **Another habit** switches to the next one that can be asked now and isn't done today. The
    progress of the one left is kept, so switching back resumes it.
 5. When the target is reached, the habit is ticked in the tracker and its reward is banked. The
-   sheet then offers to stay focused or unlock the app for the reward. Unlocking raises the level by
-   one, capped at your highest habit level, and gives only that app its minutes.
-6. Instead of a habit, **Use banked time** unlocks the app with minutes earned earlier. It doesn't
-   raise the level.
+   sheet then offers to stay focused or unlock the app for the reward, which gives only that app
+   its minutes.
+6. Instead of a habit, **Use banked time** unlocks the app with minutes earned earlier.
 
 ### When the gate comes late or never
 
@@ -402,12 +399,11 @@ Loop has two exports, and both can be read:
 
 Mapping (`LoopHabit.toHabit`):
 
-- **YES_NO** (الفجر, الورد الأول…) → `Confirm`: one deliberate tap once it's done. Asked once a day.
+- **YES_NO** (الفجر, الورد الأول…) → `Confirm`: one deliberate tap once it's done.
 - **NUMERICAL, AT_LEAST N** (a tasbih of 100) → `Counter(target = N)`.
 - **NUMERICAL, AT_MOST** (limits like "≤ 2 coffees") → skipped. There's nothing to *do*.
 - **Archived** → skipped.
-- **Level** → the number in Loop's **Category** field ("2", "Level 2", "مستوى ٢"). So you can level
-  your habits inside Loop before exporting. Without a number, the default level applies.
+- **Category** → the habit's tag (its row on Today).
 
 Habits like *No bread before 12* are "avoid" habits. They map to a Confirm, ticked once done; give
 them a reward of 0 in the editor, or delete them, if they shouldn't earn time.
@@ -427,17 +423,16 @@ The export (Loop's "Export as CSV", 2026-11-29) has 21 daily yes/no habits, in f
 | Olive | أذكار الصباح / المساء | Good later, as a read-through task in the morning and evening slots. |
 | Blue | وحده لا شريك له, سبحان الله وبحمده, أستغفر الله العظيم, الصلاة على النبي | The best fit: done on the spot, on a counter. |
 
-What the CSV doesn't have: counts (they're all yes/no in Loop), levels (no Category column), and
-reminder times. Those are set in the app's habit editor.
+What the CSV doesn't have: counts (they're all yes/no in Loop) and reminder times. Those are set in the app's habit editor.
 
 The four counted adhkar come preset as counters (until edited):
 
-| Habit | Task | Level | Reward |
-| --- | --- | --- | --- |
-| 📿 سبحان الله وبحمده | Counter ×100 | 0 | 10 min |
-| 📿 الصلاة على النبي | Counter ×100 («اللهم صل وسلم على نبينا محمد») | 0 | 10 min |
-| 📿 أستغفر الله العظيم | Counter ×100 of the full phrase | 1 | 15 min |
-| 📿 وحده لا شريك له | Counter ×100 of the full tahlil | 1 | 15 min |
+| Habit | Task | Reward |
+| --- | --- | --- |
+| 📿 سبحان الله وبحمده | Counter ×100 | 10 min |
+| 📿 الصلاة على النبي | Counter ×100 («اللهم صل وسلم على نبينا محمد») | 10 min |
+| 📿 أستغفر الله العظيم | Counter ×100 of the full phrase | 15 min |
+| 📿 وحده لا شريك له | Counter ×100 of the full tahlil | 15 min |
 
 Every other habit from the export is ticked once done and earns 10 min, until set up otherwise in
 the editor. Ids are `loop:` + the exact Loop name, checked against the export, so completions can go
@@ -448,26 +443,24 @@ back to the same Loop habits later.
 See [development.md](development.md#checks): every unit test and every screenshot passes, and
 screenshots are recorded for every new screen.
 
-The instrumented tests (`app/src/androidTest`, they need an emulator) still compile but drive the
-old math gate and the old shared interval, so they need rewriting for habits and daily limits.
+The instrumented tests (`app/src/androidTest`, they need an emulator) set a 1-minute limit and a
+3-tap test habit, and unlock by doing it. They compile in the full check but haven't been run on an
+emulator since the rewrite.
 
 `MissingTranslation` is off in `lint.xml`: new strings start in English and the other languages
 catch up later.
 
 ## Next steps (suggested order)
 
-1. **Rewrite the instrumented tests** for habits, daily limits and the time bank.
+1. **Run the instrumented tests** on an emulator and fix what the rewrite for habits missed.
 2. **Import from the `.db` backup.** Habits are now made, set up and saved in the app; the `.db`
    would bring Loop's stable `uuid`s in place of names.
 3. **Prayer-time slots.** Work out each نافلة's slot from the day's prayer times (e.g. the Adhan
    library) for a city typed once, in place of fixed times. قيام الليل crosses midnight, so its
    "day" has to end at Fajr rather than at midnight.
-4. **Levels and onboarding.** Remap the onboarding presets (Beginner 0 / Intermediate 5 / Expert 10
-   are math levels) to habit levels; today Intermediate/Expert just sit on the top habit level. Ask
-   for daily limits in onboarding instead of the interval.
-5. **Rebrand the copy.** The app is called Brain Enforcer now, but "Let's slow down", the onboarding
-   and the accessibility texts still mention math challenges. Add Arabic strings (the app already
-   has `values-ar`).
+4. **Onboarding.** Ask for daily limits in onboarding (it now ends with choosing the apps).
+5. **Arabic strings.** The other languages are PlugBrain's translations; strings new or reworded
+   here are English only for now.
 6. **Task polish.** An optional full-screen dark "energy saver" counter, like your second
    screenshot. Hold-to-confirm for `Confirm` tasks.
 7. **Write-back to Loop** through the `.db` merge described above, so check marks made here (by

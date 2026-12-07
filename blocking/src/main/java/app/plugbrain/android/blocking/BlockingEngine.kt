@@ -5,16 +5,13 @@ package app.plugbrain.android.blocking
  * knows nothing about Android: the accessibility service feeds it package names, the saved
  * [BlockingState] and the time, then carries out the [Decision]. The gate is owed for as long as an
  * app's use today is over its allowance, so nothing about it needs saving: a restart works it out
- * again from the usage stats. The engine keeps only which app is in front, which app the last gate
- * was for, and which calculator use was last counted.
+ * again from the usage stats. The engine keeps only which app is in front and which app the last
+ * gate was for.
  *
- * @param calculatorPackages known calculator apps. Only these count: matching "calc" in any package
- *   name also caught calorie counters, loan calculators and unit converters (#236).
  * @param ignoredPackages windows that don't change the app in front (PlugBrain, system UI, keyboard).
  */
 class BlockingEngine(
   private val usageLimit: UsageLimit,
-  private val calculatorPackages: Set<String>,
   ignoredPackages: () -> Set<String>,
 ) {
   private val appOpenDetector = AppOpenDetector(ignoredPackages)
@@ -25,21 +22,9 @@ class BlockingEngine(
 
   private val warningTracker = WarningTracker()
 
-  // The challenge visit (its challengeOnScreenAt) and the time of the last counted calculator use.
-  private var countedCalculatorVisit: Long? = null
-  private var countedCalculatorUseAt: Long? = null
-
   fun onWindowChanged(packageName: String, state: BlockingState, now: Long): Decision {
     appOpenDetector.isAppOpening(packageName, state.distractiveApps)
-    return when {
-      packageName in state.limits -> usageDecision(packageName, state, now)
-      packageName in calculatorPackages && isChallengeOnScreen(state, now) && isNewCalculatorUse(state, now) -> {
-        countedCalculatorVisit = state.challengeOnScreenAt
-        countedCalculatorUseAt = now
-        Decision.CalculatorUsed
-      }
-      else -> Decision.Ignore
-    }
+    return if (packageName in state.limits) usageDecision(packageName, state, now) else Decision.Ignore
   }
 
   /**
@@ -96,33 +81,5 @@ class BlockingEngine(
   private fun isFromUnlock(packageName: String, usage: AppUsage, state: BlockingState): Boolean {
     val limit = state.limits[packageName] ?: return false
     return usage.allowedMinutes > limit.dailyLimitMinutes
-  }
-
-  /**
-   * One trip from the challenge to a calculator is one use, however many windows the calculator
-   * opens, and coming back to it from PlugBrain's own dialog doesn't count again. A trip is told
-   * apart by when the challenge left the screen; a calculator floating over the challenge, which
-   * stays on screen, counts at most once per [CHALLENGE_SWITCH_GRACE_MILLIS].
-   */
-  private fun isNewCalculatorUse(state: BlockingState, now: Long): Boolean {
-    val lastUseAt = countedCalculatorUseAt
-    return state.challengeOnScreenAt != countedCalculatorVisit &&
-      (lastUseAt == null || now - lastUseAt > CHALLENGE_SWITCH_GRACE_MILLIS)
-  }
-
-  /**
-   * A calculator only helps while a challenge is on screen. Nudging it any other time got in the
-   * way of everyday use, such as adding up prices while shopping hours after a block (#236).
-   * Switching from the challenge to a calculator goes through recents or Home first, so a challenge
-   * that left the screen moments ago still counts.
-   */
-  private fun isChallengeOnScreen(state: BlockingState, now: Long): Boolean {
-    val onScreenAt = state.challengeOnScreenAt ?: return false
-    return now - onScreenAt <= CHALLENGE_SWITCH_GRACE_MILLIS && isChallengeDue(state, now)
-  }
-
-  companion object {
-    /** How long after the challenge leaves the screen a calculator opening still counts as a use. */
-    const val CHALLENGE_SWITCH_GRACE_MILLIS = 5_000L
   }
 }

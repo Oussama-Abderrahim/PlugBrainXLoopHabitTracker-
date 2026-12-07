@@ -10,7 +10,6 @@ import app.plugbrain.android.repository.ChallengeSource
 import app.plugbrain.android.repository.HabitChallengeRepository
 import app.plugbrain.android.repository.HabitRepository
 import app.plugbrain.android.repository.HabitTicks
-import app.plugbrain.android.repository.MathChallengeRepository
 import app.plugbrain.android.repository.MissedHabits
 import app.plugbrain.android.repository.PermissionsRepository
 import app.plugbrain.android.repository.TimeBankAccess
@@ -31,18 +30,16 @@ import org.koin.dsl.module
 
 val repositoryModule = module {
   single { InstalledAppsRepository(androidContext()) }
-  single { MathChallengeRepository(get(), get()) }
   single { TrackerRepository(File(androidContext().filesDir, "tracker.csv"), starter = MyHabits.starter) }
   single {
     val tracker = get<TrackerRepository>()
     HabitRepository { tracker.current().toHabits() }
   }
-  // Habits unlock the apps; math is only the fallback when no habit is left to ask.
+  // Habits unlock the apps.
   single<ChallengeSource> {
     HabitChallengeRepository(
       dataStore = get(),
       habitRepository = get(),
-      math = get<MathChallengeRepository>(),
       clock = get(),
       picker = HabitPicker(slotHabitsFirst = MyHabits.SLOT_HABITS_FIRST),
       tracker = get(),

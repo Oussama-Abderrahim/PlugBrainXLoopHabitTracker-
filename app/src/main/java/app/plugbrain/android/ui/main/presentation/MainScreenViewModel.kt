@@ -11,7 +11,6 @@ import app.plugbrain.android.blocking.DayLocked
 import app.plugbrain.android.blocking.LimitRules
 import app.plugbrain.android.blocking.TimeBank
 import app.plugbrain.android.blocking.Unlocks
-import app.plugbrain.android.challenges.factory.ChallengeFactory
 import app.plugbrain.android.datastore.DEFAULT_DAILY_LIMIT_MINUTES
 import app.plugbrain.android.datastore.getAppLimits
 import app.plugbrain.android.datastore.getAppUnlocks
@@ -22,9 +21,7 @@ import app.plugbrain.android.datastore.getUserSettings
 import app.plugbrain.android.datastore.hasSavedSetup
 import app.plugbrain.android.datastore.setAppLimit
 import app.plugbrain.android.datastore.setDayStart
-import app.plugbrain.android.datastore.setSelectedMinimalDifficulty
 import app.plugbrain.android.habits.journal.JournalEvent
-import app.plugbrain.android.repository.ChallengeSource
 import app.plugbrain.android.repository.PermissionsRepository
 import app.plugbrain.android.repository.model.PermissionsState
 import app.plugbrain.android.stats.Journal
@@ -57,9 +54,6 @@ class MainScreenViewModel(
   private val permissionsRepository: PermissionsRepository,
   private val dataStore: DataStore<Preferences>,
   private val appsUsageStats: AppsUsageStats,
-  private val challengeFactory: ChallengeFactory,
-  /** Where the gate's challenges come from, for the highest level; math's when null. */
-  private val challengeSource: ChallengeSource? = null,
   private val clock: Clock = Clock.System,
   private val journal: Journal = Journal.None,
 ) : ViewModel() {
@@ -117,13 +111,9 @@ class MainScreenViewModel(
             appsToday = appsToday,
             awayMinutes = timestamps.lastUsage?.takeIf { it > 0 }?.let { (now - it) / ONE_MINUTE },
             dailyLimit = DEFAULT_DAILY_LIMIT_MINUTES,
-            challengeLevel = settings.currentDifficultyLevel,
-            maxChallengeLevel = challengeSource?.maxDifficulty() ?: challengeFactory.maxDifficulty(),
           ),
           blockedApps = blockedApps,
           appsToday = appsToday,
-          blockInterval = settings.blockInterval,
-          minDifficulty = settings.selectedMinimalDifficulty,
           isBatteryOptimized = !permissions.batteryOptimizationExemption,
           needsBackgroundPopups = !permissions.backgroundPopups,
           bankedMinutes = bank?.balance(today) ?: 0,
@@ -151,22 +141,11 @@ class MainScreenViewModel(
       journal.log(JournalEvent.DAY_START_SET, detail = time.toString())
     }
   }
-
-  /** A random challenge of [level], to show what that level looks like; null if there is none. */
-  fun sampleChallenge(level: Int): String? = challengeFactory.getChallengesByDifficulty(level).randomOrNull()?.string()
-
-  /** Saves the level challenges start at; the dashboard picks it up from the settings flow. */
-  fun updateMinDifficulty(level: Int) {
-    viewModelScope.launch {
-      dataStore.setSelectedMinimalDifficulty(level)
-      journal.log(JournalEvent.MIN_DIFFICULTY_SET, value = level.toLong())
-    }
-  }
 }
 
 /**
  * Onboarding shows while a required permission is missing and nothing of the setup was saved yet,
- * so users who already picked apps, an interval or a difficulty go straight to the main screen.
+ * so users who already picked apps go straight to the main screen.
  */
 internal fun shouldShowOnboarding(permissions: PermissionsState, hasSavedSetup: Boolean): Boolean =
   !permissions.areAllImportantPermissionsGranted() && !hasSavedSetup

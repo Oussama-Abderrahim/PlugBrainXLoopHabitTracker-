@@ -86,7 +86,7 @@ class HabitWidgetStateTest {
 
     @Test
     fun `widgets offer the yes or no habits in Loop's order, with the gate's rewards`() {
-        val gate = listOf(Habit(istighfar.id, istighfar.name, 1, HabitTask.Counter("أستغفر الله", 100), rewardMinutes = 15))
+        val gate = listOf(Habit(istighfar.id, istighfar.name, HabitTask.Counter("أستغفر الله", 100), rewardMinutes = 15))
 
         val choices = habitChoices(Tracker(listOf(pages, istighfar, old, dhuhr)), gate)
 

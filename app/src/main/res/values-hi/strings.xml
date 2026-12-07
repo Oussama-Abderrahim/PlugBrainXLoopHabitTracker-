@@ -25,29 +25,14 @@
     <string name="usage_short_minutes">%1$dमि</string>
     <string name="usage_short_less_than_minute">&lt;1मि</string>
     <string name="challenge_title">चलो थोड़ा रुकते हैं</string>
-    <string name="challenge_answer_placeholder">अपना उत्तर लिखें</string>
-    <string name="challenge_check_answer">उत्तर जाँचें</string>
     <string name="challenge_leave_app">ऐप से बाहर निकलें</string>
-    <string name="challenge_paste_warning">पेस्ट करना मना है</string>
-    <string name="challenge_correct_answer">सही उत्तर</string>
     <string name="challenge_stay_focused">ध्यान बनाए रखें</string>
     <string name="challenge_unlock_app">ऐप %d मिनट के लिए अनलॉक करें</string>
-    <plurals name="challenge_unlock_message">
-        <item quantity="one">आप ऐप को %d मिनट के लिए अनलॉक कर सकते हैं, या इसे बंद करके ध्यान बनाए रख सकते हैं।</item>
-        <item quantity="other">आप ऐप को %d मिनट के लिए अनलॉक कर सकते हैं, या इसे बंद करके ध्यान बनाए रख सकते हैं।</item>
-    </plurals>
 
     <string name="welcome_title">अपने दिमाग को फिर से चालू करें।</string>
     <string name="welcome_feature_one_title">अपना ध्यान केंद्रित करें</string>
     <string name="welcome_feature_one_description">ध्यान भटकाने वाले ऐप्स पर कम समय बिताएं।</string>
-    <string name="welcome_feature_two_title">चुनौती से अनलॉक करें</string>
-    <string name="welcome_feature_two_description">ऐप का इस्तेमाल जारी रखने के लिए गणित का एक छोटा सवाल हल करें।</string>
-    <string name="welcome_feature_three_title">जितनी देर टिकेंगे, उतनी मुश्किल चुनौती</string>
-    <string name="welcome_feature_three_description">आप जितनी देर स्क्रॉल करते रहेंगे, चुनौतियां उतनी मुश्किल होती जाएंगी।</string>
     <string name="welcome_cta_title">शुरू करें</string>
-    <string name="calculator_dialog_title">क्या आप इसे बिना कैलकुलेटर के हल करेंगे?</string>
-    <string name="calculator_dialog_back_to_challenge">चुनौती पर वापस जाएँ</string>
-    <string name="calculator_dialog_use_calculator">कैलकुलेटर इस्तेमाल करें</string>
     <string name="onboarding_skip">छोड़ें</string>
     <string name="onboarding_permissions_title">चलिए सेट अप करते हैं</string>
     <string name="onboarding_permissions_subtitle">सही तरह से काम करने के लिए Brain Enforcer को इन अनुमतियों की ज़रूरत है।</string>
@@ -62,10 +47,8 @@
     <string name="onboarding_battery_title">बैटरी ऑप्टिमाइज़ेशन (वैकल्पिक)</string>
     <string name="onboarding_battery_description">यह पक्का करता है कि जब आपका डिवाइस बैटरी बचाने की कोशिश करे, तब भी Brain Enforcer ठीक से चलता रहे।</string>
     <string name="onboarding_sheet_cta">ठीक है</string>
-    <string name="onboarding_accessibility_disclosure">Brain Enforcer सुलभता सेवा का इस्तेमाल यह देखने के लिए करता है कि कौन-सा ऐप खुला है। जब आप ऐसा ऐप खोलते हैं जिसे आपने ब्लॉक करने के लिए चुना है, तो Brain Enforcer पहले गणित की चुनौती दिखाता है। अगर आप चुनौती के दौरान कैलकुलेटर खोलते हैं, तो Brain Enforcer आपको इसे ख़ुद हल करने की याद दिला सकता है।\n\nBrain Enforcer सिर्फ़ ऐप का नाम पढ़ता है। यह आपकी स्क्रीन पर दिख रही चीज़ें या आपका टाइप किया हुआ नहीं पढ़ता, और कोई भी जानकारी आपके फ़ोन से बाहर नहीं जाती।</string>
     <string name="onboarding_accessibility_accept">सहमत हूं और जारी रखें</string>
     <string name="onboarding_accessibility_decline">अभी नहीं</string>
-    <string name="accessibility_service_description">पता लगाता है कि आपने ब्लॉक करने के लिए चुना गया ऐप कब खोला, ताकि Brain Enforcer गणित की चुनौती दिखा सके। सिर्फ़ ऐप का नाम पढ़ा जाता है।</string>
     <string name="onboarding_sheet_find_app">सबसे पहले, ऐप्स की सूची में Brain Enforcer ढूंढें और चुनें।</string>
     <string name="onboarding_usage_access_sheet_title">इस्तेमाल का ऐक्सेस चालू करें</string>
     <string name="onboarding_usage_access_sheet_switch">इस्तेमाल के ऐक्सेस की अनुमति दें</string>
@@ -81,27 +64,11 @@
     <string name="onboarding_apps_search">खोजें</string>
     <string name="onboarding_apps_clear_search">खोज साफ़ करें</string>
     <string name="onboarding_apps_cta">ऐप्स ब्लॉक करें</string>
-    <string name="onboarding_preferences_title">अपनी पसंद सेट करें</string>
-    <string name="onboarding_preferences_interval">कितनी बार ब्लॉक करें?</string>
-    <plurals name="onboarding_preferences_interval_option">
-        <item quantity="one">हर %d मिनट</item>
-        <item quantity="other">हर %d मिनट</item>
-    </plurals>
-    <string name="onboarding_preferences_difficulty">शुरुआती चुनौती का स्तर</string>
-    <string name="onboarding_difficulty_beginner">शुरुआती</string>
-    <string name="onboarding_difficulty_beginner_description">आसान जोड़ और घटाव।</string>
-    <string name="onboarding_difficulty_intermediate">मध्यम</string>
-    <string name="onboarding_difficulty_intermediate_description">गुणा और खाली जगह भरने वाले सवाल।</string>
-    <string name="onboarding_difficulty_expert">विशेषज्ञ</string>
-    <string name="onboarding_difficulty_expert_description">बड़ी संख्याओं का गुणा।</string>
-    <string name="onboarding_preferences_cta">सेटअप पूरा करें</string>
     <string name="dashboard_active">Brain Enforcer चालू है</string>
     <string name="dashboard_minutes_short">%d मिनट</string>
-    <string name="dashboard_next_challenge_level">अगली चुनौती: लेवल %1$d / %2$d</string>
     <string name="dashboard_apps_locked">ऐप्स लॉक हैं</string>
     <string name="dashboard_away">दूर रहे: %s</string>
     <string name="dashboard_hours_minutes_short">%1$d घं %2$d मि</string>
-    <string name="dashboard_unlock_level">अनलॉक करने के लिए लेवल %d की चुनौती हल करें। आप जितनी देर दूर रहेंगे, यह उतनी आसान होगी।</string>
     <string name="dashboard_paused">Brain Enforcer रुका हुआ है</string>
     <string name="dashboard_paused_accessibility">सुलभता सेवा बंद कर दी गई है, इसलिए Brain Enforcer आपके ऐप्स ब्लॉक नहीं कर सकता।</string>
     <string name="dashboard_paused_usage_access">इस्तेमाल का ऐक्सेस बंद कर दिया गया है, इसलिए Brain Enforcer नहीं जान सकता कि आपके ऐप्स कब ब्लॉक करने हैं।</string>
@@ -120,12 +87,6 @@
         <item quantity="one">%d ऐप ब्लॉक है</item>
         <item quantity="other">%d ऐप्स ब्लॉक हैं</item>
     </plurals>
-    <string name="dashboard_min_difficulty">न्यूनतम कठिनाई</string>
-    <string name="dashboard_min_difficulty_preset">%1$s · लेवल %2$d</string>
-    <string name="dashboard_min_difficulty_level">लेवल %d</string>
-    <string name="min_difficulty_sheet_description">चुनौतियां इसी लेवल से शुरू होती हैं, और आप ब्लॉक किए गए ऐप्स जितनी देर इस्तेमाल करते हैं, वे उतनी मुश्किल होती जाती हैं।</string>
-    <string name="min_difficulty_sheet_example">उदाहरण के लिए</string>
-    <string name="min_difficulty_sheet_save">सेव करें</string>
     <string name="dashboard_battery_title">बैकग्राउंड में चलाएं</string>
     <string name="dashboard_battery_description">बैटरी बचाने के लिए Android को Brain Enforcer बंद करने से रोकें।</string>
     <string name="about_open">Brain Enforcer के बारे में</string>

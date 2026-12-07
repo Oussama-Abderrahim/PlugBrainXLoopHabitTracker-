@@ -6,13 +6,11 @@ import app.plugbrain.android.blocking.AppLimit
 import app.plugbrain.android.datastore.DEFAULT_DAILY_LIMIT_MINUTES
 import app.plugbrain.android.datastore.addDistractiveApp
 import app.plugbrain.android.datastore.setAppLimit
-import app.plugbrain.android.datastore.setSelectedMinimalDifficulty
 import app.plugbrain.android.repository.PermissionsRepository
 import app.plugbrain.android.repository.model.PermissionsState
 import app.plugbrain.android.testing.RecordingAppsUsageStats
 import app.plugbrain.android.testing.ViewModelTestRule
 import app.plugbrain.android.testing.awaitMatching
-import app.plugbrain.android.testing.levelChallengeFactory
 import app.plugbrain.android.ui.main.presentation.AppToday
 import app.plugbrain.android.ui.main.presentation.DashboardStatus
 import app.plugbrain.android.ui.main.presentation.MainScreenState
@@ -25,7 +23,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -35,7 +32,6 @@ import java.time.LocalTime
 
 private const val ONE_MINUTE = 60_000L
 private const val ONE_DAY = 24 * 60 * ONE_MINUTE
-private const val MAX_LEVEL = 5
 
 class MainScreenViewModelTest {
     @get:Rule
@@ -69,7 +65,6 @@ class MainScreenViewModelTest {
                     },
                 dataStore = rule.dataStore,
                 appsUsageStats = usage,
-                challengeFactory = levelChallengeFactory(MAX_LEVEL),
             ),
         )
     }
@@ -93,7 +88,7 @@ class MainScreenViewModelTest {
                 ),
                 state.appsToday,
             )
-            assertEquals(DashboardStatus.Active(15, 45, 0, MAX_LEVEL), state.status)
+            assertEquals(DashboardStatus.Active(15, 45), state.status)
             val query = usage.queries.last()
             assertEquals(setOf(instagram.packageName, youtube.packageName), query.filterPackages)
         }
@@ -155,7 +150,7 @@ class MainScreenViewModelTest {
 
             val state = refreshAndAwait { it.status is DashboardStatus.AppsLocked }
 
-            assertEquals(DashboardStatus.AppsLocked(awayMinutes = null, challengeLevel = 0), state.status)
+            assertEquals(DashboardStatus.AppsLocked(awayMinutes = null), state.status)
         }
     }
 
@@ -197,23 +192,6 @@ class MainScreenViewModelTest {
     }
 
     @Test
-    fun `min difficulty is saved and shown`() {
-        runBlocking {
-            refreshAndAwait()
-
-            viewModel.updateMinDifficulty(4)
-
-            viewModel.mainScreenState.awaitMatching { it?.minDifficulty == 4 }
-        }
-    }
-
-    @Test
-    fun `sample challenge shows one of the chosen level`() {
-        assertEquals("level 2", viewModel.sampleChallenge(2))
-        assertNull(viewModel.sampleChallenge(MAX_LEVEL + 1))
-    }
-
-    @Test
     fun `onboarding shows on a fresh install`() {
         runBlocking {
             permissions.value = PermissionsState()
@@ -226,7 +204,7 @@ class MainScreenViewModelTest {
     fun `onboarding is skipped once part of the setup was saved`() {
         runBlocking {
             permissions.value = PermissionsState()
-            rule.dataStore.setSelectedMinimalDifficulty(0)
+            rule.dataStore.addDistractiveApp(instagram.packageName)
 
             assertFalse(viewModel.needsOnboarding())
         }

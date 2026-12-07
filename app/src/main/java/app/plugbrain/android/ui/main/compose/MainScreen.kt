@@ -13,7 +13,6 @@ import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -44,7 +43,6 @@ import app.plugbrain.android.ui.designsystem.components.listitem.PlugNavigationL
 import app.plugbrain.android.ui.main.presentation.AppToday
 import app.plugbrain.android.ui.main.presentation.MainScreenState
 import app.plugbrain.android.ui.main.presentation.RequiredPermission
-import app.plugbrain.android.ui.mindifficulty.difficultyLevelText
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -59,7 +57,6 @@ fun MainScreen(
   state: MainScreenState?,
   onAppsClick: () -> Unit,
   onAppLimitClick: (AppToday) -> Unit,
-  onMinDifficultyClick: () -> Unit,
   onBatteryOptimizationClick: () -> Unit,
   onTurnBackOn: (RequiredPermission) -> Unit,
   onAboutClick: () -> Unit,
@@ -118,7 +115,6 @@ fun MainScreen(
         SetupSection(
           state = state,
           onAppsClick = onAppsClick,
-          onMinDifficultyClick = onMinDifficultyClick,
           onDayStartClick = onDayStartClick,
           dataSummary = dataSummary,
           onDataClick = onDataClick,
@@ -160,7 +156,6 @@ private fun SectionTitle(text: String) {
 private fun SetupSection(
   state: MainScreenState,
   onAppsClick: () -> Unit,
-  onMinDifficultyClick: () -> Unit,
   onDayStartClick: () -> Unit,
   dataSummary: String?,
   onDataClick: () -> Unit,
@@ -194,12 +189,6 @@ private fun SetupSection(
         },
       )
     }
-    PlugNavigationListItem(
-      title = stringResource(R.string.dashboard_min_difficulty),
-      description = difficultyLevelText(state.minDifficulty),
-      icon = Icons.Rounded.SignalCellularAlt,
-      onClick = onMinDifficultyClick,
-    )
     PlugNavigationListItem(
       title = stringResource(R.string.day_start_title),
       description = dayStartText(state.dayStart, state.nextDayStart),

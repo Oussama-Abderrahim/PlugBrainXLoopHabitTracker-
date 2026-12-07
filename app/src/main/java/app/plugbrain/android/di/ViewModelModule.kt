@@ -7,7 +7,7 @@ import app.plugbrain.android.datastore.getUserSettings
 import app.plugbrain.android.reminders.Reminders
 import app.plugbrain.android.repository.MissedHabits
 import app.plugbrain.android.stats.JournalRepository
-import app.plugbrain.android.ui.challenges.presentation.ArithChallengeViewModel
+import app.plugbrain.android.ui.challenges.presentation.GateViewModel
 import app.plugbrain.android.ui.data.DataViewModel
 import app.plugbrain.android.ui.habitpage.HabitPageViewModel
 import app.plugbrain.android.ui.habits.editor.HabitEditorViewModel
@@ -23,7 +23,7 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val viewModelModule = module {
-  viewModel { MainScreenViewModel(get(), get(), get(), get(), get(), get(), journal = get()) }
+  viewModel { MainScreenViewModel(get(), get(), get(), get(), journal = get()) }
   viewModel {
     val misses = get<MissedHabits>()
     HabitsViewModel(
@@ -38,8 +38,8 @@ val viewModelModule = module {
   }
   viewModel { HabitEditorViewModel(get(), journal = get()) }
   viewModel { AppsSelectionViewModel(get(), get(), get(), journal = get()) }
-  viewModel { ArithChallengeViewModel(get(), get(), get(), get(), journal = get()) }
-  viewModel { OnboardingViewModel(get(), get(), get()) }
+  viewModel { GateViewModel(get(), get(), get(), journal = get()) }
+  viewModel { OnboardingViewModel(get(), get()) }
   viewModel { DataViewModel(get(), get(), get(), get()) }
   viewModel {
     val reminders = get<Reminders>()

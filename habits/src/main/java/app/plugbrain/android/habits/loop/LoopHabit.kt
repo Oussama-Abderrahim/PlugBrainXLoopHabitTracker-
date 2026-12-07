@@ -46,14 +46,12 @@ data class LoopHabit(
    * such as "No more than 2 coffees", which have nothing to do.
    *
    * Yes/no habits become a confirmation and numerical "at least" ones a counter up to their target.
-   * Both show the habit's question, or its name when it has none. The level is the number in the
-   * Loop category ("2", "Level 2", "مستوى ٢"), so habits can be leveled from Loop itself, or
-   * [defaultLevel] when the category has no number.
+   * Both show the habit's question, or its name when it has none.
    */
-  fun toHabit(defaultLevel: Int = 0): Habit? {
+  fun toHabit(): Habit? {
     val task = if (isArchived) null else task()
     return task?.let {
-      Habit(id = id, name = name.trim(), level = level() ?: defaultLevel, task = it)
+      Habit(id = id, name = name.trim(), task = it)
     }
   }
 
@@ -69,8 +67,6 @@ data class LoopHabit(
     val value = targetValue ?: return null
     return if (targetType == TargetType.AT_LEAST && value > 0) ceil(value).toInt() else null
   }
-
-  private fun level(): Int? = Regex("\\d+").find(normalizeDigits(category))?.value?.toIntOrNull()
 
   companion object {
     /**

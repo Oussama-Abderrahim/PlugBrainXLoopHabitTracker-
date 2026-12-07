@@ -24,8 +24,8 @@ nothing.
 ./gradlew ktlintCheck detekt test verifyPaparazziDebug :app:lintRelease assembleDebug compileDebugAndroidTestKotlin
 ```
 
-The instrumented tests (`app/src/androidTest`) only compile here; they need an emulator and still
-drive the old math gate.
+The instrumented tests (`app/src/androidTest`) only compile here; they need an emulator. They set a
+1-minute limit and a 3-tap test habit, and haven't been run since they were rewritten for habits.
 
 ## Screenshots
 
@@ -35,7 +35,8 @@ drive the old math gate.
 - README pictures: `README_SCREENSHOTS=true ./gradlew :app:recordPaparazziDebug --tests '*ReadmeScreenshots'`,
   then move the five `ReadmeScreenshots_*` images to `assets/readme/brain-enforcer/` (crop the
   widgets one) and delete them from `app/src/test/snapshots/images/`.
-- Store screenshots (`STORE_SCREENSHOTS=true`) are PlugBrain's, unused here.
+- PlugBrain's store screenshot generator was removed with the math challenge it showed; the
+  fastlane store listing is PlugBrain's, unused here.
 
 ## Getting it on the phone
 
@@ -57,8 +58,8 @@ drive the old math gate.
 
 ```
 habits/      pure Kotlin, no Android
-  Habit, HabitTask (Counter | Confirm), HabitSetup (task, time of day, reward, gate level)
-  HabitPicker                the gate's choice: open time slot, level, pending first, random
+  Habit, HabitTask (Counter | Confirm), HabitSetup (task, time of day, reward, schedule, bonus)
+  HabitPicker                the gate's choice: not done today, open time slot first, random
   HabitDay                   epochDay(millis, zone, dayStart), timeOfDay
   HabitSchedule              how often a habit is due, and Due (done, due, met, off) on a day
   MyHabits                   presets for the four adhkar, and a new install's starter tracker
@@ -74,7 +75,7 @@ habits/      pure Kotlin, no Android
                              MissLedger (the days settled lately, saved as text)
 blocking/    pure Kotlin
   AppLimit, LimitRules, Unlocks, TimeBank, DayLocked (a change applies from tomorrow)
-  BlockingEngine, UsageWarnings / WarningTracker, DifficultyDecay
+  BlockingEngine, UsageWarnings / WarningTracker
 datastore/   DataStore preferences, one file per area
   AppLimitsDataManager (limits as DayLocked, unlocks), TimeBankDataManager, SettingsDataManager
   (day start), HabitsDataManager (gate counts), WidgetsDataManager, DayLockedCodec,
@@ -94,7 +95,7 @@ app/
   reminders/                 ReminderPlanner (the rules: ReminderTimes when, ReminderPicks what),
                              Reminders (alarm, notifications, Done and Mute), ReminderActionsReceiver
   ui/today                   Today tab        ui/habits      Habits tab    ui/habits/editor  CRUD
-  ui/main                    Limits tab and DashboardCards  ui/challenges  the gate, bank sheets
+  ui/main                    Limits tab and DashboardCards  ui/challenges  the gate, NoHabitScreen, bank sheets
   ui/applimits, ui/daystart  settings sheets               widgets/       home-screen widgets
   ui/reminders               the Reminders sheet, and the permission to notify
   ui/habitpage               a habit's page, its charts  ui/report   the Brain report

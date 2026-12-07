@@ -25,29 +25,14 @@
     <string name="usage_short_minutes">%1$d دقیقه</string>
     <string name="usage_short_less_than_minute">&lt;۱ دقیقه</string>
     <string name="challenge_title">بیا کمی آهسته‌تر پیش برویم</string>
-    <string name="challenge_answer_placeholder">پاسخت را بنویس</string>
-    <string name="challenge_check_answer">بررسی پاسخ</string>
     <string name="challenge_leave_app">خروج از برنامه</string>
-    <string name="challenge_paste_warning">چسباندن قبول نیست</string>
-    <string name="challenge_correct_answer">پاسخ درست</string>
     <string name="challenge_stay_focused">متمرکز بمان</string>
     <string name="challenge_unlock_app">باز کردن برنامه برای %d دقیقه</string>
-    <plurals name="challenge_unlock_message">
-        <item quantity="one">می‌توانی برنامه را برای %d دقیقه باز کنی، یا آن را ببندی و متمرکز بمانی.</item>
-        <item quantity="other">می‌توانی برنامه را برای %d دقیقه باز کنی، یا آن را ببندی و متمرکز بمانی.</item>
-    </plurals>
 
     <string name="welcome_title">ذهنت را دوباره به کار بینداز.</string>
     <string name="welcome_feature_one_title">تمرکزت را برگردان</string>
     <string name="welcome_feature_one_description">زمان کمتری را صرف برنامه‌هایی کن که حواست را پرت می‌کنند.</string>
-    <string name="welcome_feature_two_title">با یک چالش باز کن</string>
-    <string name="welcome_feature_two_description">یک مسئلهٔ ریاضی کوتاه حل کن تا بتوانی از برنامه استفاده کنی.</string>
-    <string name="welcome_feature_three_title">هرچه بیشتر بمانی، سخت‌تر می‌شود</string>
-    <string name="welcome_feature_three_description">هرچه بیشتر اسکرول کنی، چالش‌ها سخت‌تر می‌شوند.</string>
     <string name="welcome_cta_title">شروع کنیم</string>
-    <string name="calculator_dialog_title">بدون ماشین‌حساب حلش می‌کنی؟</string>
-    <string name="calculator_dialog_back_to_challenge">برگشت به چالش</string>
-    <string name="calculator_dialog_use_calculator">استفاده از ماشین‌حساب</string>
     <string name="onboarding_skip">رد کردن</string>
     <string name="onboarding_permissions_title">بیا راه‌اندازی کنیم</string>
     <string name="onboarding_permissions_subtitle">Brain Enforcer برای اینکه درست کار کند، به مجوزهای زیر نیاز دارد.</string>
@@ -62,10 +47,8 @@
     <string name="onboarding_battery_title">بهینه‌سازی باتری (اختیاری)</string>
     <string name="onboarding_battery_description">کمک می‌کند Brain Enforcer حتی وقتی دستگاهت در حال صرفه‌جویی در باتری است، بی‌وقفه کار کند.</string>
     <string name="onboarding_sheet_cta">متوجه شدم</string>
-    <string name="onboarding_accessibility_disclosure">Brain Enforcer از سرویس دسترس‌پذیری استفاده می‌کند تا ببیند کدام برنامه باز است. وقتی برنامه‌ای را باز می‌کنی که برای مسدود شدن انتخاب کرده‌ای، Brain Enforcer اول یک چالش ریاضی نشان می‌دهد. اگر در طول یک چالش ماشین‌حساب را باز کنی، شاید Brain Enforcer یادت بیندازد که خودت حلش کنی.\n\nBrain Enforcer فقط نام برنامه را می‌خواند. محتوای صفحه یا چیزی را که تایپ می‌کنی نمی‌خواند و هیچ داده‌ای از گوشی‌ات خارج نمی‌شود.</string>
     <string name="onboarding_accessibility_accept">قبول و ادامه</string>
     <string name="onboarding_accessibility_decline">الان نه</string>
-    <string name="accessibility_service_description">تشخیص می‌دهد چه زمانی برنامه‌ای را که برای مسدود شدن انتخاب کرده‌ای باز می‌کنی تا Brain Enforcer بتواند یک چالش ریاضی نشان دهد. فقط نام برنامه خوانده می‌شود.</string>
     <string name="onboarding_sheet_find_app">اول، Brain Enforcer را در فهرست برنامه‌ها پیدا و انتخاب کن.</string>
     <string name="onboarding_usage_access_sheet_title">دسترسی به داده‌های استفاده را روشن کن</string>
     <string name="onboarding_usage_access_sheet_switch">اجازهٔ دسترسی به داده‌های استفاده</string>
@@ -81,27 +64,11 @@
     <string name="onboarding_apps_search">جستجو</string>
     <string name="onboarding_apps_clear_search">پاک کردن جستجو</string>
     <string name="onboarding_apps_cta">مسدود کردن برنامه‌ها</string>
-    <string name="onboarding_preferences_title">ترجیحاتت را تنظیم کن</string>
-    <string name="onboarding_preferences_interval">هر چند وقت یک بار مسدود کنیم؟</string>
-    <plurals name="onboarding_preferences_interval_option">
-        <item quantity="one">هر %d دقیقه</item>
-        <item quantity="other">هر %d دقیقه</item>
-    </plurals>
-    <string name="onboarding_preferences_difficulty">سختی اولیهٔ چالش‌ها</string>
-    <string name="onboarding_difficulty_beginner">مبتدی</string>
-    <string name="onboarding_difficulty_beginner_description">جمع و تفریق ساده.</string>
-    <string name="onboarding_difficulty_intermediate">متوسط</string>
-    <string name="onboarding_difficulty_intermediate_description">ضرب و پیدا کردن عدد جاافتاده.</string>
-    <string name="onboarding_difficulty_expert">حرفه‌ای</string>
-    <string name="onboarding_difficulty_expert_description">ضرب اعداد چندرقمی.</string>
-    <string name="onboarding_preferences_cta">پایان راه‌اندازی</string>
     <string name="dashboard_active">Brain Enforcer روشن است</string>
     <string name="dashboard_minutes_short">%d دقیقه</string>
-    <string name="dashboard_next_challenge_level">چالش بعدی: سطح %1$d از %2$d</string>
     <string name="dashboard_apps_locked">برنامه‌ها قفل‌اند</string>
     <string name="dashboard_away">%s دور بوده‌ای</string>
     <string name="dashboard_hours_minutes_short">%1$d ساعت %2$d دقیقه</string>
-    <string name="dashboard_unlock_level">برای باز کردن قفل، یک چالش سطح %d را حل کن. هرچه بیشتر دور بمانی، آسان‌تر می‌شود.</string>
     <string name="dashboard_paused">Brain Enforcer متوقف شده است</string>
     <string name="dashboard_paused_accessibility">سرویس دسترس‌پذیری خاموش شد، پس Brain Enforcer نمی‌تواند برنامه‌هایت را مسدود کند.</string>
     <string name="dashboard_paused_usage_access">دسترسی به داده‌های استفاده خاموش شد، پس Brain Enforcer نمی‌داند چه زمانی برنامه‌هایت را مسدود کند.</string>
@@ -120,12 +87,6 @@
         <item quantity="one">%d برنامهٔ مسدود</item>
         <item quantity="other">%d برنامهٔ مسدود</item>
     </plurals>
-    <string name="dashboard_min_difficulty">حداقل سختی</string>
-    <string name="dashboard_min_difficulty_preset">%1$s · سطح %2$d</string>
-    <string name="dashboard_min_difficulty_level">سطح %d</string>
-    <string name="min_difficulty_sheet_description">چالش‌ها از این سطح شروع می‌شوند و هرچه بیشتر از برنامه‌های مسدودت استفاده کنی، سخت‌تر می‌شوند.</string>
-    <string name="min_difficulty_sheet_example">برای مثال</string>
-    <string name="min_difficulty_sheet_save">ذخیره</string>
     <string name="dashboard_battery_title">اجرا در پس‌زمینه</string>
     <string name="dashboard_battery_description">نگذار Android برای صرفه‌جویی در باتری، Brain Enforcer را ببندد.</string>
     <string name="about_open">درباره Brain Enforcer</string>

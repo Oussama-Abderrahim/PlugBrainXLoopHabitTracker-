@@ -18,7 +18,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -28,7 +27,7 @@ import app.plugbrain.android.ui.designsystem.components.sheetdrawer.PlugBottomSh
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 
 /**
- * Asked after a correct answer: staying focused is the primary action, unlocking the secondary one,
+ * Asked once a habit is done at the gate: staying focused is the primary action, unlocking the secondary one,
  * gone when all of [unlockMinutes] paid back minutes owed. Dismissing the sheet (swipe down, tap
  * outside, back) counts as staying focused.
  */
@@ -38,9 +37,9 @@ fun UnlockSheet(
   unlockMinutes: Int,
   onUnlockApp: () -> Unit,
   onStayFocusedClick: () -> Unit,
+  title: String,
+  message: String,
   modifier: Modifier = Modifier,
-  title: String = stringResource(R.string.challenge_correct_answer),
-  message: String = pluralStringResource(R.plurals.challenge_unlock_message, unlockMinutes, unlockMinutes),
   sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
 ) {
   PlugBottomSheetDrawer(
@@ -89,6 +88,6 @@ fun UnlockSheet(
 @Composable
 private fun UnlockSheetPreview() {
   PlugBrainTheme(dynamicColor = false) {
-    UnlockSheet(unlockMinutes = 5, onUnlockApp = {}, onStayFocusedClick = {})
+    UnlockSheet(unlockMinutes = 5, onUnlockApp = {}, onStayFocusedClick = {}, title = "Done", message = "5 minutes banked.")
   }
 }

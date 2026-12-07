@@ -29,8 +29,6 @@ style:
       - '**/androidTest/**'
       # Color palette.
       - '**/theme/Color.kt'
-      # Number ranges are what each challenge is about.
-      - '**/challenges/src/main/**'
 
 complexity:
   LongParameterList:

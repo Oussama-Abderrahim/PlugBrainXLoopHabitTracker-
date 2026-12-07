@@ -18,13 +18,14 @@ import java.time.format.DateTimeParseException
  * ```
  * PlugBrainTracker,2
  * Habit,<position>,<name>,<type>,<question>,<description>,<frequency>,<per days>,<color>,<unit>,<target type>,<target>,<archived>,<category>,<id>
- * Setup,<habit id>,<COUNTER or CONFIRM>,<target>,<text>,<from>,<until>,<reward minutes>,<level>,<weekdays>,<BONUS or empty>
+ * Setup,<habit id>,<COUNTER or CONFIRM>,<target>,<text>,<from>,<until>,<reward minutes>,<unused>,<weekdays>,<BONUS or empty>
  * Entry,<habit id>,<epoch day>,<value>
  * ```
  *
  * Weekdays are ISO numbers, Monday 1, separated by spaces ("1 3 5"). Version 1 files have neither
  * ids, which then come from the names, nor setups; older version 2 files have no weekdays or bonus
- * columns, and older versions of the app ignore them.
+ * columns, and older versions of the app ignore them. The unused column held a gate level, which
+ * habits no longer have; it's written empty and ignored.
  */
 object TrackerCodec {
   private const val HEADER = "PlugBrainTracker"
@@ -117,7 +118,7 @@ object TrackerCodec {
     setup.window?.start?.toString().orEmpty(),
     setup.window?.end?.toString().orEmpty(),
     setup.rewardMinutes.toString(),
-    setup.level.toString(),
+    "",
     setup.weekdays.sorted().joinToString(" ") { it.value.toString() },
     if (setup.isBonus) BONUS else "",
   )
@@ -130,7 +131,6 @@ object TrackerCodec {
         task = it,
         window = windowOf(row[5], row[6]),
         rewardMinutes = (row[7].toIntOrNull() ?: Habit.DEFAULT_REWARD_MINUTES).coerceAtLeast(0),
-        level = (row[8].toIntOrNull() ?: 0).coerceAtLeast(0),
         weekdays = weekdaysOf(row.getOrNull(9).orEmpty()),
         isBonus = row.getOrNull(10) == BONUS,
       )

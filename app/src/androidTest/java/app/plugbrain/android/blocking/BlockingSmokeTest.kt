@@ -5,12 +5,8 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.plugbrain.android.RealTimeTest
 import app.plugbrain.android.ScreenshotOnFailureRule
-import app.plugbrain.android.datastore.getBlockAppsToggle
 import app.plugbrain.android.ui.challenges.ChallengeActivity
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -55,7 +51,7 @@ class BlockingSmokeTest {
 
     @Test
     fun aMinuteOfRealUse_blocksTheApp() {
-        driver.setUpBlocking(blockInterval = 1)
+        driver.setUpBlocking(limitMinutes = 1)
         driver.permissions.grantUsageAccess()
         driver.turnOnPlugBrain()
 
@@ -67,6 +63,5 @@ class BlockingSmokeTest {
 
         assertTrue("Not blocked after ${elapsed / 1000} s of use", blocked)
         assertTrue("Blocked after only ${elapsed / 1000} s of use", elapsed >= EARLIEST_BLOCK)
-        assertEquals(true, runBlocking { driver.dataStore.getBlockAppsToggle().first() })
     }
 }

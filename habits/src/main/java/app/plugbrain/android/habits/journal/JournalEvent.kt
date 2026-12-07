@@ -43,12 +43,11 @@ enum class JournalEvent(val code: String, val meaning: String) {
   BLOCKING_STOPPED("blocking_stopped", "A notice that blocking stopped, so no gate could open. detail: off (turned off) or not_running."),
 
   // The gate
-  GATE_SHOWN("gate_shown", "The gate opened over a blocked app. value: the gate difficulty."),
+  GATE_SHOWN("gate_shown", "The gate opened over a blocked app. detail: no_habit when no habit was left to ask."),
   EARN_OPENED("earn_opened", "The gate's screen opened from the app, to earn time ahead."),
   GATE_HABIT("gate_habit", "A habit the gate asked for. detail: first, or switched for Another habit."),
   COUNTER_DONE("counter_done", "A counter finished at the gate. value: seconds from its first count on that screen."),
-  MATH_SOLVED("math_solved", "A math challenge answered right, when no habit was left to ask."),
-  GATE_UNLOCKED("gate_unlocked", "A blocked app unlocked. value: minutes. detail: habit, math or bank."),
+  GATE_UNLOCKED("gate_unlocked", "A blocked app unlocked. value: minutes. detail: habit or bank."),
   GATE_LEFT("gate_left", "Leave App tapped at the gate: walked away."),
   USAGE_WARNING("usage_warning", "A heads-up about an app's time. value: minutes. detail: left, or used today."),
 
@@ -64,14 +63,12 @@ enum class JournalEvent(val code: String, val meaning: String) {
   SCREEN_ONS("screen_ons", "How many times the screen turned on that day. value: count."),
   UNLOCKS("unlocks", "How many times the phone was unlocked that day. value: count."),
   BANK_END("bank_end", "The time bank when the day ended. value: minutes, below zero when owed."),
-  GATE_DIFFICULTY_END("gate_difficulty_end", "The gate difficulty when the day ended."),
 
   // Settings
   LIMIT_SET("limit_set", "An app's daily limit changed, from tomorrow. value: minutes."),
   APP_BLOCKED("app_blocked", "An app added to the blocked apps."),
   APP_UNBLOCKED("app_unblocked", "An app taken off the blocked apps."),
   DAY_START_SET("day_start_set", "The time the day starts changed, from tomorrow. detail: the time."),
-  MIN_DIFFICULTY_SET("min_difficulty_set", "The minimum gate difficulty changed. value: the level."),
   REMINDERS_SET("reminders_set", "The reminders changed. detail: how they're set."),
   ;
 

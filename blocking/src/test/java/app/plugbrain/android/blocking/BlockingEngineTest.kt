@@ -1,6 +1,5 @@
 package app.plugbrain.android.blocking
 
-import app.plugbrain.android.blocking.Decision.CalculatorUsed
 import app.plugbrain.android.blocking.Decision.Ignore
 import app.plugbrain.android.blocking.Decision.InUse
 import app.plugbrain.android.blocking.Decision.ShowChallenge
@@ -17,8 +16,6 @@ private const val VIDEO = "com.example.video"
 private const val SOCIAL = "com.example.social"
 private const val LAUNCHER = "com.example.launcher"
 private const val PLUGBRAIN = "app.plugbrain.android"
-private const val CALCULATOR = "com.android.calculator2"
-private const val GRACE = BlockingEngine.CHALLENGE_SWITCH_GRACE_MILLIS
 private val NO_WARNINGS = UsageWarnings(minutesLeft = emptyList(), usedEveryMinutes = 0)
 
 class BlockingEngineTest {
@@ -28,7 +25,6 @@ class BlockingEngineTest {
     private val engine =
         BlockingEngine(
             usageLimit = UsageLimit { packages, _, _ -> packages.sumOf { used[it] ?: 0L } },
-            calculatorPackages = setOf(CALCULATOR),
             ignoredPackages = { setOf(PLUGBRAIN, "com.android.systemui") },
         )
 
@@ -36,9 +32,8 @@ class BlockingEngineTest {
 
     private fun state(
         unlocks: Map<String, Unlocks> = emptyMap(),
-        challengeOnScreenAt: Long? = null,
         warnings: UsageWarnings = NO_WARNINGS,
-    ) = BlockingState(limits, unlocks, TODAY, DAY_START, challengeOnScreenAt, warnings)
+    ) = BlockingState(limits, unlocks, TODAY, DAY_START, warnings)
 
     private fun window(
         packageName: String,
@@ -218,78 +213,5 @@ class BlockingEngineTest {
 
         // The gate doesn't change the app in front, so the scheduled check still sees the video app.
         assertEquals(ShowChallenge(VIDEO), engine.checkUsage(state(), NOW + 1))
-    }
-
-    @Test
-    fun `a calculator opened from the gate counts as a use`() {
-        val gated = gateVideo()
-
-        assertEquals(CalculatorUsed, window(CALCULATOR, gated.copy(challengeOnScreenAt = NOW)))
-    }
-
-    @Test
-    fun `a calculator opened moments after leaving the gate still counts`() {
-        val gated = gateVideo()
-
-        assertEquals(CalculatorUsed, window(CALCULATOR, gated.copy(challengeOnScreenAt = NOW - GRACE)))
-    }
-
-    @Test
-    fun `more calculator windows in the same trip from the gate count once`() {
-        val left = gateVideo().copy(challengeOnScreenAt = NOW - 1_000)
-
-        assertEquals(CalculatorUsed, window(CALCULATOR, left))
-        assertEquals(Ignore, window(CALCULATOR, left, NOW + 1_000))
-    }
-
-    @Test
-    fun `coming back to the calculator from the PlugBrain dialog doesn't count again`() {
-        val left = gateVideo().copy(challengeOnScreenAt = NOW - 1_000)
-        assertEquals(CalculatorUsed, window(CALCULATOR, left))
-
-        assertEquals(Ignore, window(PLUGBRAIN, left, NOW + 500))
-        assertEquals(Ignore, window(CALCULATOR, left, NOW + 2_000))
-    }
-
-    @Test
-    fun `going back to the gate and to the calculator again is a new use`() {
-        val gated = gateVideo()
-        assertEquals(CalculatorUsed, window(CALCULATOR, gated.copy(challengeOnScreenAt = NOW)))
-
-        val secondTrip = NOW + 10_000
-        assertEquals(CalculatorUsed, window(CALCULATOR, gated.copy(challengeOnScreenAt = secondTrip - 1_000), secondTrip))
-    }
-
-    @Test
-    fun `a calculator floating over the gate counts at most once per grace period`() {
-        val gated = gateVideo()
-        // The gate stays on screen, so every event brings a new on screen time.
-        assertEquals(CalculatorUsed, window(CALCULATOR, gated.copy(challengeOnScreenAt = NOW)))
-        assertEquals(Ignore, window(CALCULATOR, gated.copy(challengeOnScreenAt = NOW + GRACE), NOW + GRACE))
-        assertEquals(
-            CalculatorUsed,
-            window(CALCULATOR, gated.copy(challengeOnScreenAt = NOW + GRACE + 1), NOW + GRACE + 1),
-        )
-    }
-
-    @Test
-    fun `a calculator opens normally when no gate is on screen`() {
-        val gated = gateVideo()
-
-        assertEquals(Ignore, window(CALCULATOR, gated.copy(challengeOnScreenAt = null)))
-        assertEquals(Ignore, window(CALCULATOR, gated.copy(challengeOnScreenAt = NOW - GRACE - 1)))
-    }
-
-    @Test
-    fun `a calculator opens normally when no gate is due`() {
-        assertEquals(Ignore, window(CALCULATOR, state(challengeOnScreenAt = NOW)))
-    }
-
-    @Test
-    fun `only known calculators count, not every package with calc in its name`() {
-        val onScreen = gateVideo().copy(challengeOnScreenAt = NOW)
-
-        assertEquals(Ignore, window("com.example.caloriecalc", onScreen))
-        assertEquals(Ignore, window("com.vendor.mycalc", onScreen))
     }
 }

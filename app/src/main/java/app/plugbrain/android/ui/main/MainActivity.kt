@@ -42,7 +42,6 @@ import app.plugbrain.android.ui.main.compose.HomeTabs
 import app.plugbrain.android.ui.main.compose.MainScreen
 import app.plugbrain.android.ui.main.presentation.MainScreenViewModel
 import app.plugbrain.android.ui.main.presentation.RequiredPermission
-import app.plugbrain.android.ui.mindifficulty.MinDifficultySheet
 import app.plugbrain.android.ui.onboarding.OnboardingActivity
 import app.plugbrain.android.ui.onboarding.OnboardingPermission
 import app.plugbrain.android.ui.onboarding.PermissionExplainerSheet
@@ -213,7 +212,6 @@ class MainActivity : ComponentActivity() {
     val state by mainScreenViewModel.mainScreenState.collectAsState()
     // The package of the app whose limits are being edited.
     var editingLimitsOf by rememberSaveable { mutableStateOf<String?>(null) }
-    var isEditingMinDifficulty by rememberSaveable { mutableStateOf(false) }
     var isEditingDayStart by rememberSaveable { mutableStateOf(false) }
     var isShowingAbout by rememberSaveable { mutableStateOf(false) }
     var isShowingData by rememberSaveable { mutableStateOf(false) }
@@ -224,7 +222,6 @@ class MainActivity : ComponentActivity() {
       state = state,
       onAppsClick = { navigateTo(AppsSelectionActivity::class.java) },
       onAppLimitClick = { editingLimitsOf = it.app.packageName },
-      onMinDifficultyClick = { isEditingMinDifficulty = true },
       // Like onboarding: the system dialog explains itself, so no sheet first.
       onBatteryOptimizationClick = { openBatteryOptimizationSettings() },
       onBackgroundPopupsClick = { openXiaomiPermissionSettings() },
@@ -274,19 +271,6 @@ class MainActivity : ComponentActivity() {
           editingLimitsOf = null
         },
         onDismiss = { editingLimitsOf = null },
-      )
-    }
-
-    val minDifficulty = state?.minDifficulty
-    if (isEditingMinDifficulty && minDifficulty != null) {
-      MinDifficultySheet(
-        minDifficulty = minDifficulty,
-        sampleChallenge = mainScreenViewModel::sampleChallenge,
-        onSave = {
-          mainScreenViewModel.updateMinDifficulty(it)
-          isEditingMinDifficulty = false
-        },
-        onDismiss = { isEditingMinDifficulty = false },
       )
     }
   }

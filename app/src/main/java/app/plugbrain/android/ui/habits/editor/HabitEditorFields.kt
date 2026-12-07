@@ -64,9 +64,6 @@ import java.time.format.FormatStyle
 /** Minutes the reward slider snaps to and labels. */
 val RewardSnapValues = listOf(0, 5, 10, 15, 20, 30, 45, 60)
 
-/** Gate levels the level slider snaps to and labels. */
-val LevelSnapValues = listOf(0, 1, 2, 3, 4, 5)
-
 @Composable
 internal fun HabitEditorFields(
   form: HabitForm,
@@ -114,17 +111,6 @@ internal fun HabitEditorFields(
       valueDescription = { rewardText(resources, it) },
       description = stringResource(R.string.habit_editor_reward_description),
     )
-    if (form.isCounter) {
-      SnapSection(
-        title = stringResource(R.string.habit_editor_level),
-        valueText = stringResource(R.string.habit_editor_level_value, form.level),
-        value = form.level,
-        snapValues = LevelSnapValues,
-        onValueChange = { onChange(form.copy(level = it)) },
-        valueDescription = { it.toString() },
-        description = stringResource(R.string.habit_editor_level_description),
-      )
-    }
   }
 }
 

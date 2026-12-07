@@ -46,7 +46,7 @@ want more of in your day.
 - 📿 **Habits are the toll.** Past an app's daily limit, the gate asks for a habit you can do on the spot: 100 tasbih on the counter, 20 push-ups, one tap or volume press each. Done, and the app opens.
 - 🏦 **A time bank.** Every habit earns minutes, at the gate or ahead of time: the morning adhkar, the prayer, the wird, the workout. Spend them at the gate on the app you want. They're gone when the day starts over.
 - ⏰ **A must has a deadline.** A daily must with a time of day that isn't done in it is marked missed and costs its minutes. Done in time but ticked late? Say so and they come back.
-- 📈 **Harder as you scroll more.** Each unlock raises the gate's level, so heavy use asks for longer habits. Time away brings it back down.
+- ✅ **Done is done.** A habit done today isn't asked for again. When every habit for now is done, only banked time opens the app.
 - 🔒 **No loosening on the spot.** A new app limit only applies from tomorrow, and so does a new start of the day. Today's limit is today's limit.
 - 📊 **Your tracker, built in.** Bring your habits and their history from Loop Habit Tracker, with Loop's own scores. Tick them on the Today screen or from home-screen widgets. Daily, on set weekdays, a few times a week or a month; a must, or a bonus.
 - 🧠 **A game.** Habits earn XP and level up your Brain; streaks earn shields. Each habit shows how it's doing, and a weekly report sums it up.
@@ -121,7 +121,7 @@ How it works in detail is in [docs/brain-enforcer.md](docs/brain-enforcer.md), t
 ## Credits and license
 
 Built on [PlugBrain](https://github.com/msbelaid/PlugBrain) by [msbelaid](https://github.com/msbelaid)
-and its contributors: the blocking service, the permissions flow, the levels, the design system and
+and its contributors: the blocking service, the permissions flow, the design system and
 most of the app come from it. Want the math version? Get PlugBrain on
 [F-Droid](https://f-droid.org/packages/app.plugbrain.android/) or at [plugbrain.app](https://plugbrain.app).
 

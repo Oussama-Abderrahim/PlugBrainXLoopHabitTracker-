@@ -20,10 +20,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.plugbrain.android.datastore.model.UserSettings
 import app.plugbrain.android.repository.model.PermissionsState
 import app.plugbrain.android.ui.main.MainActivity
-import app.plugbrain.android.ui.onboarding.presentation.DifficultyPreset
 import app.plugbrain.android.ui.onboarding.presentation.OnboardingStep
 import app.plugbrain.android.ui.onboarding.presentation.OnboardingViewModel
 import app.plugbrain.android.ui.permissions.openAccessibilitySettings
@@ -50,7 +48,6 @@ class OnboardingActivity : ComponentActivity() {
     setContent {
       val step by onboardingViewModel.step.collectAsStateWithLifecycle()
       val permissions by onboardingViewModel.permissions.collectAsStateWithLifecycle()
-      val settings by onboardingViewModel.settings.collectAsStateWithLifecycle()
       val isFinished by onboardingViewModel.isFinished.collectAsStateWithLifecycle()
 
       LaunchedEffect(isFinished) {
@@ -68,7 +65,6 @@ class OnboardingActivity : ComponentActivity() {
         OnboardingContent(
           step = step,
           permissions = permissions,
-          settings = settings,
         )
       }
     }
@@ -79,7 +75,6 @@ class OnboardingActivity : ComponentActivity() {
   private fun OnboardingContent(
     step: OnboardingStep,
     permissions: PermissionsState,
-    settings: UserSettings,
   ) {
     var explainedPermission by rememberSaveable { mutableStateOf<OnboardingPermission?>(null) }
 
@@ -130,15 +125,6 @@ class OnboardingActivity : ComponentActivity() {
             onSkip = onboardingViewModel::finish,
           )
         }
-
-        OnboardingStep.Preferences -> PreferencesStep(
-          blockInterval = settings.blockInterval,
-          difficulty = DifficultyPreset.fromMinimalDifficulty(settings.selectedMinimalDifficulty),
-          onBlockIntervalSelect = onboardingViewModel::updateBlockInterval,
-          onDifficultySelect = onboardingViewModel::updateDifficulty,
-          onFinish = onboardingViewModel::completeSetup,
-          onSkip = onboardingViewModel::finish,
-        )
       }
     }
 

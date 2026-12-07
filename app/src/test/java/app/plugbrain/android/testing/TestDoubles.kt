@@ -2,8 +2,6 @@ package app.plugbrain.android.testing
 
 import app.plugbrain.android.appsusage.AppsUsageStats
 import app.plugbrain.android.appsusage.DayUsage
-import app.plugbrain.android.challenges.Challenge
-import app.plugbrain.android.challenges.factory.ChallengeFactory
 import app.plugbrain.android.habits.journal.JournalEntry
 import app.plugbrain.android.habits.journal.JournalEvent
 import app.plugbrain.android.repository.TimeBankAccess
@@ -11,13 +9,6 @@ import app.plugbrain.android.stats.Journal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.concurrent.CopyOnWriteArrayList
-
-/** One challenge per level from 0 to [maxLevel], whose text names its level. */
-fun levelChallengeFactory(maxLevel: Int) = ChallengeFactory((0..maxLevel).map { level -> { LevelChallenge(level) } })
-
-class LevelChallenge(override val difficultyLevel: Int) : Challenge {
-    override fun string(): String = "level $difficultyLevel"
-}
 
 /** Returns fixed usage and remembers what was asked, to check the time window and the apps. */
 class RecordingAppsUsageStats(

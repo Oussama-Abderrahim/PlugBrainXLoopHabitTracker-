@@ -38,7 +38,7 @@ internal fun StatusCard(
       headline = stringResource(R.string.dashboard_minutes_short, status.minutesLeft),
       headlineSupportingText = stringResource(R.string.dashboard_minutes_left_today),
       progress = status.usedFraction,
-      body = stringResource(R.string.dashboard_next_challenge_level, status.nextChallengeLevel, status.maxChallengeLevel),
+      body = stringResource(R.string.dashboard_active_body),
       modifier = modifier,
       notice = notice,
     )
@@ -46,7 +46,7 @@ internal fun StatusCard(
       label = stringResource(R.string.dashboard_apps_locked),
       icon = Icons.Rounded.Lock,
       headline = status.awayMinutes?.let { stringResource(R.string.dashboard_away, shortDuration(it)) },
-      body = stringResource(R.string.dashboard_unlock_level, status.challengeLevel),
+      body = stringResource(R.string.dashboard_locked_body),
       modifier = modifier,
       notice = notice,
     )
@@ -71,8 +71,8 @@ internal fun StatusCard(
       icon = Icons.Rounded.Apps,
       body = pluralStringResource(
         R.plurals.dashboard_nothing_to_block_description,
-        status.blockInterval,
-        status.blockInterval,
+        status.dailyLimit,
+        status.dailyLimit,
       ),
       actionText = stringResource(R.string.dashboard_choose_apps),
       onAction = onAppsClick,

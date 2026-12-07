@@ -10,7 +10,6 @@ import app.plugbrain.android.appsusage.AppsUsageStats
 import app.plugbrain.android.di.appsUsageModule
 import app.plugbrain.android.ui.challenges.ChallengeActivity
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -20,8 +19,8 @@ import org.koin.core.context.loadKoinModules
 import org.koin.dsl.module
 
 /**
- * Issue #229: after a solve, the challenge screen stayed in the recents menu. Opening it from there
- * showed a new challenge with nothing blocked, and solving that one raised the difficulty again.
+ * Issue #229: once unlocked, the gate's screen stayed in the recents menu, and opening it from
+ * there showed the gate again with nothing blocked.
  */
 @RunWith(AndroidJUnit4::class)
 class ChallengeRecentsTest {
@@ -50,22 +49,20 @@ class ChallengeRecentsTest {
     }
 
     @Test
-    fun solvedChallengeLeavesNoTaskInRecents() {
-        driver.setUpBlocking(difficulty = 0)
+    fun unlockedGateLeavesNoTaskInRecents() {
+        driver.setUpBlocking()
         driver.turnOnPlugBrain()
 
         FakeAppsUsageStats.minutes = 1
         driver.awaitChallenge()
         assertTrue("The open challenge has no task", challengeTasks().isNotEmpty())
 
-        driver.solveChallengeAndUnlock { FakeAppsUsageStats.minutes = 0 }
+        driver.doHabitAndUnlock { FakeAppsUsageStats.minutes = 0 }
 
         assertTrue(
-            "The solved challenge is still in recents: ${challengeTasks()}",
+            "The unlocked gate is still in recents: ${challengeTasks()}",
             driver.waitFor { challengeTasks().isEmpty() },
         )
-        assertTrue("The solve didn't raise the difficulty", driver.awaitDifficulty(1))
-        assertEquals("The difficulty went up more than once", 1, driver.difficulty())
     }
 
     /** PlugBrain's tasks in recents that open the challenge screen when tapped. */

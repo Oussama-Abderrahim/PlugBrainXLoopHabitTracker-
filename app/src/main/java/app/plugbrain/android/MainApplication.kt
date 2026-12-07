@@ -5,7 +5,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import app.plugbrain.android.datastore.getDayStart
 import app.plugbrain.android.di.appsUsageModule
-import app.plugbrain.android.di.challengesModule
 import app.plugbrain.android.di.dataStoreModule
 import app.plugbrain.android.di.repositoryModule
 import app.plugbrain.android.di.viewModelModule
@@ -40,7 +39,6 @@ class MainApplication : Application() {
         viewModelModule,
         repositoryModule,
         appsUsageModule,
-        challengesModule,
       )
     }
     keepDayStartUpdated(get())

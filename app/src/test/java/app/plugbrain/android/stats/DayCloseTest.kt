@@ -54,7 +54,7 @@ class DayCloseTest {
     }
 
     @Test
-    fun `yesterday also gets the time bank and gate difficulty it ended with`() {
+    fun `yesterday also gets the time bank it ended with`() {
         runBlocking {
             now = NOW - 24 * 60 * 60_000
             rule.dataStore.depositToTimeBank(today, 25)
@@ -63,7 +63,7 @@ class DayCloseTest {
             dayClose.closeEndedDays()
 
             val yesterday = journal.entries().filter { it.day == today - 1 }
-            assertEquals(listOf("bank_end", "gate_difficulty_end"), yesterday.map { it.event })
+            assertEquals(listOf("bank_end"), yesterday.map { it.event })
             assertEquals(25L, yesterday.first().value)
         }
     }

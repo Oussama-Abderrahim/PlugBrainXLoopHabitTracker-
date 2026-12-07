@@ -6,7 +6,6 @@ import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import app.plugbrain.android.R
 import app.plugbrain.android.blocking.AppLimit
 import app.plugbrain.android.blocking.BlockingEngine
 import app.plugbrain.android.blocking.BlockingState
@@ -21,7 +20,6 @@ import app.plugbrain.android.datastore.setLastUsageTime
 import app.plugbrain.android.habits.journal.JournalEvent
 import app.plugbrain.android.stats.DailyStats
 import app.plugbrain.android.stats.Journal
-import app.plugbrain.android.ui.calculator.CalculatorDialogActivity
 import app.plugbrain.android.ui.challenges.ChallengeActivity
 import app.plugbrain.android.util.Clock
 import app.plugbrain.android.util.dayOf
@@ -52,8 +50,8 @@ private const val SPLIT_SCREEN_EXIT_DELAY = 500L
 
 /**
  * The Android side of blocking: turns window events into [BlockingEngine] calls and carries out its
- * decisions (show the habit gate for an app over its limit, ask a calculator user to go back to it,
- * save the last use, schedule the next check). The rules themselves live in the :blocking module.
+ * decisions (show the habit gate for an app over its limit, save the last use, schedule the next
+ * check). The rules themselves live in the :blocking module.
  */
 // Keeps its old name: Android remembers an enabled accessibility service by its class name, so a
 // rename would turn the service off for everyone who updates.
@@ -78,7 +76,6 @@ class MathLockService : AccessibilityService() {
   private val engine by lazy {
     BlockingEngine(
       usageLimit = usageLimit,
-      calculatorPackages = resources.getStringArray(R.array.calculator_packages).toSet(),
       ignoredPackages = ::ignoredPackages,
     )
   }
@@ -155,7 +152,6 @@ class MathLockService : AccessibilityService() {
       unlocks = unlocks,
       today = today,
       dayStart = clock.startOfDay(now),
-      challengeOnScreenAt = if (ChallengeActivity.isCoveringScreen) now else ChallengeActivity.leftScreenAt,
     )
   }
 
@@ -177,7 +173,6 @@ class MathLockService : AccessibilityService() {
     when (decision) {
       Decision.Ignore -> Unit
       is Decision.ShowChallenge -> launchChallenge(decision.packageName)
-      Decision.CalculatorUsed -> showCalculatorDialog()
       is Decision.InUse -> {
         serviceScope.launch { dataStore.setLastUsageTime(decision.at) }
         decision.warning?.let { warning ->
@@ -187,13 +182,6 @@ class MathLockService : AccessibilityService() {
         scheduleAppUsageCheck(decision.checkAgainInMinutes)
       }
     }
-  }
-
-  /** Asks whether to go back to the challenge; the calculator itself stays usable (#236). */
-  private fun showCalculatorDialog() {
-    val intent = Intent(this, CalculatorDialogActivity::class.java)
-    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-    startActivity(intent)
   }
 
   private fun ignoredPackages(): Set<String> {

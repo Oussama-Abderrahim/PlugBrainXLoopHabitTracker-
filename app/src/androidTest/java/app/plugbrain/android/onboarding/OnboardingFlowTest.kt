@@ -32,7 +32,6 @@ import androidx.test.uiautomator.Until
 import app.plugbrain.android.R
 import app.plugbrain.android.ScreenshotOnFailureRule
 import app.plugbrain.android.datastore.getUserSettings
-import app.plugbrain.android.ui.onboarding.presentation.DifficultyPreset
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -114,19 +113,12 @@ class OnboardingFlowTest {
 
         waitUntilShown(isToggleable())
         composeRule.onAllNodes(isToggleable())[0].performClick()
+        // Choosing the apps is the last step.
         clickWhenEnabled(R.string.onboarding_apps_cta)
-
-        val intermediate = hasText(text(R.string.onboarding_difficulty_intermediate)) and hasClickAction()
-        waitUntilShown(intermediate)
-        composeRule.onNode(intermediate).performScrollTo().performClick()
-        // The choice is saved in the background; a user sees it selected before tapping Finish.
-        waitUntilShown(intermediate and isSelected())
-        clickWhenEnabled(R.string.onboarding_preferences_cta)
 
         waitUntilShown(hasText(text(R.string.dashboard_active)))
         val settings = runBlocking { dataStore.getUserSettings().first() }
         assertEquals(1, settings.distractiveApps.size)
-        assertEquals(DifficultyPreset.Intermediate.minimalDifficulty, settings.selectedMinimalDifficulty)
     }
 
     /** Turns accessibility on the way a user does: find PlugBrain in Settings, switch it on, allow. */

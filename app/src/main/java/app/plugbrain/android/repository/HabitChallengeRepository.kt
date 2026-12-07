@@ -2,10 +2,8 @@ package app.plugbrain.android.repository
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import app.plugbrain.android.challenges.Challenge
 import app.plugbrain.android.datastore.getHabitProgress
 import app.plugbrain.android.datastore.getLastHabitId
-import app.plugbrain.android.datastore.getProgressiveDifficulty
 import app.plugbrain.android.datastore.setHabitProgress
 import app.plugbrain.android.datastore.setLastHabitId
 import app.plugbrain.android.habits.DueState
@@ -15,7 +13,6 @@ import app.plugbrain.android.habits.HabitPicker
 import app.plugbrain.android.habits.TaskProgress
 import app.plugbrain.android.habits.journal.JournalEvent
 import app.plugbrain.android.habits.journal.JournalSource
-import app.plugbrain.android.habits.maxLevel
 import app.plugbrain.android.habits.timeOfDay
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.stats.Journal
@@ -25,9 +22,8 @@ import app.plugbrain.android.util.today
 import kotlinx.coroutines.flow.first
 
 /**
- * Challenges from the user's habits: the one [HabitPicker] picks for the current level and time of
- * day, resuming today's progress. When no habit is left to ask, a math challenge takes its place,
- * so the apps are never unlocked for nothing.
+ * The gate's habits: the one [HabitPicker] picks for the time of day, resuming today's progress.
+ * None when every habit that can be done now is done today: the gate then has only the time bank.
  *
  * The habit [tracker] and the gate share their check marks: a habit ticked in the tracker today
  * counts as done for the gate, and one finished at the gate is ticked in the tracker.
@@ -35,44 +31,39 @@ import kotlinx.coroutines.flow.first
 class HabitChallengeRepository(
   private val dataStore: DataStore<Preferences>,
   private val habitRepository: HabitRepository,
-  private val math: ChallengeSource,
   private val clock: Clock,
   private val picker: HabitPicker = HabitPicker(),
   private val tracker: TrackerRepository? = null,
   private val journal: Journal = Journal.None,
 ) : ChallengeSource {
-  override suspend fun nextChallenge(): Challenge {
+  override suspend fun nextChallenge(): HabitChallenge? {
     val habits = habitRepository.gateHabits()
     val today = today()
     val challenge = picker.pick(
       habits = habits,
-      level = dataStore.getProgressiveDifficulty().first(),
       doneToday = withTrackerChecks(dataStore.getHabitProgress(today).first(), habits, today),
       time = timeOfDay(clock.now()),
       lastHabitId = dataStore.getLastHabitId().first(),
     )
     challenge?.let { dataStore.setLastHabitId(it.habit.id) }
-    return challenge ?: math.nextChallenge()
+    return challenge
   }
 
-  override suspend fun anotherChallenge(current: Challenge): Challenge? {
+  override suspend fun anotherChallenge(current: HabitChallenge): HabitChallenge? {
     val habits = habitRepository.gateHabits()
     val today = today()
     val doneToday = withTrackerChecks(dataStore.getHabitProgress(today).first(), habits, today)
-    return (current as? HabitChallenge)?.let { picker.alternative(habits, it.habit.id, doneToday, timeOfDay(clock.now())) }
+    return picker.alternative(habits, current.habit.id, doneToday, timeOfDay(clock.now()))
   }
-
-  override suspend fun maxDifficulty(): Int = maxLevel(habitRepository.gateHabits()) ?: math.maxDifficulty()
 
   override suspend fun saveProgress(challenge: HabitChallenge, progress: TaskProgress) {
     val today = today()
-    val doneToday = challenge.doneTodayWith(progress)
-    dataStore.setHabitProgress(challenge.habit.id, today, doneToday)
-    if (doneToday >= challenge.habit.task.target) tick(challenge.habit, today)
+    dataStore.setHabitProgress(challenge.habit.id, today, progress.count)
+    if (progress.isComplete) tick(challenge.habit, today)
   }
 
   // A habit done in the tracker today is done for the gate too, and so is one not due today: off its
-  // days, or its week or month has all it needs. A counter can still come back for another round.
+  // days, or its week or month has all it needs.
   private suspend fun withTrackerChecks(progress: Map<String, Int>, habits: List<Habit>, today: Long): Map<String, Int> {
     val checks = tracker?.current() ?: return progress
     val done = habits.filter { checks.due(it.id, today, firstDayOfWeek())?.state in NOT_PENDING }

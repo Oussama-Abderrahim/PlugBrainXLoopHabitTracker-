@@ -40,7 +40,6 @@ class HabitTicksTest {
         Habit(
             id = istighfarInLoop.id,
             name = istighfarInLoop.name,
-            level = 1,
             task = HabitTask.Counter(text = "أستغفر الله العظيم", target = 100),
             rewardMinutes = 15,
         )
@@ -92,7 +91,7 @@ class HabitTicksTest {
         runBlocking {
             val now = timeOfDay(NOW)
             val over = TimeWindow(now.minusHours(3), now.minusHours(2))
-            val timed = Habit(dhuhr.id, dhuhr.name, 0, HabitTask.Confirm("الظهر"), window = over, rewardMinutes = 5)
+            val timed = Habit(dhuhr.id, dhuhr.name, HabitTask.Confirm("الظهر"), window = over, rewardMinutes = 5)
             val ticks = HabitTicks(tracker, HabitRepository { listOf(timed) }, rule.dataStore, bank, { NOW })
             tracker.update { Tracker(listOf(dhuhr)) }
 

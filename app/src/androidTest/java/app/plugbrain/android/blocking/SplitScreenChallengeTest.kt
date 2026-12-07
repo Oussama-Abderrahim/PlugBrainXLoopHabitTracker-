@@ -65,7 +65,8 @@ class SplitScreenChallengeTest {
 
     @Test
     fun challengePutInSplitScreen_comesBackFullScreen() {
-        driver.setUpBlocking(blocked = true)
+        driver.setUpBlocking()
+        FakeAppsUsageStats.minutes = 1
         driver.turnOnPlugBrain()
         driver.awaitChallenge()
 

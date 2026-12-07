@@ -107,7 +107,7 @@ jobs:
       - name: Set up JDK and Gradle
         uses: ./.github/actions/setup-gradle-build
 
-      # Lints app, appusage, blocking, designsystem, challenges and datastore in one report (checkDependencies).
+      # Lints app, appusage, blocking, designsystem, habits and datastore in one report (checkDependencies).
       - name: Run Android Lint
         run: ./gradlew :app:lintRelease
 

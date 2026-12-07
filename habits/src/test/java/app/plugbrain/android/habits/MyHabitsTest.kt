@@ -11,10 +11,8 @@ class MyHabitsTest {
     private val picker = HabitPicker(Random(seed = 7))
     private val noon = LocalTime.NOON
 
-    private fun pickedIds(
-        level: Int,
-        doneToday: Map<String, Int> = emptyMap(),
-    ): Set<String?> = (1..100).map { picker.pick(MyHabits.all, level, doneToday, noon)?.habit?.id }.toSet()
+    private fun pickedIds(doneToday: Map<String, Int> = emptyMap()): Set<String?> =
+        (1..100).map { picker.pick(MyHabits.all, doneToday, noon)?.habit?.id }.toSet()
 
     @Test
     fun idsMatchTheLoopNames() {
@@ -30,16 +28,15 @@ class MyHabitsTest {
     }
 
     @Test
-    fun theShortAdhkarComeFirstAndTheLongOnesWithHeavierUse() {
-        assertEquals(setOf<String?>(MyHabits.SubhanallahWabihamdih.id, MyHabits.SalatAlaNnabi.id), pickedIds(level = 0))
-        assertEquals(setOf<String?>(MyHabits.Istighfar.id, MyHabits.Tahlil.id), pickedIds(level = 1))
+    fun allFourComeUpUntilTheyAreDone() {
+        assertEquals(MyHabits.all.map { it.id }.toSet<String?>(), pickedIds())
     }
 
     @Test
-    fun onceTheShortOnesAreTickedTheLongOnesComeEvenAtLevelZero() {
+    fun onceTheShortOnesAreTickedOnlyTheLongOnesCome() {
         val done = mapOf(MyHabits.SubhanallahWabihamdih.id to 100, MyHabits.SalatAlaNnabi.id to 100)
 
-        assertEquals(setOf<String?>(MyHabits.Istighfar.id, MyHabits.Tahlil.id), pickedIds(level = 0, doneToday = done))
+        assertEquals(setOf<String?>(MyHabits.Istighfar.id, MyHabits.Tahlil.id), pickedIds(doneToday = done))
     }
 
     @Test

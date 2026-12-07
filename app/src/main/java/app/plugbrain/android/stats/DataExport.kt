@@ -69,8 +69,6 @@ class DataExport(
       "today" to LocalDate.ofEpochDay(today).toString(),
       "day_start" to dayStart.on(today).toString(),
       "day_start_tomorrow" to dayStart.on(today + 1).toString(),
-      "gate_difficulty" to user.currentDifficultyLevel.toString(),
-      "min_difficulty" to user.selectedMinimalDifficulty.toString(),
       "time_bank_today" to (dataStore.getTimeBank().first()?.balance(today) ?: 0).toString(),
       "blocked_apps" to user.distractiveApps.size.toString(),
     )

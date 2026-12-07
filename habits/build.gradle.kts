@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// The habits that replace math as the task that unlocks distractive apps. Plain Kotlin, like
-// :challenges and :blocking, so the rules are tested without a device.
+// The habits that unlock distractive apps. Plain Kotlin, like :blocking, so the rules are tested
+// without a device.
 plugins {
     alias(libs.plugins.kotlin.jvm)
     // Lets Android Lint check this module when app runs lint with checkDependencies.
@@ -22,9 +22,6 @@ kotlin {
 }
 
 dependencies {
-    // A habit is shown through the same Challenge interface as the math challenges.
-    api(project(":challenges"))
-
     testImplementation(libs.junit)
     testImplementation(kotlin("test"))
 }

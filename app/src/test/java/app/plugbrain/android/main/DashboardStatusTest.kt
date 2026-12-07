@@ -36,8 +36,6 @@ class DashboardStatusTest {
         appsToday = appsToday,
         awayMinutes = awayMinutes,
         dailyLimit = 15,
-        challengeLevel = 4,
-        maxChallengeLevel = 15,
     )
 
     @Test
@@ -67,22 +65,22 @@ class DashboardStatusTest {
     @Test
     fun `battery optimisation alone does not pause PlugBrain`() {
         assertEquals(
-            DashboardStatus.Active(usedMinutes = 14, allowedMinutes = 45, nextChallengeLevel = 4, maxChallengeLevel = 15),
+            DashboardStatus.Active(usedMinutes = 14, allowedMinutes = 45),
             status(permissions = allGranted.copy(batteryOptimizationExemption = false)),
         )
     }
 
     @Test
     fun `no blocked apps asks the user to choose some`() {
-        assertEquals(DashboardStatus.NothingToBlock(blockInterval = 15), status(appsToday = emptyList()))
+        assertEquals(DashboardStatus.NothingToBlock(dailyLimit = 15), status(appsToday = emptyList()))
     }
 
     @Test
     fun `when every app is over its allowance, the apps are locked`() {
         val allOver = listOf(day(used = 20, allowed = 15), day(used = 30, allowed = 30))
 
-        assertEquals(DashboardStatus.AppsLocked(awayMinutes = 6, challengeLevel = 4), status(appsToday = allOver))
-        assertEquals(DashboardStatus.AppsLocked(awayMinutes = null, challengeLevel = 4), status(appsToday = allOver, awayMinutes = null))
+        assertEquals(DashboardStatus.AppsLocked(awayMinutes = 6), status(appsToday = allOver))
+        assertEquals(DashboardStatus.AppsLocked(awayMinutes = null), status(appsToday = allOver, awayMinutes = null))
     }
 
     @Test

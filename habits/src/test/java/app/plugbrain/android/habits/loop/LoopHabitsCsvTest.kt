@@ -72,16 +72,14 @@ class LoopHabitsCsvTest {
 
         assertEquals(HabitTask.Confirm("الفجر 🕌"), fajr?.task)
         assertEquals("loop:الفجر 🕌", fajr?.id)
-        assertEquals(0, fajr?.level)
     }
 
     @Test
-    fun atLeastHabitsBecomeCountersAtTheirCategoryLevel() {
+    fun atLeastHabitsBecomeCounters() {
         val tasbih = LoopHabitsCsv.parse(csv)[1].toHabit()
 
         assertEquals(100, tasbih?.task?.target)
         assertEquals(true, tasbih?.task is HabitTask.Counter)
-        assertEquals(2, tasbih?.level)
     }
 
     @Test
@@ -95,14 +93,6 @@ class LoopHabitsCsvTest {
 
         assertNull(habits[3].toHabit())
         assertNull(habits[4].toHabit())
-    }
-
-    @Test
-    fun levelsCanBeWrittenInArabicDigits() {
-        val habit = LoopHabit(name = "ورد", type = LoopHabit.Type.YES_NO, category = "مستوى ٣")
-
-        assertEquals(3, habit.toHabit()?.level)
-        assertEquals(7, habit.copy(category = "").toHabit(defaultLevel = 7)?.level)
     }
 
     @Test

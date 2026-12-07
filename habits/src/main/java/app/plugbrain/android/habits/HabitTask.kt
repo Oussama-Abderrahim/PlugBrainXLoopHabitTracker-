@@ -8,9 +8,6 @@ sealed interface HabitTask {
   /** How many steps complete the task. */
   val target: Int
 
-  /** Whether another round the same day still makes sense: more تسبيح does, a second Dhuhr doesn't. */
-  val isRepeatable: Boolean
-
   /** Repeat [text] [target] times, counted one tap at a time, like a تسبيح. */
   data class Counter(
     override val text: String,
@@ -19,13 +16,10 @@ sealed interface HabitTask {
     init {
       require(target > 0) { "A counter needs a target above zero, got $target" }
     }
-
-    override val isRepeatable: Boolean get() = true
   }
 
-  /** Do something once and confirm it, like a prayer. Asked only until it's done for the day. */
+  /** Do something once and confirm it, like a prayer. */
   data class Confirm(override val text: String) : HabitTask {
     override val target: Int get() = 1
-    override val isRepeatable: Boolean get() = false
   }
 }

@@ -44,7 +44,7 @@ class TrackerCodecTest {
             setups =
                 mapOf(
                     "loop:📿 سبحان الله، وبحمده" to
-                        HabitSetup(HabitTask.Counter("سبحان الله وبحمده", 100), rewardMinutes = 15, level = 2),
+                        HabitSetup(HabitTask.Counter("سبحان الله وبحمده", 100), rewardMinutes = 15),
                     "habit:duha" to
                         HabitSetup(
                             HabitTask.Confirm("Pray two rak'as, \"Duha\""),
@@ -95,6 +95,24 @@ class TrackerCodecTest {
 
         assertEquals(emptySet(), setup?.weekdays)
         assertEquals(false, setup?.isBonus)
+    }
+
+    @Test
+    fun `a setup with a gate level from before reads, and the level column is written empty`() {
+        val saved =
+            """
+            PlugBrainTracker,2
+            Habit,1,Tasbih,YES_NO,,,1,1,#388E3C,,,,false,,habit:tasbih
+            Setup,habit:tasbih,COUNTER,100,سبحان الله,,,15,3,1 5,BONUS
+            """.trimIndent()
+
+        val decoded = TrackerCodec.decode(saved)
+        val setup = decoded.setup("habit:tasbih")
+
+        assertEquals(HabitTask.Counter("سبحان الله", 100), setup?.task)
+        assertEquals(15, setup?.rewardMinutes)
+        assertEquals(true, setup?.isBonus)
+        assertEquals("", TrackerCodec.encode(decoded).lines().first { it.startsWith("Setup,") }.split(",")[8])
     }
 
     @Test

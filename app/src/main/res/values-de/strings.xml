@@ -24,29 +24,14 @@
     <string name="usage_short_minutes">%1$d Min.</string>
     <string name="usage_short_less_than_minute">&lt;1 Min.</string>
     <string name="challenge_title">Kurz durchatmen</string>
-    <string name="challenge_answer_placeholder">Schreib deine Antwort</string>
-    <string name="challenge_check_answer">Antwort prüfen</string>
     <string name="challenge_leave_app">App verlassen</string>
-    <string name="challenge_paste_warning">Einfügen gilt nicht</string>
-    <string name="challenge_correct_answer">Richtige Antwort</string>
     <string name="challenge_stay_focused">Konzentriert bleiben</string>
     <string name="challenge_unlock_app">App für %d Min. entsperren</string>
-    <plurals name="challenge_unlock_message">
-        <item quantity="one">Du kannst die App 1 Minute lang entsperren oder sie schließen und konzentriert bleiben.</item>
-        <item quantity="other">Du kannst die App %d Minuten lang entsperren oder sie schließen und konzentriert bleiben.</item>
-    </plurals>
 
     <string name="welcome_title">Schalte dein Gehirn wieder ein.</string>
     <string name="welcome_feature_one_title">Konzentriere dich aufs Wesentliche</string>
     <string name="welcome_feature_one_description">Verbringe weniger Zeit mit Apps, die dich ablenken.</string>
-    <string name="welcome_feature_two_title">Entsperren per Matheaufgabe</string>
-    <string name="welcome_feature_two_description">Löse eine kurze Matheaufgabe, um die App weiter zu nutzen.</string>
-    <string name="welcome_feature_three_title">Je länger du bleibst, desto schwerer</string>
-    <string name="welcome_feature_three_description">Die Aufgaben werden schwieriger, je länger du weiterscrollst.</string>
     <string name="welcome_cta_title">Los geht\'s</string>
-    <string name="calculator_dialog_title">Ohne Taschenrechner lösen?</string>
-    <string name="calculator_dialog_back_to_challenge">Zurück zur Aufgabe</string>
-    <string name="calculator_dialog_use_calculator">Taschenrechner nutzen</string>
     <string name="onboarding_skip">Überspringen</string>
     <string name="onboarding_permissions_title">Richten wir alles ein</string>
     <string name="onboarding_permissions_subtitle">Brain Enforcer benötigt die folgenden Berechtigungen, um richtig zu funktionieren.</string>
@@ -61,10 +46,8 @@
     <string name="onboarding_battery_title">Akkuoptimierung (optional)</string>
     <string name="onboarding_battery_description">Sorgt dafür, dass Brain Enforcer zuverlässig weiterläuft, auch wenn dein Gerät versucht, Akku zu sparen.</string>
     <string name="onboarding_sheet_cta">Verstanden</string>
-    <string name="onboarding_accessibility_disclosure">Brain Enforcer nutzt den Bedienungshilfen-Dienst, um zu sehen, welche App geöffnet ist. Wenn du eine App öffnest, die du zum Blockieren ausgewählt hast, zeigt Brain Enforcer zuerst eine Matheaufgabe an. Wenn du während einer Aufgabe einen Taschenrechner öffnest, erinnert dich Brain Enforcer vielleicht daran, sie selbst zu lösen.\n\nBrain Enforcer liest nur den Namen der App. Es liest weder deinen Bildschirminhalt noch das, was du tippst, und keine Daten verlassen dein Handy.</string>
     <string name="onboarding_accessibility_accept">Zustimmen und fortfahren</string>
     <string name="onboarding_accessibility_decline">Nicht jetzt</string>
-    <string name="accessibility_service_description">Erkennt, wenn du eine App öffnest, die du zum Blockieren ausgewählt hast, damit Brain Enforcer eine Matheaufgabe anzeigen kann. Es wird nur der Name der App gelesen.</string>
     <string name="onboarding_sheet_find_app">Suche zuerst Brain Enforcer in der App-Liste und wähle es aus.</string>
     <string name="onboarding_usage_access_sheet_title">Zugriff auf Nutzungsdaten aktivieren</string>
     <string name="onboarding_usage_access_sheet_switch">Zugriff auf Nutzungsdaten erlauben</string>
@@ -80,27 +63,11 @@
     <string name="onboarding_apps_search">Suchen</string>
     <string name="onboarding_apps_clear_search">Suche löschen</string>
     <string name="onboarding_apps_cta">Apps blockieren</string>
-    <string name="onboarding_preferences_title">Deine Einstellungen</string>
-    <string name="onboarding_preferences_interval">Wie oft soll blockiert werden?</string>
-    <plurals name="onboarding_preferences_interval_option">
-        <item quantity="one">Jede Minute</item>
-        <item quantity="other">Alle %d Minuten</item>
-    </plurals>
-    <string name="onboarding_preferences_difficulty">Schwierigkeit zum Start</string>
-    <string name="onboarding_difficulty_beginner">Anfänger</string>
-    <string name="onboarding_difficulty_beginner_description">Einfaches Plus- und Minusrechnen.</string>
-    <string name="onboarding_difficulty_intermediate">Fortgeschritten</string>
-    <string name="onboarding_difficulty_intermediate_description">Malrechnen und Lückenaufgaben.</string>
-    <string name="onboarding_difficulty_expert">Experte</string>
-    <string name="onboarding_difficulty_expert_description">Malrechnen mit mehrstelligen Zahlen.</string>
-    <string name="onboarding_preferences_cta">Einrichtung abschließen</string>
     <string name="dashboard_active">Brain Enforcer ist aktiv</string>
     <string name="dashboard_minutes_short">%d Min.</string>
-    <string name="dashboard_next_challenge_level">Nächste Aufgabe: Stufe %1$d von %2$d</string>
     <string name="dashboard_apps_locked">Apps gesperrt</string>
     <string name="dashboard_away">Seit %s weg</string>
     <string name="dashboard_hours_minutes_short">%1$d Std. %2$d Min.</string>
-    <string name="dashboard_unlock_level">Löse eine Aufgabe der Stufe %d, um zu entsperren. Je länger du wegbleibst, desto leichter wird es.</string>
     <string name="dashboard_paused">Brain Enforcer ist pausiert</string>
     <string name="dashboard_paused_accessibility">Die Bedienungshilfe wurde deaktiviert, deshalb kann Brain Enforcer deine Apps nicht blockieren.</string>
     <string name="dashboard_paused_usage_access">Der Zugriff auf Nutzungsdaten wurde deaktiviert, deshalb weiß Brain Enforcer nicht, wann es deine Apps blockieren soll.</string>
@@ -119,12 +86,6 @@
         <item quantity="one">%d blockierte App</item>
         <item quantity="other">%d blockierte Apps</item>
     </plurals>
-    <string name="dashboard_min_difficulty">Mindestschwierigkeit</string>
-    <string name="dashboard_min_difficulty_preset">%1$s · Stufe %2$d</string>
-    <string name="dashboard_min_difficulty_level">Stufe %d</string>
-    <string name="min_difficulty_sheet_description">Die Aufgaben beginnen auf dieser Stufe und werden schwieriger, je länger du deine blockierten Apps nutzt.</string>
-    <string name="min_difficulty_sheet_example">Zum Beispiel</string>
-    <string name="min_difficulty_sheet_save">Speichern</string>
     <string name="dashboard_battery_title">Im Hintergrund ausführen</string>
     <string name="dashboard_battery_description">Verhindert, dass Android Brain Enforcer zum Akkusparen beendet.</string>
     <string name="about_open">Über Brain Enforcer</string>

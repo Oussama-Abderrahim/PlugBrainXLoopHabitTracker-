@@ -33,10 +33,10 @@ class HabitFormTest {
 
     @Test
     fun `a habit ticked once done only needs a name, and confirms its name when nothing else is said`() {
-        val form = HabitForm(name = " Wird ", isCounter = false, level = 3)
+        val form = HabitForm(name = " Wird ", isCounter = false)
 
         assertTrue(form.isValid)
-        assertEquals(HabitSetup(HabitTask.Confirm("Wird"), level = 0), form.setup())
+        assertEquals(HabitSetup(HabitTask.Confirm("Wird")), form.setup())
     }
 
     @Test
@@ -49,7 +49,7 @@ class HabitFormTest {
 
     @Test
     fun `a habit reads back into the form it was saved from`() {
-        val setup = HabitSetup(HabitTask.Counter("سبحان الله وبحمده", 33), TimeWindow(LocalTime.MIDNIGHT, LocalTime.NOON), 15, 2)
+        val setup = HabitSetup(HabitTask.Counter("سبحان الله وبحمده", 33), TimeWindow(LocalTime.MIDNIGHT, LocalTime.NOON), 15)
 
         val form = HabitForm.of(duha, setup)
 

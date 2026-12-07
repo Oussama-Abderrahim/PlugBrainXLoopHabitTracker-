@@ -5,17 +5,16 @@ import android.app.UiAutomation
 import android.content.Intent
 import android.os.SystemClock
 import android.provider.Settings
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -26,18 +25,17 @@ import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
 import app.plugbrain.android.R
 import app.plugbrain.android.datastore.BLOCKED_APPS_KEY
-import app.plugbrain.android.datastore.BLOCK_APPS_TOGGLE_KEY
-import app.plugbrain.android.datastore.BLOCK_INTERVAL_KEY
-import app.plugbrain.android.datastore.CHALLENGE_ON_APP_OPEN_KEY
-import app.plugbrain.android.datastore.MINIMAL_DIFFICULTY_KEY
-import app.plugbrain.android.datastore.PROGRESSIVE_DIFFICULTY_KEY
-import app.plugbrain.android.datastore.getProgressiveDifficulty
-import app.plugbrain.android.datastore.setLastBlockTime
-import app.plugbrain.android.datastore.setLastChallengeTime
-import app.plugbrain.android.datastore.setLastUnblockTime
+import app.plugbrain.android.datastore.setAppLimit
+import app.plugbrain.android.habits.Habit
+import app.plugbrain.android.habits.HabitSetup
+import app.plugbrain.android.habits.HabitTask
+import app.plugbrain.android.habits.loop.LoopHabit
+import app.plugbrain.android.habits.tracker.Tracker
 import app.plugbrain.android.onboarding.DevicePermissions
+import app.plugbrain.android.repository.TrackerRepository
 import app.plugbrain.android.ui.challenges.ChallengeActivity
-import kotlinx.coroutines.flow.first
+import app.plugbrain.android.util.Clock
+import app.plugbrain.android.util.today
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.koin.core.context.GlobalContext
@@ -51,12 +49,18 @@ private const val RELAUNCH_EVERY = 3_000L
 // Longer than MathLockService's 700 ms recheck, plus Settings finishing its start-up.
 private const val CHALLENGE_SETTLE = 1_500L
 
-// Every challenge text: "3 + 1", "3 + ? = 4", "3 + 1 = ?", "4² = ?", "√49 = ?" or "(46 + 72) ÷ 2".
-private val CHALLENGE_TEXT = Regex("""\S+ [-+x/] \S+(?: [-+x/] \S+)*(?: = \S+)?|\d+² = \?|√\d+ = \?|\(\d+(?: \+ \d+)+\) (?:÷|x) \d+""")
+// The only habit the gate can ask for in these tests: a counter done in a few taps.
+private const val HABIT_ID = "habit:test-count"
+private const val HABIT_STEPS = 3
+private val TEST_HABITS =
+    Tracker(
+        habits = listOf(LoopHabit(name = "Count", type = LoopHabit.Type.YES_NO, id = HABIT_ID)),
+        setups = mapOf(HABIT_ID to HabitSetup(HabitTask.Counter("Count", HABIT_STEPS))),
+    )
 
 /**
- * Sets up PlugBrain as after onboarding, opens the distracting app and solves challenges, for the
- * tests of MathLockService and the challenge screen.
+ * Sets up Brain Enforcer as after onboarding, opens the distracting app and does the gate's habit,
+ * for the tests of MathLockService and the gate's screen.
  */
 class BlockingTestDriver(private val composeRule: ComposeTestRule) {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -74,31 +78,18 @@ class BlockingTestDriver(private val composeRule: ComposeTestRule) {
     }
 
     /**
-     * A finished setup that blocks [DISTRACTING_APP] after [blockInterval] minutes of use, and also
-     * when it opens if [challengeOnAppOpen] is on. [lastUnblock] is when a challenge was last solved.
+     * A finished setup that blocks [DISTRACTING_APP] once it's used for [limitMinutes] today, with
+     * one habit for the gate: a counter of [HABIT_STEPS] taps.
      */
-    fun setUpBlocking(
-        blockInterval: Int = 1,
-        difficulty: Int = 0,
-        blocked: Boolean = false,
-        lastChallenge: Long = System.currentTimeMillis(),
-        challengeOnAppOpen: Boolean = false,
-        lastUnblock: Long? = null,
-    ) {
+    fun setUpBlocking(limitMinutes: Int = 1) {
         runBlocking {
             dataStore.edit {
                 it.clear()
                 it[BLOCKED_APPS_KEY] = setOf(DISTRACTING_APP)
-                it[BLOCK_INTERVAL_KEY] = blockInterval
-                it[MINIMAL_DIFFICULTY_KEY] = 0
-                it[PROGRESSIVE_DIFFICULTY_KEY] = difficulty
-                it[BLOCK_APPS_TOGGLE_KEY] = blocked
-                it[CHALLENGE_ON_APP_OPEN_KEY] = challengeOnAppOpen
             }
-            // Use from before the test, such as the Settings screens of the onboarding test, doesn't count.
-            dataStore.setLastBlockTime(System.currentTimeMillis())
-            dataStore.setLastChallengeTime(lastChallenge)
-            lastUnblock?.let { dataStore.setLastUnblockTime(it) }
+            // A limit set today is tomorrow's: set yesterday, it's today's.
+            dataStore.setAppLimit(DISTRACTING_APP, AppLimit(limitMinutes), today = Clock.System.today() - 1)
+            GlobalContext.get().get<TrackerRepository>().update { TEST_HABITS }
         }
     }
 
@@ -200,27 +191,22 @@ class BlockingTestDriver(private val composeRule: ComposeTestRule) {
         )
     }
 
-    /** Answers the challenge on screen and unlocks the apps, as a user does. */
-    fun solveChallengeAndUnlock(
-        blockInterval: Int = 1,
-        beforeUnlocking: () -> Unit = {},
-    ) {
-        val question = hasChallengeText()
-        waitUntilShown(question)
-        val texts = composeRule.onNode(question).fetchSemanticsNode().config[SemanticsProperties.Text]
-        val text = texts.first { CHALLENGE_TEXT.matches(it.text) }.text
-        // One key at a time: text put in all at once counts as pasted and gets a new challenge.
-        answer(text).toString().forEach { composeRule.onNode(hasSetTextAction()).performTextInput(it.toString()) }
-        clickWhenEnabled(context.getString(R.string.challenge_check_answer))
-        val unlock = context.getString(R.string.challenge_unlock_app, blockInterval)
+    /** Does the habit on the gate's screen, one tap at a time, and unlocks the app, as a user does. */
+    fun doHabitAndUnlock(beforeUnlocking: () -> Unit = {}) {
+        val countOne = context.getString(R.string.habit_challenge_count_one)
+        val counter =
+            SemanticsMatcher("counts one step") { node ->
+                node.config.getOrNull(SemanticsActions.OnClick)?.label == countOne
+            } and isEnabled()
+        repeat(HABIT_STEPS) {
+            waitUntilShown(counter)
+            composeRule.onNode(counter).performClick()
+        }
+        val unlock = context.getString(R.string.challenge_unlock_app, Habit.DEFAULT_REWARD_MINUTES)
         waitUntilShown(hasText(unlock) and hasClickAction() and isEnabled())
         beforeUnlocking()
         clickWhenEnabled(unlock)
     }
-
-    fun difficulty(): Int = runBlocking { dataStore.getProgressiveDifficulty().first() }
-
-    fun awaitDifficulty(expected: Int): Boolean = waitFor(TIMEOUT) { difficulty() == expected }
 
     fun waitFor(
         timeout: Long = TIMEOUT,
@@ -263,102 +249,5 @@ class BlockingTestDriver(private val composeRule: ComposeTestRule) {
                 .flatMap { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } }
         } catch (ignored: IllegalStateException) {
             emptyList()
-        }
-
-    private fun hasChallengeText() =
-        SemanticsMatcher("shows a challenge like \"3 + 1\", \"4² = ?\", \"√49 = ?\" or \"(46 + 72) ÷ 2\"") { node ->
-            node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { CHALLENGE_TEXT.matches(it.text) }
-        }
-
-    /** Works out the answer from the text, for every kind of challenge the levels can give. */
-    private fun answer(challenge: String): Int =
-        if (challenge.startsWith("(")) {
-            val numbers = challenge.removePrefix("(").substringBefore(")").split(" + ").map { it.toInt() }
-            val (operator, operand) = challenge.substringAfter(") ").split(" ")
-            when (operator) {
-                "÷" -> numbers.sum() / operand.toInt()
-                "x" -> numbers.sum() * operand.toInt()
-                else -> error("Unexpected operator $operator in $challenge")
-            }
-        } else if (challenge.startsWith("√")) {
-            val radicand = challenge.removePrefix("√").substringBefore(" ").toInt()
-            Math.sqrt(radicand.toDouble()).toInt()
-        } else {
-            answerEquation(challenge)
-        }
-
-    /** "a op b", "? op b = r", "n² = ?" and "√n = ?", the shapes without the average. */
-    private fun answerEquation(challenge: String): Int {
-        val tokens = challenge.split(" ")
-        if (tokens.getOrNull(3) == "=") {
-            val (left, operator, right) = tokens
-            val result = tokens[4].toInt()
-            return when {
-                left == "?" -> missingLeft(operator, right.toInt(), result)
-                right == "?" -> missingRight(left.toInt(), operator, result)
-                else -> error("Unexpected missing-value challenge $challenge")
-            }
-        }
-        return when {
-            challenge.contains("% x ") -> {
-                val (percent, base) = challenge.split("% x ")
-                percent.toInt() * base.toInt() / 100
-            }
-            tokens[0].endsWith("²") -> {
-                val n = tokens[0].removeSuffix("²").toInt()
-                n * n
-            }
-            else -> {
-                var total = 0
-                var term = tokens[0].toInt()
-                var sign = 1
-                for (index in 1 until tokens.size step 2) {
-                    val operator = tokens[index]
-                    val operand = tokens[index + 1].toInt()
-                    when (operator) {
-                        "x" -> term *= operand
-                        "/" -> term /= operand
-                        "+" -> {
-                            total += sign * term
-                            term = operand
-                            sign = 1
-                        }
-                        "-" -> {
-                            total += sign * term
-                            term = operand
-                            sign = -1
-                        }
-                        else -> error("Unexpected operator $operator in $challenge")
-                    }
-                }
-                total + sign * term
-            }
-        }
-    }
-
-    /** "? op b = r" */
-    private fun missingLeft(
-        operator: String,
-        b: Int,
-        r: Int,
-    ): Int =
-        when (operator) {
-            "+" -> r - b
-            "-" -> r + b
-            "x" -> r / b
-            else -> r * b
-        }
-
-    /** "a op ? = r" */
-    private fun missingRight(
-        a: Int,
-        operator: String,
-        r: Int,
-    ): Int =
-        when (operator) {
-            "+" -> r - a
-            "-" -> a - r
-            "x" -> r / a
-            else -> a / r
         }
 }

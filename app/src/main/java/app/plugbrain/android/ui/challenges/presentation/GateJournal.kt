@@ -17,10 +17,15 @@ internal class GateJournal(private val journal: Journal, private val clock: Cloc
   // When the counter on screen got its first count here, to time it.
   private var firstStepAt: Long? = null
 
-  suspend fun opened(app: String?, difficulty: Int) {
+  /** The screen opened for [app], or to earn time ahead without one; [hasHabit] false when no habit was left to ask. */
+  suspend fun opened(app: String?, hasHabit: Boolean) {
     this.app = app.orEmpty()
     source = if (app == null) JournalSource.EARN else JournalSource.GATE
-    if (app == null) journal.log(JournalEvent.EARN_OPENED, source = source) else journal.log(JournalEvent.GATE_SHOWN, app = app, value = difficulty.toLong(), source = source)
+    if (app == null) {
+      journal.log(JournalEvent.EARN_OPENED, source = source)
+    } else {
+      journal.log(JournalEvent.GATE_SHOWN, app = app, source = source, detail = if (hasHabit) "" else "no_habit")
+    }
   }
 
   suspend fun asked(habit: Habit, isSwitch: Boolean) {
@@ -36,8 +41,6 @@ internal class GateJournal(private val journal: Journal, private val clock: Cloc
     val seconds = firstStepAt?.let { (clock.now() - it) / MILLIS_PER_SECOND }
     journal.log(JournalEvent.COUNTER_DONE, habit = habit.id, app = app, value = seconds, source = source)
   }
-
-  suspend fun solvedMath() = journal.log(JournalEvent.MATH_SOLVED, app = app, source = source)
 
   // Earning time ahead unlocks nothing.
   suspend fun unlocked(minutes: Int, how: String) {

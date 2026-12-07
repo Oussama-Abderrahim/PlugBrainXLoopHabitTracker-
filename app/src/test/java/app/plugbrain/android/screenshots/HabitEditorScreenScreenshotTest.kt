@@ -29,7 +29,6 @@ class HabitEditorScreenScreenshotTest {
             text = "سبحان الله وبحمده",
             target = "100",
             rewardMinutes = 10,
-            level = 1,
         )
 
     private val duha =

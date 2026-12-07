@@ -11,7 +11,6 @@ import java.time.DayOfWeek
  * - [window]: the time of day it can be done in, or null for any time. Outside it, it can't be done
  *   that day.
  * - [rewardMinutes]: what doing it adds to the day's time bank, 0 for nothing.
- * - [level]: the gate level a counter comes up at, as use of the apps raises the level.
  * - [weekdays]: the days of the week it's due on, or none for its Loop frequency
  *   ([HabitSchedule]).
  * - [isBonus]: a plus rather than a must: doing it earns, missing it costs nothing, not even a
@@ -21,19 +20,17 @@ data class HabitSetup(
   val task: HabitTask,
   val window: TimeWindow? = null,
   val rewardMinutes: Int = Habit.DEFAULT_REWARD_MINUTES,
-  val level: Int = 0,
   val weekdays: Set<DayOfWeek> = emptySet(),
   val isBonus: Boolean = false,
 ) {
   init {
     require(rewardMinutes >= 0) { "A reward can't be negative, got $rewardMinutes" }
-    require(level >= 0) { "A level can't be negative, got $level" }
   }
 
-  fun habitOf(id: String, name: String): Habit = Habit(id = id, name = name, level = level, task = task, window = window, rewardMinutes = rewardMinutes)
+  fun habitOf(id: String, name: String): Habit = Habit(id = id, name = name, task = task, window = window, rewardMinutes = rewardMinutes)
 
   companion object {
-    fun of(habit: Habit): HabitSetup = HabitSetup(habit.task, habit.window, habit.rewardMinutes, habit.level)
+    fun of(habit: Habit): HabitSetup = HabitSetup(habit.task, habit.window, habit.rewardMinutes)
 
     /**
      * A habit's setup until it's edited here: the preset of one of [MyHabits], or what its Loop

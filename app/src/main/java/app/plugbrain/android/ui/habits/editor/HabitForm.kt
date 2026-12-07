@@ -41,7 +41,6 @@ data class HabitForm(
   val start: LocalTime = LocalTime.MIDNIGHT,
   val end: LocalTime = LocalTime.NOON,
   val rewardMinutes: Int = Habit.DEFAULT_REWARD_MINUTES,
-  val level: Int = 0,
   val howOften: HowOften = HowOften.DAILY,
   val weekdays: Set<DayOfWeek> = DEFAULT_WEEKDAYS,
   val timesPerWeek: Int = DEFAULT_TIMES_PER_WEEK,
@@ -74,7 +73,7 @@ data class HabitForm(
     HowOften.LOOP -> HabitSchedule.of(loopFrequency.first, loopFrequency.second)
   }
 
-  /** How the habit is done and what it earns, once [isValid]. Only counters have a gate level. */
+  /** How the habit is done and what it earns, once [isValid]. */
   fun setup(): HabitSetup {
     val task = if (isCounter) {
       HabitTask.Counter(text = text.trim(), target = target.trim().toInt())
@@ -85,7 +84,6 @@ data class HabitForm(
       task = task,
       window = if (isTimed) TimeWindow(start, end) else null,
       rewardMinutes = rewardMinutes,
-      level = if (isCounter) level else 0,
       weekdays = schedule().weekdays,
       isBonus = isBonus,
     )
@@ -109,7 +107,6 @@ data class HabitForm(
         start = setup.window?.start ?: LocalTime.MIDNIGHT,
         end = setup.window?.end ?: LocalTime.NOON,
         rewardMinutes = setup.rewardMinutes,
-        level = setup.level,
         isBonus = setup.isBonus,
       ).withSchedule(HabitSchedule.of(habit.frequencyNumerator, habit.frequencyDenominator, setup.weekdays))
     }

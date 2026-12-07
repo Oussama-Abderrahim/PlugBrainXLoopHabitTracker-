@@ -150,7 +150,6 @@ class ReadmeScreenshots {
                     state = dashboardState(),
                     onAppsClick = {},
                     onAppLimitClick = {},
-                    onMinDifficultyClick = {},
                     onBatteryOptimizationClick = {},
                     onTurnBackOn = {},
                     onAboutClick = {},
@@ -172,7 +171,6 @@ class ReadmeScreenshots {
                             text = "One push-up, one tap",
                             target = "20",
                             rewardMinutes = 15,
-                            level = 1,
                         ),
                     onChange = {},
                     onSave = {},
@@ -258,7 +256,7 @@ class ReadmeScreenshots {
     }
 
     private val pushUps =
-        Habit(id = "habit:push-ups", name = "💪 Push-ups", level = 1, task = HabitTask.Counter("Push-ups", 20), rewardMinutes = 15)
+        Habit(id = "habit:push-ups", name = "💪 Push-ups", task = HabitTask.Counter("Push-ups", 20), rewardMinutes = 15)
 
     private fun group(
         tag: String,
@@ -337,7 +335,7 @@ class ReadmeScreenshots {
                 Triple(InstalledApp("Reddit", "com.reddit.frontpage", ColorDrawable(0xFFB45309.toInt())), 44L, 45L),
             )
         return MainScreenState(
-            status = DashboardStatus.Active(usedMinutes = 71, allowedMinutes = 90, nextChallengeLevel = 2, maxChallengeLevel = 4),
+            status = DashboardStatus.Active(usedMinutes = 71, allowedMinutes = 90),
             blockedApps = apps.map { it.first },
             appsToday =
                 apps.mapIndexed { index, (app, used, allowed) ->
@@ -350,8 +348,6 @@ class ReadmeScreenshots {
                         nextLimit = if (index == 0) AppLimit(20) else null,
                     )
                 },
-            blockInterval = 15,
-            minDifficulty = 0,
             bankedMinutes = 25,
         )
     }
