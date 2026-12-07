@@ -42,13 +42,18 @@ import app.plugbrain.android.habits.Habit
 import app.plugbrain.android.habits.HabitChallenge
 import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.TaskProgress
+import app.plugbrain.android.habits.game.Brain
+import app.plugbrain.android.habits.game.HabitHealth
+import app.plugbrain.android.habits.stats.ReportSpan
 import app.plugbrain.android.ui.challenges.compose.HabitChallengeScreen
+import app.plugbrain.android.ui.habitpage.HabitPageScreen
 import app.plugbrain.android.ui.habits.editor.HabitEditorScreen
 import app.plugbrain.android.ui.habits.editor.HabitForm
 import app.plugbrain.android.ui.main.compose.MainScreen
 import app.plugbrain.android.ui.main.presentation.AppToday
 import app.plugbrain.android.ui.main.presentation.DashboardStatus
 import app.plugbrain.android.ui.main.presentation.MainScreenState
+import app.plugbrain.android.ui.report.BrainReportScreen
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 import app.plugbrain.android.ui.theme.Primary300
 import app.plugbrain.android.ui.theme.SoraFontFamily
@@ -57,7 +62,10 @@ import app.plugbrain.android.ui.today.presentation.HabitGroup
 import app.plugbrain.android.ui.today.presentation.HabitTile
 import app.plugbrain.android.ui.today.presentation.TodayHabits
 import app.plugbrain.android.widgets.HabitWidgetState
+import app.plugbrain.android.widgets.HealthWidgetState
+import app.plugbrain.android.widgets.NeedsYou
 import app.plugbrain.android.widgets.habitWidgetViews
+import app.plugbrain.android.widgets.healthWidgetViews
 import app.plugbrain.android.widgets.timeBankWidgetViews
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -175,7 +183,29 @@ class ReadmeScreenshots {
             }
         }
 
-    // A strip of home screen with the widgets: habits to tick, and the time bank.
+    @Test
+    fun habitPage() =
+        paparazzi.snapshot {
+            framed("Every habit", "See where it slips") {
+                HabitPageScreen(report = ReportSamples.page(ReportSamples.read), onEdit = {}, onClose = {})
+            }
+        }
+
+    @Test
+    fun brainReport() =
+        paparazzi.snapshot {
+            framed("Brain report", "Your week, in numbers", dark = true) {
+                BrainReportScreen(
+                    state = ReportSamples.report(ReportSpan.WEEK, ReportSamples.today - 7, hasNext = true),
+                    onSpan = {},
+                    onPrevious = {},
+                    onNext = {},
+                    onClose = {},
+                )
+            }
+        }
+
+    // A strip of home screen with the widgets: habits to tick, habit health, and the time bank.
     @Test
     fun widgets() {
         // A fresh render session, as RemoteViews refuses the first one's AppCompat ImageViews; cropped afterwards.
@@ -192,9 +222,9 @@ class ReadmeScreenshots {
         val habits = LinearLayout(context)
         listOf(
             HabitWidgetState("a", "📿 سبحان الله وبحمده", "#039BE5", 0.78f, isDone = true),
-            HabitWidgetState("b", "💪 Push-ups", "#E64A19", 0.55f, isDone = false),
-            HabitWidgetState("c", "الفجر 🕌", "#388E3C", 0.9f, isDone = true),
-            HabitWidgetState("d", "📖 الورد الأول", "#388E3C", 0.35f, isDone = false),
+            HabitWidgetState("b", "💪 Push-ups", "#E64A19", 0.55f, isDone = false, health = HabitHealth.SLIPPING),
+            HabitWidgetState("c", "الفجر 🕌", "#388E3C", 0.9f, isDone = true, health = HabitHealth.THRIVING),
+            HabitWidgetState("d", "📖 الورد الأول", "#388E3C", 0.35f, isDone = false, health = HabitHealth.BEHIND),
         ).forEach { state ->
             habits.addView(
                 habitWidgetViews(context, state).apply(context, habits),
@@ -202,10 +232,28 @@ class ReadmeScreenshots {
             )
         }
         screen.addView(habits)
-        screen.addView(
-            timeBankWidgetViews(context, 25).apply(context, screen),
+        val row = LinearLayout(context)
+        val health =
+            HealthWidgetState(
+                done = 7,
+                due = 16,
+                needsYou =
+                    listOf(
+                        NeedsYou("📖 الورد الأول", HabitHealth.BEHIND),
+                        NeedsYou("💪 Push-ups", HabitHealth.SLIPPING),
+                        NeedsYou("🦵 Squats", HabitHealth.STEADY),
+                    ),
+                level = 12,
+            )
+        row.addView(
+            healthWidgetViews(context, health).apply(context, row),
+            LinearLayout.LayoutParams(px(160), px(168)).apply { setMargins(0, 0, px(8), 0) },
+        )
+        row.addView(
+            timeBankWidgetViews(context, 25).apply(context, row),
             LinearLayout.LayoutParams(px(160), px(84)),
         )
+        screen.addView(row)
         paparazzi.snapshot(screen)
     }
 
@@ -216,42 +264,69 @@ class ReadmeScreenshots {
         tag: String,
         color: String,
         vararg habits: Triple<String, Boolean, Float>,
-    ) = HabitGroup(tag, habits.mapIndexed { index, (name, isDone, score) -> HabitTile("$tag$index", name, color, score, isDone, 10) })
+    ) = HabitGroup(
+        tag,
+        habits.mapIndexed { index, (name, isDone, score) ->
+            HabitTile(
+                "$tag$index",
+                name,
+                color,
+                score,
+                isDone,
+                10,
+                health =
+                    when {
+                        score >= 0.8f -> HabitHealth.THRIVING
+                        score < 0.25f -> HabitHealth.BEHIND
+                        score < 0.4f -> HabitHealth.SLIPPING
+                        else -> HabitHealth.STEADY
+                    },
+                streak = if (isDone) (score * 20).roundToInt() else 0,
+            )
+        },
+    )
+
+    private val todayGroups =
+        listOf(
+            group(
+                "Adhkar",
+                "#039BE5",
+                Triple("📿 سبحان الله وبحمده", true, 0.8f),
+                Triple("📿 أستغفر الله العظيم", false, 0.45f),
+                Triple("📿 الصلاة على النبي", true, 0.6f),
+            ),
+            group(
+                "Body",
+                "#E64A19",
+                Triple("💪 Push-ups", true, 0.55f),
+                Triple("🦵 Squats", false, 0.3f),
+                Triple("🚶 10k steps", false, 0.4f),
+                Triple("💧 Water", true, 0.7f),
+            ),
+            group(
+                "Prayers",
+                "#388E3C",
+                Triple("الفجر 🕌", true, 0.9f),
+                Triple("الظهر 🕌", true, 0.85f),
+                Triple("العصر 🕌", false, 0.8f),
+                Triple("المغرب 🕌", false, 0.9f),
+                Triple("العشاء 🕌", false, 0.75f),
+            ),
+            group("Reading", "#5E35B1", Triple("📖 الورد الأول", false, 0.35f), Triple("📚 20 pages", false, 0.2f)),
+        )
 
     private val todayHabits =
         TodayHabits(
-            groups =
-                listOf(
-                    group(
-                        "Adhkar",
-                        "#039BE5",
-                        Triple("📿 سبحان الله وبحمده", true, 0.8f),
-                        Triple("📿 أستغفر الله العظيم", false, 0.45f),
-                        Triple("📿 الصلاة على النبي", true, 0.6f),
-                    ),
-                    group(
-                        "Body",
-                        "#E64A19",
-                        Triple("💪 Push-ups", true, 0.55f),
-                        Triple("🦵 Squats", false, 0.3f),
-                        Triple("🚶 10k steps", false, 0.4f),
-                        Triple("💧 Water", true, 0.7f),
-                    ),
-                    group(
-                        "Prayers",
-                        "#388E3C",
-                        Triple("الفجر 🕌", true, 0.9f),
-                        Triple("الظهر 🕌", true, 0.85f),
-                        Triple("العصر 🕌", false, 0.8f),
-                        Triple("المغرب 🕌", false, 0.9f),
-                        Triple("العشاء 🕌", false, 0.75f),
-                    ),
-                    group("Reading", "#5E35B1", Triple("📖 الورد الأول", false, 0.35f), Triple("📚 20 pages", false, 0.2f)),
-                ),
+            groups = todayGroups,
             doneCount = 7,
             totalCount = 16,
             earnedMinutes = 80,
             strength = 0.61f,
+            needsYou =
+                todayGroups.flatMap {
+                    it.tiles
+                }.filter { !it.isDone && it.health in setOf(HabitHealth.BEHIND, HabitHealth.SLIPPING) }.sortedBy { it.score },
+            brain = Brain(xp = 62_400, perfectDays = 3),
         )
 
     private fun dashboardState(): MainScreenState {

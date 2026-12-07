@@ -1,6 +1,6 @@
 # Decisions
 
-The product choices behind Brain Enforcer, made with its user between 2026-11-28 and 2026-12-01,
+The product choices behind Brain Enforcer, made with its user between 2026-11-28 and 2026-12-07,
 and why. Read this before changing a rule: each one was asked and answered once. How the app works
 is in [brain-enforcer.md](brain-enforcer.md), how to work on it in [development.md](development.md).
 
@@ -63,15 +63,36 @@ is in [brain-enforcer.md](brain-enforcer.md), how to work on it in [development.
 | **Tags** group habits in rows; stored as Loop's category; untagged habits group by Loop color | Modeled on how the user lays out habit widgets on the home screen |
 | A Loop import **merges**: new habits and Loop's check marks come in, edits made here stay | Re-importing must not wipe the setup |
 
+## Level Two: the game, health, reminders and stats
+
+Picked on 2026-12-02 from the "Level Two" options: the day journal (F1), habit schedules (F2),
+notifications (F3), habit health (H1), falling-behind nudges (H2), a page per habit (H3), the Brain
+report (H4), the health widget (H7), XP and a Brain level (G1), and streaks, combos and shields
+(G2). Built in five stages, each released to the phone.
+
+| Decision | Why |
+| --- | --- |
+| **No stakes.** A missed habit costs nothing; it only shows, in its health and its streak | "No stakes, but it'll show in the habit health & streaks" |
+| Habits are **musts or bonus**. Bonus habits earn XP and minutes, never need you, and stay out of the day's count, full rows and perfect days | "There are habits that are mandatory, others strictly a plus" |
+| **No loot, no shop.** XP only levels up the Brain; it's never spent | "We won't [do] loots and shops" |
+| **At most 2 nudges a day** by default (1 to 5 in the sheet), quiet hours 23:00–07:00, and the evening check-in kept aside within that | "Let's do 2" |
+| **Weekly and monthly habits** ("3× a week", "2× a month") and set weekdays, besides Loop's "n in m days" | "We should add at least a weekly habit, or maybe even monthly" |
+| The game is **worked out from the check marks** each time, never stored | An untick takes back what its tick gave, and a Loop import counts from its first day |
+| **Collect every stat we can, and export it**: a journal that only grows, an app's time and the screen's each day, a zip export and a daily backup | "Make sure we collect all the stats we can and save them (or even export) for later tasks, as I'm using the app already actively" |
+
 ## Screens
 
-- **Today is the first tab**: stats (done, earned, strength), habits as tiles in rows by tag (tap
-  ticks, hold edits), then the status and time bank cards. The status card jumps to the top when
+- **Today is the first tab**: the Brain card (a tap opens the Brain report), stats (done, earned,
+  strength), the habits that need you, habits as tiles in rows by tag (tap ticks, hold opens the
+  habit's page, with Edit on it), then the status and time bank cards. The status card jumps to the top when
   blocking needs attention. Five tiles a row, three with a large font.
-- **Habits** tab: the Loop-style history list (last 4 days) with New habit and Import.
+- **Habits** tab: the Loop-style history list (last 4 days) with New habit and Import; a tap on a
+  habit's name opens its page.
 - **Limits** tab: the two cards, daily limits, and setup (blocked apps, minimum difficulty, day
   start).
-- **Widgets**: a 1×1 habit tile (tap flips done / not done) and a 2×1 time bank, plain RemoteViews.
+- **Widgets**: a 1×1 habit tile (tap flips done / not done, a dot for its health), a 2×2 habit
+  health (today's musts done, the habits that need you, the Brain's level) and a 2×1 time bank,
+  plain RemoteViews.
 
 ## Open questions
 
@@ -80,8 +101,6 @@ is in [brain-enforcer.md](brain-enforcer.md), how to work on it in [development.
   until then. Not answered yet.
 - **Old math wording** in onboarding and accessibility texts. Rewrite for habits? Not answered yet.
 - **`master` or `main`.** The default branch is `master`; renaming it is a GitHub setting.
-- **Gamification and habit health** (Habitica-style RPG, stats, "falling behind" notifications):
-  ideas proposed on 2026-12-01, nothing chosen or built yet.
 
 ## Repository
 
