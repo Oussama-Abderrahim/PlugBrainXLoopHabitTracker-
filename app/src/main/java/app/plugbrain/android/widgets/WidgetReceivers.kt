@@ -9,6 +9,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import app.plugbrain.android.datastore.removeWidgetHabits
 import app.plugbrain.android.habits.journal.JournalSource
+import app.plugbrain.android.reminders.toastWon
 import app.plugbrain.android.repository.HabitTicks
 import app.plugbrain.android.util.Clock
 import app.plugbrain.android.util.today
@@ -53,8 +54,9 @@ class WidgetActionsReceiver :
     when (intent.action) {
       ACTION_FLIP -> intent.getStringExtra(EXTRA_HABIT_ID)?.let { habitId ->
         runAsync {
-          ticks.flip(habitId, clock.today(), JournalSource.WIDGET)
+          val won = ticks.flip(habitId, clock.today(), JournalSource.WIDGET)
           widgets.updateAll()
+          toastWon(context.applicationContext, won)
         }
       }
       ACTION_NEW_DAY -> runAsync { widgets.updateAll() }
@@ -73,11 +75,13 @@ class WidgetActionsReceiver :
   }
 }
 
-// Off the main thread, keeping the broadcast alive until done. A failure is logged and never crashes
-// the process, which also runs the blocking service.
-private fun BroadcastReceiver.runAsync(block: suspend () -> Unit) {
+/**
+ * Runs [block] off the main thread, keeping the broadcast alive until done. A failure is logged and
+ * never crashes the process, which also runs the blocking service.
+ */
+internal fun BroadcastReceiver.runAsync(block: suspend () -> Unit) {
   val pending = goAsync()
-  val logged = CoroutineExceptionHandler { _, error -> Timber.e(error, "Widget update failed") }
+  val logged = CoroutineExceptionHandler { _, error -> Timber.e(error, "Broadcast failed") }
   CoroutineScope(Dispatchers.Default + logged).launch {
     try {
       block()

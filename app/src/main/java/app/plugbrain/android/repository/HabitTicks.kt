@@ -19,7 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Ticks made by hand, in the Habits tab or from a home-screen widget. A tick means the habit was done
+ * Ticks made by hand, in the Habits tab, from a home-screen widget or a reminder. A tick means the habit was done
  * (the 100 تسبيح, the pages read), whenever it's ticked: one done in its time and ticked later still
  * counts. So a habit ticked today banks its reward, as one finished at the gate does. Unticking it,
  * after a tick by mistake, takes all that reward back (the bank owes it if it was spent), and its
@@ -44,6 +44,14 @@ class HabitTicks(
   suspend fun flip(habitId: String, day: Long, source: String): List<GameEvent> =
     change(habitId, day, source) { checks ->
       checks.withValue(habitId, day, if (Checkmark.isYes(checks.value(habitId, day))) Checkmark.NO else Checkmark.YES_MANUAL)
+    }
+
+  /** A tap on a reminder's button: done, and left as it is when it already was. @return as [toggle]. */
+  suspend fun done(habitId: String, day: Long, source: String): List<GameEvent> =
+    if (tracker.current().value(habitId, day) == Checkmark.YES_MANUAL) {
+      emptyList()
+    } else {
+      change(habitId, day, source) { it.withValue(habitId, day, Checkmark.YES_MANUAL) }
     }
 
   private suspend fun change(habitId: String, day: Long, source: String, change: (Tracker) -> Tracker): List<GameEvent> {

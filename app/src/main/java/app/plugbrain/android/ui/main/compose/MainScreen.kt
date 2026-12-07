@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Insights
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -68,6 +69,8 @@ fun MainScreen(
   onDayStartClick: () -> Unit = {},
   dataSummary: String? = null,
   onDataClick: () -> Unit = {},
+  remindersSummary: String? = null,
+  onRemindersClick: () -> Unit = {},
 ) {
   Scaffold(
     modifier = modifier.fillMaxSize(),
@@ -119,6 +122,8 @@ fun MainScreen(
           onDayStartClick = onDayStartClick,
           dataSummary = dataSummary,
           onDataClick = onDataClick,
+          remindersSummary = remindersSummary,
+          onRemindersClick = onRemindersClick,
         )
       }
     }
@@ -159,6 +164,8 @@ private fun SetupSection(
   onDayStartClick: () -> Unit,
   dataSummary: String?,
   onDataClick: () -> Unit,
+  remindersSummary: String?,
+  onRemindersClick: () -> Unit,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     SectionTitle(stringResource(R.string.dashboard_your_setup))
@@ -198,6 +205,12 @@ private fun SetupSection(
       description = dayStartText(state.dayStart, state.nextDayStart),
       icon = Icons.Rounded.WbTwilight,
       onClick = onDayStartClick,
+    )
+    PlugNavigationListItem(
+      title = stringResource(R.string.reminders_title),
+      description = remindersSummary ?: stringResource(R.string.reminders_off),
+      icon = Icons.Rounded.NotificationsActive,
+      onClick = onRemindersClick,
     )
     PlugNavigationListItem(
       title = stringResource(R.string.data_title),

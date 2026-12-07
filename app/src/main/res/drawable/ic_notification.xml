@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The reminders' small icon: the themed launcher icon cropped to its ring, in the one color the
+     status bar tints. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="66"
+    android:viewportHeight="66">
+    <group
+        android:translateX="-21"
+        android:translateY="-21">
+        <path
+            android:pathData="M54,25 A29,29 0 1,1 54,83 A29,29 0 1,1 54,25 Z"
+            android:strokeAlpha="0.35"
+            android:strokeWidth="5"
+            android:strokeColor="#FFFFFFFF" />
+        <path
+            android:pathData="M54,25 A29,29 0 1,1 25.06,55.82"
+            android:strokeWidth="5"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M21.26,55.82 a3.8,3.8 0 1,0 7.6,0 a3.8,3.8 0 1,0 -7.6,0" />
+        <group
+            android:pivotX="54"
+            android:pivotY="52"
+            android:scaleX="0.62"
+            android:scaleY="0.62"
+            android:translateY="2">
+            <path
+                android:pathData="M53,36 C47,33 40,36 40,42 C35,43 34,50 37,53 C34,57 37,64 43,64 C44,69 50,71 53,68 Z M55,36 C61,33 68,36 68,42 C73,43 74,50 71,53 C74,57 71,64 65,64 C64,69 58,71 55,68 Z"
+                android:strokeWidth="3.4"
+                android:strokeColor="#FFFFFFFF"
+                android:strokeLineJoin="round" />
+            <path
+                android:pathData="M47,43 C44,44 44,48 47,49 M43,55 C46,54 49,56 49,59 M61,43 C64,44 64,48 61,49 M65,55 C62,54 59,56 59,59"
+                android:strokeWidth="2.8"
+                android:strokeColor="#FFFFFFFF"
+                android:strokeLineCap="round" />
+        </group>
+    </group>
+</vector>

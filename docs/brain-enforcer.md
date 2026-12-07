@@ -210,6 +210,35 @@ tracker:
 They're plain `RemoteViews` (`widgets/`), with no extra library. They redraw on every change to the
 tracker or the bank while the app runs, and again just after the day starts (an inexact alarm, so the
 first minutes of a day can still show yesterday). The taps go to a receiver other apps can't call.
+A tick that fills a row, makes the day perfect or reaches a level says so in a toast, as in the app.
+
+### Reminders
+
+Off until turned on in **Limits tab → Reminders**, which asks for Android's permission to notify
+(Android 13+). The rules are `ReminderPlanner` (`reminders/`), tested without Android:
+
+- **Evening check-in** at a time picked (17:00 to 23:00, default 21:00): "3 left today" and the
+  musts left, the ones falling behind or slipping first, with a **✓ button** for each of the first
+  three. With a streak of 7 or more at stake, the title says so: "الورد الأول, 21 days in a row:
+  keep it tonight". It comes at its time even in the quiet hours, once a day, and not at all when
+  nothing is left.
+- **Before a time of day ends**: half an hour before a habit's time of day closes, if it's not
+  done ("نافلة الضحى ends in 30 minutes"), with **Done** and **Mute for a week**.
+- **When a habit slips**: once the quiet hours end, the habit falling behind or slipping the most,
+  with the same buttons. One a day, and the same habit once a week at most unless it gets worse.
+- **At most 2 a day** (1 to 5; the user picked 2), one kept for the check-in until it has come,
+  and **quiet hours** (23:00 to 07:00 by default) with nothing but the check-in.
+- **Left today** means a must due and not done: every day for a daily habit, and only when its
+  week or month needs every day left for a weekly or monthly one. Bonus habits never come up, nor
+  muted ones: a habit for a week from its reminder, a whole tag from the sheet ("Remind me about").
+
+Done goes through `HabitTicks.done`, like a widget's tick but never an untick: the reward is banked
+and the tick is written down with the source `notification`. The check-in loses a habit as soon as
+it's done anywhere, and a nudge goes once its habit is done. Reminders come on an inexact alarm,
+which needs no permission: one can come a few minutes late, and counts the minutes really left.
+The journal writes each one shown (`reminder_sent`), held back by the cap or the quiet hours
+(`reminder_held`), tapped (`reminder_opened`), muted and unmuted, and every change of the settings
+(`reminders_set`).
 
 ### Heads-ups before the gate
 

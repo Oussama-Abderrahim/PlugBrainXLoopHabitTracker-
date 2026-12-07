@@ -76,3 +76,13 @@ fun Context.openBatteryOptimizationSettings() {
     },
   )
 }
+
+// The app's own notification settings, where its notifications are turned back on once refused.
+fun Context.openNotificationSettings() {
+  startActivity(
+    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+      putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+      flags = Intent.FLAG_ACTIVITY_NEW_TASK
+    },
+  )
+}

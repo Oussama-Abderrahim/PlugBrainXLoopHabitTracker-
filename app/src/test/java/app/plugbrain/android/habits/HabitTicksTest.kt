@@ -134,6 +134,21 @@ class HabitTicksTest {
     }
 
     @Test
+    fun `a reminder's Done ticks a habit once, and never unticks it`() {
+        runBlocking {
+            tracker.update { Tracker(listOf(istighfarInLoop)) }
+
+            ticks.done(istighfar.id, today, "notification")
+            ticks.done(istighfar.id, today, "notification")
+
+            assertEquals(Checkmark.YES_MANUAL, tracker.current().value(istighfar.id, today))
+            assertEquals(listOf(15), bank.deposits)
+            assertEquals(listOf("tick"), journal.events)
+            assertEquals("notification", journal.entries.single().source)
+        }
+    }
+
+    @Test
     fun `a third tap, from no back to unknown, changes nothing in the bank`() {
         runBlocking {
             tracker.update { Tracker(listOf(istighfarInLoop)).withValue(istighfar.id, today, Checkmark.NO) }

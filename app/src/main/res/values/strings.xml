@@ -386,4 +386,74 @@
     <string name="about_report_bug_description">Open an issue on GitHub</string>
     <string name="about_original_title" translatable="false">Based on PlugBrain</string>
     <string name="about_original_description">By msbelaid and its contributors: the blocking, the levels and most of the app come from it</string>
+    <!-- Reminders: the notifications -->
+    <string name="reminder_channel_check_in">Evening check-in</string>
+    <string name="reminder_channel_check_in_description">What\'s left today, at the time you picked.</string>
+    <string name="reminder_channel_nudges">Nudges</string>
+    <string name="reminder_channel_nudges_description">Before a habit\'s time of day ends, and when a habit slips.</string>
+    <plurals name="reminder_check_in_left">
+        <item quantity="one">%d left today</item>
+        <item quantity="other">%d left today</item>
+    </plurals>
+    <plurals name="reminder_check_in_streak">
+        <item quantity="one">%2$s, %1$d day in a row: keep it tonight</item>
+        <item quantity="other">%2$s, %1$d days in a row: keep it tonight</item>
+    </plurals>
+    <string name="reminder_left_names">%1$s: %2$s</string>
+    <string name="reminder_names_separator">", "</string>
+    <plurals name="reminder_window_ending">
+        <item quantity="one">%2$s ends in %1$d minute</item>
+        <item quantity="other">%2$s ends in %1$d minutes</item>
+    </plurals>
+    <string name="reminder_window_ending_text">Not ticked yet today.</string>
+    <string name="reminder_slipping">%1$s is slipping</string>
+    <string name="reminder_behind">%1$s is falling behind</string>
+    <string name="reminder_slipping_text">Done today, it starts to climb back.</string>
+    <string name="reminder_tick">✓ %1$s</string>
+    <string name="reminder_done">Done</string>
+    <string name="reminder_mute">Mute for a week</string>
+
+    <!-- Reminders: the settings -->
+    <string name="reminders_title">Reminders</string>
+    <string name="reminders_off">Off</string>
+    <string name="reminders_not_allowed">On, but Android doesn\'t let them through</string>
+    <plurals name="reminders_summary_check_in">
+        <item quantity="one">Check-in at %1$s, at most %2$d a day</item>
+        <item quantity="other">Check-in at %1$s, at most %2$d a day</item>
+    </plurals>
+    <plurals name="reminders_summary">
+        <item quantity="one">At most %d a day</item>
+        <item quantity="other">At most %d a day</item>
+    </plurals>
+    <string name="reminders_on">Remind me</string>
+    <plurals name="reminders_on_description">
+        <item quantity="one">At most %d a day. Tick a habit right from its reminder.</item>
+        <item quantity="other">At most %d a day. Tick a habit right from its reminder.</item>
+    </plurals>
+    <string name="reminders_not_allowed_description">Android doesn\'t let Brain Enforcer notify yet.</string>
+    <string name="reminders_allow">Allow notifications</string>
+    <string name="reminders_check_in">Evening check-in</string>
+    <string name="reminders_check_in_description">What\'s left today, with buttons to tick it, and a long streak at stake.</string>
+    <string name="reminders_check_in_time_description">It comes at this time, quiet hours or not, when anything is left.</string>
+    <string name="reminders_window">Before a time of day ends</string>
+    <string name="reminders_window_description">Half an hour before, for a habit with a time of day that isn\'t done.</string>
+    <string name="reminders_slipping">When a habit slips</string>
+    <string name="reminders_slipping_description">In the morning, the habit slipping or falling behind the most. The same one once a week at most, unless it gets worse.</string>
+    <string name="reminders_per_day">The most a day</string>
+    <plurals name="reminders_per_day_value">
+        <item quantity="one">%d a day</item>
+        <item quantity="other">%d a day</item>
+    </plurals>
+    <string name="reminders_per_day_check_in_description">The check-in keeps one of them for the evening.</string>
+    <string name="reminders_per_day_description">The first ones due get them.</string>
+    <string name="reminders_quiet">Quiet hours</string>
+    <string name="reminders_quiet_value">%1$s to %2$s</string>
+    <string name="reminders_quiet_from">From</string>
+    <string name="reminders_quiet_until">Until</string>
+    <string name="reminders_quiet_description">No reminder then but the check-in.</string>
+    <string name="reminders_tags">Remind me about</string>
+    <string name="reminders_tags_description">A tag turned off gets no reminder, not even in the check-in.</string>
+    <string name="reminders_muted">Muted from a reminder</string>
+    <string name="reminders_muted_until">Until %1$s</string>
+    <string name="reminders_unmute">Unmute</string>
 </resources>

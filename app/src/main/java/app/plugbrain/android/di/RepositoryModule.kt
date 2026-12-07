@@ -4,6 +4,7 @@ import app.plugbrain.android.BuildConfig
 import app.plugbrain.android.appsusage.InstalledAppsRepository
 import app.plugbrain.android.habits.HabitPicker
 import app.plugbrain.android.habits.MyHabits
+import app.plugbrain.android.reminders.Reminders
 import app.plugbrain.android.repository.AppLimitsRepository
 import app.plugbrain.android.repository.ChallengeSource
 import app.plugbrain.android.repository.HabitChallengeRepository
@@ -50,6 +51,7 @@ val repositoryModule = module {
   single { AppLimitsRepository(get(), get(), get(), journal = get()) } bind TimeBankAccess::class
   single { HabitTicks(get(), get(), get(), get(), get(), journal = get()) }
   single { HomeWidgets(androidContext(), get(), get(), get(), get()) }
+  single { Reminders(androidContext(), get(), get(), get(), get(), get()) }
   single { JournalRepository(File(androidContext().filesDir, "journal.csv"), get()) } bind Journal::class
   single { DayClose(get(), get(), get(), get(), hasUsageAccess = get<PermissionsRepository>()::hasUsageAccess) }
   single {

@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- The reminders, asked for when they're turned on. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".MainApplication"
@@ -104,6 +106,11 @@
         <!-- Only the widgets' own taps and the new-day alarm, sent by this app. -->
         <receiver
             android:name=".widgets.WidgetActionsReceiver"
+            android:exported="false" />
+
+        <!-- Only the reminders' alarm and their buttons, sent by this app. -->
+        <receiver
+            android:name=".reminders.ReminderActionsReceiver"
             android:exported="false" />
 
         <service

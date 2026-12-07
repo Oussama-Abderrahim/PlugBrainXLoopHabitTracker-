@@ -22,6 +22,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import app.plugbrain.android.BuildConfig
 import app.plugbrain.android.R
+import app.plugbrain.android.reminders.logReminderOpened
+import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.ui.about.AboutLink
 import app.plugbrain.android.ui.about.AboutSheet
 import app.plugbrain.android.ui.applimits.AppLimitSheet
@@ -48,12 +50,16 @@ import app.plugbrain.android.ui.permissions.openBatteryOptimizationSettings
 import app.plugbrain.android.ui.permissions.openOverlaySettings
 import app.plugbrain.android.ui.permissions.openUsageAccessSettings
 import app.plugbrain.android.ui.permissions.openXiaomiPermissionSettings
+import app.plugbrain.android.ui.reminders.RemindersHost
+import app.plugbrain.android.ui.reminders.RemindersViewModel
+import app.plugbrain.android.ui.reminders.remindersSummaryText
 import app.plugbrain.android.ui.selectapps.AppsSelectionActivity
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 import app.plugbrain.android.ui.today.TodayScreen
 import app.plugbrain.android.ui.today.gameMessage
 import java.io.IOException
 import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import timber.log.Timber
 
@@ -61,6 +67,8 @@ class MainActivity : ComponentActivity() {
   private val mainScreenViewModel: MainScreenViewModel by viewModel()
   private val habitsViewModel: HabitsViewModel by viewModel()
   private val dataViewModel: DataViewModel by viewModel()
+  private val remindersViewModel: RemindersViewModel by viewModel()
+  private val journal: Journal by inject()
 
   // Set once we know onboarding is done; until then nothing is shown or refreshed.
   private var isReady = false
@@ -70,12 +78,15 @@ class MainActivity : ComponentActivity() {
     if (isReady) {
       mainScreenViewModel.refresh()
       dataViewModel.refresh()
+      remindersViewModel.refresh()
     }
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
+    // Once: a rotation creates the activity again with the same intent.
+    if (savedInstanceState == null) journal.logReminderOpened(intent, lifecycleScope)
     lifecycleScope.launch {
       if (mainScreenViewModel.needsOnboarding()) {
         startActivity(Intent(this@MainActivity, OnboardingActivity::class.java))
@@ -84,6 +95,12 @@ class MainActivity : ComponentActivity() {
       }
       showMainScreen()
     }
+  }
+
+  // A reminder tapped while the app is open.
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    journal.logReminderOpened(intent, lifecycleScope)
   }
 
   private fun showMainScreen() {
@@ -192,7 +209,9 @@ class MainActivity : ComponentActivity() {
     var isEditingDayStart by rememberSaveable { mutableStateOf(false) }
     var isShowingAbout by rememberSaveable { mutableStateOf(false) }
     var isShowingData by rememberSaveable { mutableStateOf(false) }
+    var isShowingReminders by rememberSaveable { mutableStateOf(false) }
     val data by dataViewModel.state.collectAsState()
+    val reminders by remindersViewModel.state.collectAsState()
     MainScreen(
       state = state,
       onAppsClick = { navigateTo(AppsSelectionActivity::class.java) },
@@ -208,7 +227,11 @@ class MainActivity : ComponentActivity() {
       onDayStartClick = { isEditingDayStart = true },
       dataSummary = dataSummaryText(data),
       onDataClick = { isShowingData = true },
+      remindersSummary = remindersSummaryText(reminders),
+      onRemindersClick = { isShowingReminders = true },
     )
+
+    RemindersHost(remindersViewModel, isShowing = isShowingReminders, onDismiss = { isShowingReminders = false })
 
     if (isShowingData) DataSheet(data ?: DataState(), onDismiss = { isShowingData = false })
 

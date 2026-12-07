@@ -355,11 +355,12 @@ internal fun SnapSection(
   onValueChange: (Int) -> Unit,
   valueDescription: (Int) -> String,
   description: String,
+  label: (Int) -> String = { it.toString() },
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
     title?.let { SectionTitle(it) }
     Text(text = valueText, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
-    PlugSnapSlider(value = value, snapValues = snapValues, onValueChange = onValueChange, valueDescription = valueDescription)
+    PlugSnapSlider(value = value, snapValues = snapValues, onValueChange = onValueChange, valueDescription = valueDescription, label = label)
     Text(text = description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
   }
 }

@@ -21,6 +21,17 @@ enum class JournalEvent(val code: String, val meaning: String) {
   PERFECT_DAY("perfect_day", "Every must due on [day] done. value: XP."),
   LEVEL_UP("level_up", "The Brain reached a new level. value: the level."),
 
+  // Reminders
+  REMINDER_SENT(
+    "reminder_sent",
+    "A reminder shown. detail: check_in, window_ending, slipping or behind. habit: its habit, empty for the check-in. " +
+      "value: the habits left today for the check-in, the minutes left for window_ending.",
+  ),
+  REMINDER_HELD("reminder_held", "A reminder due but not shown. detail: its kind, then cap (the most a day reached) or quiet (quiet hours)."),
+  REMINDER_OPENED("reminder_opened", "A reminder tapped, which opened the app. detail: its kind."),
+  REMINDER_MUTED("reminder_muted", "A habit's reminders muted from a reminder. value: days."),
+  REMINDER_UNMUTED("reminder_unmuted", "A habit's reminders unmuted in the Reminders sheet."),
+
   // The gate
   GATE_SHOWN("gate_shown", "The gate opened over a blocked app. value: the gate difficulty."),
   EARN_OPENED("earn_opened", "The gate's screen opened from the app, to earn time ahead."),
@@ -51,6 +62,7 @@ enum class JournalEvent(val code: String, val meaning: String) {
   APP_UNBLOCKED("app_unblocked", "An app taken off the blocked apps."),
   DAY_START_SET("day_start_set", "The time the day starts changed, from tomorrow. detail: the time."),
   MIN_DIFFICULTY_SET("min_difficulty_set", "The minimum gate difficulty changed. value: the level."),
+  REMINDERS_SET("reminders_set", "The reminders changed. detail: how they're set."),
   ;
 
   companion object {

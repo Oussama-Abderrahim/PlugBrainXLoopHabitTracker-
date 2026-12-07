@@ -9,6 +9,7 @@ import app.plugbrain.android.di.challengesModule
 import app.plugbrain.android.di.dataStoreModule
 import app.plugbrain.android.di.repositoryModule
 import app.plugbrain.android.di.viewModelModule
+import app.plugbrain.android.reminders.Reminders
 import app.plugbrain.android.stats.DailyStats
 import app.plugbrain.android.util.SystemClock
 import app.plugbrain.android.widgets.HomeWidgets
@@ -43,6 +44,8 @@ class MainApplication : Application() {
     keepDayStartUpdated(get())
     // Home-screen widgets follow every tick and every banked minute while the app runs.
     get<HomeWidgets>().keepUpdated(appScope)
+    // Reminders: the alarm for the next one, and the ones shown kept up to date with the ticks.
+    get<Reminders>().keepUpdated(appScope)
     // The days that ended while the app wasn't running go into the journal.
     get<DailyStats>().runIfNewDay()
   }
