@@ -1,8 +1,11 @@
 package app.plugbrain.android.habits.tracker
 
+import app.plugbrain.android.habits.Due
 import app.plugbrain.android.habits.Habit
+import app.plugbrain.android.habits.HabitSchedule
 import app.plugbrain.android.habits.HabitSetup
 import app.plugbrain.android.habits.loop.LoopHabit
+import java.time.DayOfWeek
 
 /** Loop's check mark values, kept as Loop stores them so they can go back to it. A day without one is unknown. */
 object Checkmark {
@@ -38,6 +41,14 @@ data class Tracker(
   fun toHabits(): List<Habit> = activeHabits.map { setupOf(it).habitOf(it.id, it.name.trim()) }
 
   private fun setupOf(habit: LoopHabit): HabitSetup = setups[habit.id] ?: HabitSetup.defaultFor(habit)
+
+  /** When [id] is due: its Loop frequency, or the weekdays set here. Null for an unknown habit. */
+  fun schedule(id: String): HabitSchedule? =
+    habit(id)?.let { HabitSchedule.of(it.frequencyNumerator, it.frequencyDenominator, setupOf(it).weekdays) }
+
+  /** Where [habitId] stands on [day], with weeks starting on [firstDayOfWeek]. Null for an unknown habit. */
+  fun due(habitId: String, day: Long, firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY): Due? =
+    schedule(habitId)?.on(day, { value(habitId, it) }, firstDayOfWeek)
 
   /** [habitId]'s check mark on [day], or null when unknown. */
   fun value(habitId: String, day: Long): Int? = entries[habitId]?.get(day)

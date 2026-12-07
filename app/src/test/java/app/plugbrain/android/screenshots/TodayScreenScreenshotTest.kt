@@ -3,6 +3,7 @@ package app.plugbrain.android.screenshots
 import androidx.compose.runtime.Composable
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import app.plugbrain.android.habits.DueState
 import app.plugbrain.android.ui.main.presentation.DashboardStatus
 import app.plugbrain.android.ui.main.presentation.MainScreenState
 import app.plugbrain.android.ui.main.presentation.RequiredPermission
@@ -68,13 +69,26 @@ class TodayScreenScreenshotTest {
                         tag = null,
                         tiles =
                             listOf("🛐 نافلة الضحى", "🛐 نافلة الظهر", "🛐 نافلة المغرب", "🛐 نافلة العشاء", "🛐 قيام الليل")
-                                .mapIndexed { index, name -> HabitTile("nafila:$index", name, "#F57C00", 0.1f, false, 10) },
+                                .mapIndexed { index, name ->
+                                    // Bonus habits: one done, and the night prayer rests until its day.
+                                    HabitTile(
+                                        "nafila:$index",
+                                        name,
+                                        "#F57C00",
+                                        0.1f,
+                                        isDone = index == 1,
+                                        rewardMinutes = 10,
+                                        due = if (index == 4) DueState.OFF else DueState.DUE,
+                                        isBonus = true,
+                                    )
+                                },
                     ),
                 ),
             doneCount = 4,
-            totalCount = 18,
-            earnedMinutes = 40,
+            totalCount = 13,
+            earnedMinutes = 50,
             strength = 0.42f,
+            bonusDone = 1,
         )
 
     @Test

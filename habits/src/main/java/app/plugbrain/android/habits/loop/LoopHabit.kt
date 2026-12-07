@@ -38,6 +38,9 @@ data class LoopHabit(
 
   val isNumerical: Boolean get() = type == Type.NUMERICAL
 
+  /** Loop's frequency in a few characters: "1/1" every day, "3/7" three times a week. */
+  val frequency: String get() = "$frequencyNumerator/$frequencyDenominator"
+
   /**
    * The habit to use as a task, or null when it can't be one: archived habits, and "at most" limits
    * such as "No more than 2 coffees", which have nothing to do.

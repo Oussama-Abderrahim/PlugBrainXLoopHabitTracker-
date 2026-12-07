@@ -6,6 +6,7 @@ import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.TimeWindow
 import app.plugbrain.android.habits.loop.LoopHabit
 import app.plugbrain.android.habits.loop.parseCsvRows
+import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.DateTimeParseException
 
@@ -17,11 +18,13 @@ import java.time.format.DateTimeParseException
  * ```
  * PlugBrainTracker,2
  * Habit,<position>,<name>,<type>,<question>,<description>,<frequency>,<per days>,<color>,<unit>,<target type>,<target>,<archived>,<category>,<id>
- * Setup,<habit id>,<COUNTER or CONFIRM>,<target>,<text>,<from>,<until>,<reward minutes>,<level>
+ * Setup,<habit id>,<COUNTER or CONFIRM>,<target>,<text>,<from>,<until>,<reward minutes>,<level>,<weekdays>,<BONUS or empty>
  * Entry,<habit id>,<epoch day>,<value>
  * ```
  *
- * Version 1 files have neither ids, which then come from the names, nor setups.
+ * Weekdays are ISO numbers, Monday 1, separated by spaces ("1 3 5"). Version 1 files have neither
+ * ids, which then come from the names, nor setups; older version 2 files have no weekdays or bonus
+ * columns, and older versions of the app ignore them.
  */
 object TrackerCodec {
   private const val HEADER = "PlugBrainTracker"
@@ -31,6 +34,7 @@ object TrackerCodec {
   private const val ENTRY = "Entry"
   private const val COUNTER = "COUNTER"
   private const val CONFIRM = "CONFIRM"
+  private const val BONUS = "BONUS"
 
   fun encode(tracker: Tracker): String = buildString {
     append(csvLine(listOf(HEADER, VERSION)))
@@ -114,6 +118,8 @@ object TrackerCodec {
     setup.window?.end?.toString().orEmpty(),
     setup.rewardMinutes.toString(),
     setup.level.toString(),
+    setup.weekdays.sorted().joinToString(" ") { it.value.toString() },
+    if (setup.isBonus) BONUS else "",
   )
 
   @Suppress("MagicNumber") // The column order of setupFields.
@@ -125,6 +131,8 @@ object TrackerCodec {
         window = windowOf(row[5], row[6]),
         rewardMinutes = (row[7].toIntOrNull() ?: Habit.DEFAULT_REWARD_MINUTES).coerceAtLeast(0),
         level = (row[8].toIntOrNull() ?: 0).coerceAtLeast(0),
+        weekdays = weekdaysOf(row.getOrNull(9).orEmpty()),
+        isBonus = row.getOrNull(10) == BONUS,
       )
     }
   }
@@ -151,6 +159,10 @@ object TrackerCodec {
   private const val HABIT_FIELDS = 14
   private const val SETUP_FIELDS = 9
 }
+
+// The days of "1 3 5", ISO numbers from Monday 1; anything else is left out.
+private fun weekdaysOf(text: String): Set<DayOfWeek> =
+  text.split(' ').mapNotNull { it.toIntOrNull()?.takeIf { day -> day in 1..DayOfWeek.entries.size }?.let(DayOfWeek::of) }.toSet()
 
 // Characters that make a CSV field need quotes.
 private val QUOTED = setOf(',', '"', '\n', '\r')

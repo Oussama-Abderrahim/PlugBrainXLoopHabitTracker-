@@ -43,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -51,12 +52,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.plugbrain.android.R
+import app.plugbrain.android.habits.HabitSchedule
 import app.plugbrain.android.habits.TimeWindow
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.ui.designsystem.components.button.PlugButtonPrimary
 import app.plugbrain.android.ui.habits.presentation.HabitRow
 import app.plugbrain.android.ui.habits.presentation.HabitsState
 import app.plugbrain.android.ui.theme.PlugBrainTheme
+import app.plugbrain.android.util.firstDayOfWeek
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -206,7 +210,8 @@ private fun HabitRowItem(
             text = details,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
-            maxLines = 2,
+            // Room for the schedule after a time of day.
+            maxLines = 3,
             overflow = TextOverflow.Ellipsis,
           )
         }
@@ -259,14 +264,32 @@ private fun CheckCell(
   }
 }
 
-/** "×100 · +10 min · until 12:00": how the habit is done, what it earns, and when. */
+/** "×100 · +10 min · until 12:00 · 3× a week · bonus": how the habit is done, what it earns, and when. */
 @Composable
 private fun habitDetails(row: HabitRow): String =
   listOfNotNull(
     row.counterTarget?.let { stringResource(R.string.habits_row_counter, it) },
     row.rewardMinutes.takeIf { it > 0 }?.let { stringResource(R.string.habits_row_reward, it) },
     row.window?.let { timeWindowText(it) },
+    scheduleText(row.schedule),
+    stringResource(R.string.habits_row_bonus).takeIf { row.isBonus },
   ).joinToString(" · ")
+
+/** "Mon, Wed, Fri", "3× a week", "2× a month", or Loop's "1 in 2 days"; null every day. */
+@Composable
+internal fun scheduleText(schedule: HabitSchedule): String? {
+  val locale = LocalConfiguration.current.locales[0]
+  val first = firstDayOfWeek(locale)
+  return when (schedule.kind) {
+    HabitSchedule.Kind.DAILY -> null
+    HabitSchedule.Kind.WEEKDAYS ->
+      schedule.weekdays.sortedBy { (it.value - first.value + DayOfWeek.entries.size) % DayOfWeek.entries.size }
+        .joinToString(", ") { it.getDisplayName(TextStyle.SHORT, locale) }
+    HabitSchedule.Kind.WEEKLY -> pluralStringResource(R.plurals.habits_row_week, schedule.times, schedule.times)
+    HabitSchedule.Kind.MONTHLY -> pluralStringResource(R.plurals.habits_row_month, schedule.times, schedule.times)
+    HabitSchedule.Kind.OTHER -> pluralStringResource(R.plurals.habits_row_frequency, schedule.perDays, schedule.times, schedule.perDays)
+  }
+}
 
 /** "until 12:00" for a window from midnight, or "09:00–11:30", in the user's time format. */
 @Composable

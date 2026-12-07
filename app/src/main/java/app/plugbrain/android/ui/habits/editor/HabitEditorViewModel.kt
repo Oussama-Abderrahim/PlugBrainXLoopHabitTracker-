@@ -59,14 +59,15 @@ class HabitEditorViewModel(
       tracker.update { checks ->
         val name = form.name.trim()
         val tag = form.tag.trim()
-        val habit = form.id?.let(checks::habit)?.copy(name = name, color = form.color, category = tag)
-          ?: LoopHabit(name = name, type = LoopHabit.Type.YES_NO, color = form.color, category = tag, id = newId())
+        val schedule = form.schedule()
+        val habit = (form.id?.let(checks::habit) ?: LoopHabit(name = name, type = LoopHabit.Type.YES_NO, id = newId()))
+          .copy(name = name, color = form.color, category = tag, frequencyNumerator = schedule.times, frequencyDenominator = schedule.perDays)
         saved = habit
         checks.withHabit(habit, form.setup())
       }
       saved?.let { habit ->
         val event = if (form.id == null) JournalEvent.HABIT_CREATED else JournalEvent.HABIT_EDITED
-        journal.log(event, habit = habit.id, source = JournalSource.EDITOR, detail = "${habit.name}: ${TrackerTables.describe(form.setup(), habit.category)}")
+        journal.log(event, habit = habit.id, source = JournalSource.EDITOR, detail = "${habit.name}: ${TrackerTables.describe(form.setup(), habit.category, habit.frequency)}")
       }
       onSaved()
     }

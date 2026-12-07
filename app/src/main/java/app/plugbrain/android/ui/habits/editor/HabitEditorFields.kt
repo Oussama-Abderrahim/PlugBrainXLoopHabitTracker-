@@ -103,6 +103,7 @@ internal fun HabitEditorFields(
         singleLine = false,
       )
     }
+    ScheduleSection(form = form, onChange = onChange)
     TimeSection(form = form, onChange = onChange)
     SnapSection(
       title = stringResource(R.string.habit_editor_reward),
@@ -128,7 +129,7 @@ internal fun HabitEditorFields(
 }
 
 @Composable
-private fun SectionTitle(text: String) {
+internal fun SectionTitle(text: String) {
   Text(text = text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
@@ -249,25 +250,12 @@ private fun TimeSection(
   var picking by rememberSaveable { mutableStateOf<TimeEnd?>(null) }
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     SectionTitle(stringResource(R.string.habit_editor_time))
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-      Column(modifier = Modifier.weight(1f)) {
-        Text(text = stringResource(R.string.habit_editor_timed), style = MaterialTheme.typography.bodyLarge)
-        Text(
-          text = stringResource(R.string.habit_editor_timed_description),
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-      }
-      Switch(
-        checked = form.isTimed,
-        onCheckedChange = { onChange(form.copy(isTimed = it)) },
-        // The theme sets no secondaryContainer or surfaceContainer, the switch's defaults.
-        colors = SwitchDefaults.colors(
-          checkedTrackColor = MaterialTheme.colorScheme.primary,
-          uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-        ),
-      )
-    }
+    SwitchRow(
+      title = stringResource(R.string.habit_editor_timed),
+      description = stringResource(R.string.habit_editor_timed_description),
+      checked = form.isTimed,
+      onCheckedChange = { onChange(form.copy(isTimed = it)) },
+    )
     if (form.isTimed) {
       val format = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(LocalConfiguration.current.locales[0])
       Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -332,10 +320,35 @@ private fun TimePickerDialog(
   )
 }
 
-// A title, the value picked, a slider and what the setting does.
+// A setting to turn on or off: what it is, what it does, and its switch.
 @Composable
-private fun SnapSection(
+internal fun SwitchRow(
   title: String,
+  description: String,
+  checked: Boolean,
+  onCheckedChange: (Boolean) -> Unit,
+) {
+  Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier = Modifier.weight(1f)) {
+      Text(text = title, style = MaterialTheme.typography.bodyLarge)
+      Text(text = description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    Switch(
+      checked = checked,
+      onCheckedChange = onCheckedChange,
+      // The theme sets no secondaryContainer or surfaceContainer, the switch's defaults.
+      colors = SwitchDefaults.colors(
+        checkedTrackColor = MaterialTheme.colorScheme.primary,
+        uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+      ),
+    )
+  }
+}
+
+// A title, the value picked, a slider and what the setting does. No title inside another section.
+@Composable
+internal fun SnapSection(
+  title: String?,
   valueText: String,
   value: Int,
   snapValues: List<Int>,
@@ -344,7 +357,7 @@ private fun SnapSection(
   description: String,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-    SectionTitle(title)
+    title?.let { SectionTitle(it) }
     Text(text = valueText, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
     PlugSnapSlider(value = value, snapValues = snapValues, onValueChange = onValueChange, valueDescription = valueDescription)
     Text(text = description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

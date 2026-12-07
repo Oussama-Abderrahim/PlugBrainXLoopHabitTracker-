@@ -3,6 +3,7 @@ package app.plugbrain.android.screenshots
 import androidx.compose.runtime.Composable
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import app.plugbrain.android.habits.HabitSchedule
 import app.plugbrain.android.habits.TimeWindow
 import app.plugbrain.android.habits.tracker.Checkmark.SKIP
 import app.plugbrain.android.habits.tracker.Checkmark.YES_AUTO
@@ -13,6 +14,7 @@ import app.plugbrain.android.ui.habits.presentation.HabitsState
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 import org.junit.Rule
 import org.junit.Test
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -42,7 +44,16 @@ class HabitsScreenScreenshotTest {
                         listOf(YES_MANUAL, YES_MANUAL, YES_MANUAL, null),
                         rewardMinutes = 10,
                     ),
-                    HabitRow("loop:wird", "📖 الورد الأول", "#388E3C", 0.09f, false, listOf(SKIP, null, null, null), rewardMinutes = 20),
+                    HabitRow(
+                        "loop:wird",
+                        "📖 الورد الأول",
+                        "#388E3C",
+                        0.09f,
+                        false,
+                        listOf(SKIP, null, null, null),
+                        rewardMinutes = 20,
+                        schedule = HabitSchedule(times = 3, perDays = 7),
+                    ),
                     HabitRow("loop:bread", "No bread before 12 🍞", "#F57C00", 0f, false, listOf(null, null, null, null)),
                     HabitRow(
                         "loop:duha",
@@ -53,6 +64,8 @@ class HabitsScreenScreenshotTest {
                         listOf(YES_AUTO, null, null, null),
                         rewardMinutes = 15,
                         window = TimeWindow(LocalTime.of(9, 0), LocalTime.of(11, 30)),
+                        schedule = HabitSchedule(times = 2, perDays = 7, weekdays = setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY)),
+                        isBonus = true,
                     ),
                     HabitRow(
                         "loop:tasbih",

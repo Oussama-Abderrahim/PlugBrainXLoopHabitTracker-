@@ -104,15 +104,38 @@ The setup (`HabitSetup`) is saved per habit in the tracker file. Until a habit i
 has a default: the four adhkar get their presets from `MyHabits`, every other habit is ticked once
 done and earns 10 min. A new install, before any import, starts with the four adhkar.
 
+### How often, and must or bonus
+
+Each habit has a schedule (`HabitSchedule`), set under **How often** in the editor:
+
+| Schedule | Kept in Loop's frequency as | Counted over |
+| --- | --- | --- |
+| Every day | 1/1 | the day |
+| On set days of the week ("Mon, Thu") | days/7, and the days in the setup | each of its days |
+| A few times a week (1 to 6) | n/7 | the calendar week, from the locale's first day |
+| A few times a month (1 to 20) | n/30 | the calendar month |
+| Any other frequency from Loop ("1 in 2 days") | as in Loop, kept as it is | the last days of its frequency |
+
+On a given day a habit is **done** (ticked), **due**, **met** (its week or month already has all
+it needs, counting only days ticked by hand, not Loop's automatic ticks) or **off** (not one of its
+days, or skipped). Met and off habits rest: their Today tiles fade, they don't count in the day's
+total, and the gate asks for the habits that are due first. They can still be ticked, and a
+habit done anyway counts.
+
+A habit is a **must** or a **bonus** (the editor's "A bonus, not a must"). A bonus earns its
+reward like any habit, but missing it costs nothing: it's not in the day's "done" count (the bonus
+habits done show apart, "done today, +2 bonus"), and the streaks and health to come won't count it
+against you. Re-importing from Loop keeps the schedule set here.
+
 ### Today: the first screen
 
 The main screen has three tabs: **Today** (first), **Habits** and **Limits**. Today is the daily
 view, modeled on a home screen of habit widgets:
 
-- **Stats**: habits done today out of all, the minutes they earned, and habit strength (the
-  average Loop score).
+- **Stats**: the musts done today out of the ones due today (and the bonus habits done), the
+  minutes they earned, and habit strength (the average Loop score).
 - **Habits as tiles**, five to a row (three with a large system font), each like its widget: the
-  score ring in its color and a tick once done. A tap ticks or unticks today (with the reward going
+  score ring in its color and a tick once done, faded when it rests today. A tap ticks or unticks today (with the reward going
   in or back out of the bank); holding a tile opens the habit in the editor.
 - **Rows by tag**: each tag is a titled row, in the order of its first habit in the list. Habits
   without a tag are grouped by Loop color. The tag is set in the editor (with the tags in use
@@ -124,12 +147,13 @@ view, modeled on a home screen of habit widgets:
 ### Habits tab: the tracker, with add, edit and delete
 
 The **Habits** tab is the tracker, like Loop's main list, for the last few days. Each habit shows in its Loop color with its score ring, how it's done, what it earns and when
-("×100 · +10 min · until 12:00"), and its last 4 days; a tap cycles a day through done, not done
+("×100 · +10 min · until 12:00 · 3× a week · bonus"), and its last 4 days; a tap cycles a day through done, not done
 and unknown, as in Loop.
 
 - **New habit** (the button at the bottom) and a tap on a habit's name open the editor: name, Loop
   color, kind, the phrase and count of a counter (or what to do, for a habit ticked once done), the
-  time of day, the reward (0 to 60 min), and a counter's gate level. Editing keeps the habit's id,
+  schedule and whether it's a bonus, the time of day, the reward (0 to 60 min), and a counter's
+  gate level. Editing keeps the habit's id,
   so renaming it keeps its history and widgets. **Delete** (with a confirmation) removes the habit
   and its check marks.
 - **Import** (empty state, or the download icon): pick the zip from Loop's *Settings → Export as

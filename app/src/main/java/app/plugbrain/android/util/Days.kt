@@ -1,9 +1,12 @@
 package app.plugbrain.android.util
 
 import app.plugbrain.android.habits.epochDay
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.temporal.WeekFields
+import java.util.Locale
 
 /** When the day of [millis] started, for days that start at [dayStart]: today's app use counts from there. */
 fun dayStartMillis(millis: Long, dayStart: LocalTime = LocalTime.MIDNIGHT, zone: ZoneId = ZoneId.systemDefault()): Long =
@@ -28,3 +31,6 @@ fun Clock.startOfNextDay(millis: Long): Long = nextDayStartMillis(millis, daySta
 /** When the epoch [day] started, with the day start in effect now. */
 fun Clock.startOfEpochDay(day: Long, zone: ZoneId = ZoneId.systemDefault()): Long =
   LocalDate.ofEpochDay(day).atTime(dayStart(now())).atZone(zone).toInstant().toEpochMilli()
+
+/** The first day of the week where the user lives: weekly habits count their week from it. */
+fun firstDayOfWeek(locale: Locale = Locale.getDefault()): DayOfWeek = WeekFields.of(locale).firstDayOfWeek

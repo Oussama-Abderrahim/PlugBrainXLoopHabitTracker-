@@ -1,6 +1,7 @@
 package app.plugbrain.android.habits
 
 import app.plugbrain.android.habits.loop.LoopHabit
+import java.time.DayOfWeek
 
 /**
  * How a habit is done in this app and what it earns, which Loop knows nothing about:
@@ -11,12 +12,18 @@ import app.plugbrain.android.habits.loop.LoopHabit
  *   that day.
  * - [rewardMinutes]: what doing it adds to the day's time bank, 0 for nothing.
  * - [level]: the gate level a counter comes up at, as use of the apps raises the level.
+ * - [weekdays]: the days of the week it's due on, or none for its Loop frequency
+ *   ([HabitSchedule]).
+ * - [isBonus]: a plus rather than a must: doing it earns, missing it costs nothing, not even a
+ *   streak.
  */
 data class HabitSetup(
   val task: HabitTask,
   val window: TimeWindow? = null,
   val rewardMinutes: Int = Habit.DEFAULT_REWARD_MINUTES,
   val level: Int = 0,
+  val weekdays: Set<DayOfWeek> = emptySet(),
+  val isBonus: Boolean = false,
 ) {
   init {
     require(rewardMinutes >= 0) { "A reward can't be negative, got $rewardMinutes" }

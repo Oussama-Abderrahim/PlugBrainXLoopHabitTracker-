@@ -85,6 +85,12 @@
     <string name="today_untick">Untick</string>
     <string name="today_state_done">Done today</string>
     <string name="today_state_not_done">Not done yet</string>
+    <string name="today_state_off">Not due today</string>
+    <string name="today_state_met">Done enough for this week or month</string>
+    <plurals name="today_done_bonus">
+        <item quantity="one">done today, +%d bonus</item>
+        <item quantity="other">done today, +%d bonus</item>
+    </plurals>
     <string name="today_empty">No habits yet. Add one in the Habits tab, or bring yours in from Loop.</string>
     <string name="habit_editor_tag">Tag</string>
     <string name="habit_editor_tag_hint">Prayers</string>
@@ -106,6 +112,28 @@
     <string name="habit_editor_target_invalid">A number from 1 to %1$d</string>
     <string name="habit_editor_what">What to do (optional)</string>
     <string name="habit_editor_what_hint">Read two pages of Quran</string>
+    <string name="habit_editor_schedule">How often</string>
+    <string name="habit_editor_daily">Every day</string>
+    <string name="habit_editor_weekdays">On set days of the week</string>
+    <string name="habit_editor_weekly">A few times a week</string>
+    <string name="habit_editor_monthly">A few times a month</string>
+    <plurals name="habit_editor_loop_frequency">
+        <item quantity="one">As in Loop: %1$d in %2$d day</item>
+        <item quantity="other">As in Loop: %1$d in %2$d days</item>
+    </plurals>
+    <string name="habit_editor_weekdays_missing">Pick at least one day</string>
+    <plurals name="habit_editor_times_week">
+        <item quantity="one">Once a week</item>
+        <item quantity="other">%d times a week</item>
+    </plurals>
+    <plurals name="habit_editor_times_month">
+        <item quantity="one">Once a month</item>
+        <item quantity="other">%d times a month</item>
+    </plurals>
+    <string name="habit_editor_weekly_description">On any days of the week. Weeks start on %s.</string>
+    <string name="habit_editor_monthly_description">On any days of the month.</string>
+    <string name="habit_editor_bonus">A bonus, not a must</string>
+    <string name="habit_editor_bonus_description">Doing it earns its reward. Missing it costs nothing, not even its streak, and it isn\'t counted in the day\'s done.</string>
     <string name="habit_editor_time">When</string>
     <string name="habit_editor_timed">Only at certain times</string>
     <string name="habit_editor_timed_description">A reminder of when to do it. The gate only asks for a counter in this time, and a late tick still counts.</string>
@@ -130,6 +158,19 @@
     <string name="habits_row_reward">+%d min</string>
     <string name="habits_row_until">until %s</string>
     <string name="habits_row_window">%1$s–%2$s</string>
+    <plurals name="habits_row_week">
+        <item quantity="one">once a week</item>
+        <item quantity="other">%d× a week</item>
+    </plurals>
+    <plurals name="habits_row_month">
+        <item quantity="one">once a month</item>
+        <item quantity="other">%d× a month</item>
+    </plurals>
+    <plurals name="habits_row_frequency">
+        <item quantity="one">%1$d in %2$d day</item>
+        <item quantity="other">%1$d in %2$d days</item>
+    </plurals>
+    <string name="habits_row_bonus">bonus</string>
     <string name="habits_empty_title">Bring in your habits from Loop</string>
     <string name="habits_empty_description">In Loop Habit Tracker, open Settings and tap Export as CSV. Then pick that zip file here: your habits come with every check mark.</string>
     <plurals name="habits_imported">

@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -30,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.plugbrain.android.R
+import app.plugbrain.android.habits.DueState
 import app.plugbrain.android.ui.habits.loopColor
 import app.plugbrain.android.ui.today.presentation.HabitTile
 import app.plugbrain.android.widgets.DISC_RADIUS
@@ -42,10 +44,12 @@ import app.plugbrain.android.widgets.TickPoints
 private const val FULL_TURN = 360f
 private const val TOP = -90f
 private const val OPAQUE = 255f
+private const val RESTING_ALPHA = 0.45f
 
 /**
  * One habit as a tile, like its home-screen widget: the score ring in its color, a tick once done
- * today, and its name. A tap ticks or unticks today; holding it opens the habit to edit.
+ * today, and its name, faded when it isn't due today. A tap ticks or unticks today; holding it
+ * opens the habit to edit.
  */
 @Composable
 internal fun HabitTileItem(
@@ -55,7 +59,14 @@ internal fun HabitTileItem(
   modifier: Modifier = Modifier,
 ) {
   val color = loopColor(tile.color) ?: MaterialTheme.colorScheme.primary
-  val state = stringResource(if (tile.isDone) R.string.today_state_done else R.string.today_state_not_done)
+  val state = stringResource(
+    when {
+      tile.isDone -> R.string.today_state_done
+      tile.due == DueState.MET -> R.string.today_state_met
+      tile.due == DueState.OFF -> R.string.today_state_off
+      else -> R.string.today_state_not_done
+    },
+  )
   Surface(
     shape = RoundedCornerShape(16.dp),
     color = MaterialTheme.colorScheme.surface,
@@ -76,7 +87,9 @@ internal fun HabitTileItem(
           role = Role.Checkbox
           stateDescription = state
         }
-        .padding(horizontal = 4.dp, vertical = 10.dp),
+        .padding(horizontal = 4.dp, vertical = 10.dp)
+        // A habit not due today stays to tick, quieter.
+        .alpha(if (tile.isResting) RESTING_ALPHA else 1f),
     ) {
       HabitRing(color = color, score = tile.score, isDone = tile.isDone, modifier = Modifier.size(44.dp))
       Text(

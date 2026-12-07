@@ -1,11 +1,14 @@
 package app.plugbrain.android.habits.tracker
 
+import app.plugbrain.android.habits.DueState
 import app.plugbrain.android.habits.Habit
+import app.plugbrain.android.habits.HabitSchedule
 import app.plugbrain.android.habits.HabitSetup
 import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.MyHabits
 import app.plugbrain.android.habits.TimeWindow
 import app.plugbrain.android.habits.loop.LoopHabit
+import java.time.DayOfWeek
 import java.time.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -49,6 +52,21 @@ class TrackerTest {
     }
 
     @Test
+    fun `a habit's schedule is its Loop frequency, or the days set here`() {
+        val weekdays = setOf(DayOfWeek.FRIDAY)
+        val set =
+            tracker.withHabit(
+                wird.copy(frequencyNumerator = 1, frequencyDenominator = 7),
+                HabitSetup(HabitTask.Confirm("Read"), weekdays = weekdays),
+            )
+
+        assertEquals(HabitSchedule.EVERY_DAY, set.schedule(fajr.id))
+        assertEquals(HabitSchedule(times = 1, perDays = 7, weekdays = weekdays), set.schedule(wird.id))
+        assertEquals(DueState.DUE, set.due(fajr.id, TODAY)?.state)
+        assertNull(set.due("loop:unknown", TODAY))
+    }
+
+    @Test
     fun `deleting a habit takes its check marks and setup with it`() {
         val counted = tracker.toggled(fajr.id, TODAY).withHabit(fajr, HabitSetup(HabitTask.Counter("الفجر", 2)))
 
@@ -66,7 +84,7 @@ class TrackerTest {
         val here =
             tracker
                 .withHabit(
-                    fajr.copy(name = "Fajr", color = "#D32F2F", category = "Prayers"),
+                    fajr.copy(name = "Fajr", color = "#D32F2F", category = "Prayers", frequencyNumerator = 3, frequencyDenominator = 7),
                     HabitSetup(HabitTask.Confirm("Fajr"), rewardMinutes = 5),
                 )
                 .withHabit(mine, HabitSetup(HabitTask.Confirm("Mine")))
@@ -85,6 +103,7 @@ class TrackerTest {
         assertEquals("#D32F2F", merged.habit(fajr.id)?.color)
         assertEquals("Prayers", merged.habit(fajr.id)?.category)
         assertEquals(5, merged.setup(fajr.id)?.rewardMinutes)
+        assertEquals(HabitSchedule(times = 3, perDays = 7), merged.schedule(fajr.id))
         assertEquals(Checkmark.YES_MANUAL, merged.value(fajr.id, TODAY))
         assertEquals(Checkmark.NO, merged.value(fajr.id, TODAY - 1))
         assertEquals(Checkmark.YES_MANUAL, merged.value(dhuhr.id, TODAY))

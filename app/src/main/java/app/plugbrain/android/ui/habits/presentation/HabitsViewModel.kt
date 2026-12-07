@@ -2,6 +2,7 @@ package app.plugbrain.android.ui.habits.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.plugbrain.android.habits.HabitSchedule
 import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.TimeWindow
 import app.plugbrain.android.habits.journal.JournalEvent
@@ -15,6 +16,7 @@ import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.ui.today.presentation.TodayHabits
 import app.plugbrain.android.ui.today.presentation.todayHabits
 import app.plugbrain.android.util.Clock
+import app.plugbrain.android.util.firstDayOfWeek
 import app.plugbrain.android.util.today
 import java.io.IOException
 import java.io.InputStream
@@ -40,7 +42,8 @@ data class HabitsState(
 /**
  * One habit in the list: its Loop color, its score from 0 to 1, and its check mark on each of the
  * days. Then how it's done: [counterTarget] taps on the counter, or null when it's ticked once done;
- * what it earns; and its time of day, a reminder when to do it.
+ * what it earns; its time of day, a reminder when to do it; when it's due; and whether it's a bonus
+ * rather than a must.
  */
 data class HabitRow(
   val id: String,
@@ -52,6 +55,8 @@ data class HabitRow(
   val counterTarget: Int? = null,
   val rewardMinutes: Int = 0,
   val window: TimeWindow? = null,
+  val schedule: HabitSchedule = HabitSchedule.EVERY_DAY,
+  val isBonus: Boolean = false,
 )
 
 internal fun habitsState(tracker: Tracker, today: Long): HabitsState {
@@ -69,6 +74,8 @@ internal fun habitsState(tracker: Tracker, today: Long): HabitsState {
       counterTarget = (setup?.task as? HabitTask.Counter)?.target,
       rewardMinutes = setup?.rewardMinutes ?: 0,
       window = setup?.window,
+      schedule = tracker.schedule(habit.id) ?: HabitSchedule.EVERY_DAY,
+      isBonus = tracker.setup(habit.id)?.isBonus == true,
     )
   }
   return HabitsState(days, rows)
@@ -87,7 +94,7 @@ class HabitsViewModel(
 
   /** Today's habits in rows by tag, with the day's stats, for the Today screen. */
   val today: StateFlow<TodayHabits?> = repository.tracker
-    .map { todayHabits(it, clock.today()) }
+    .map { todayHabits(it, clock.today(), firstDayOfWeek()) }
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
   /** A tap on one day of a habit, as in Loop: unknown, then done, then not done. A gate habit done today earns its reward. */

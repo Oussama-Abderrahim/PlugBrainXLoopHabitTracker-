@@ -1,10 +1,12 @@
 package app.plugbrain.android.ui.habits.editor
 
 import app.plugbrain.android.habits.Habit
+import app.plugbrain.android.habits.HabitSchedule
 import app.plugbrain.android.habits.HabitSetup
 import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.TimeWindow
 import app.plugbrain.android.habits.loop.LoopHabit
+import java.time.DayOfWeek
 import java.time.LocalTime
 
 /** The most a counter can count to. */
@@ -13,11 +15,18 @@ const val MAX_COUNTER_TARGET = 10_000
 // Loop's blue, for a new habit.
 private const val DEFAULT_COLOR = "#039BE5"
 private const val DEFAULT_TARGET = 100
+private const val DEFAULT_TIMES_PER_WEEK = 3
+private const val DEFAULT_TIMES_PER_MONTH = 4
+private val DEFAULT_WEEKDAYS = setOf(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY)
+
+/** How often a habit is due, as the editor offers it; [LOOP] keeps another frequency from Loop. */
+enum class HowOften { DAILY, WEEKDAYS, WEEKLY, MONTHLY, LOOP }
 
 /**
  * The habit editor's fields, as typed. [id] is null for a new habit. [tag] groups habits in rows on
  * the Today screen, kept as Loop's category. A counter is done here, on the counter, and the gate
- * can ask for it; otherwise the habit is done away from the phone and ticked.
+ * can ask for it; otherwise the habit is done away from the phone and ticked. [howOften] picks
+ * which of [weekdays], [timesPerWeek] or [timesPerMonth] apply, or Loop's [loopFrequency].
  * [showErrors] once saving was tried, so a new form doesn't open full of errors.
  */
 data class HabitForm(
@@ -33,6 +42,12 @@ data class HabitForm(
   val end: LocalTime = LocalTime.NOON,
   val rewardMinutes: Int = Habit.DEFAULT_REWARD_MINUTES,
   val level: Int = 0,
+  val howOften: HowOften = HowOften.DAILY,
+  val weekdays: Set<DayOfWeek> = DEFAULT_WEEKDAYS,
+  val timesPerWeek: Int = DEFAULT_TIMES_PER_WEEK,
+  val timesPerMonth: Int = DEFAULT_TIMES_PER_MONTH,
+  val loopFrequency: Pair<Int, Int> = 1 to 1,
+  val isBonus: Boolean = false,
   val showErrors: Boolean = false,
 ) {
   val isNew: Boolean get() = id == null
@@ -46,7 +61,18 @@ data class HabitForm(
 
   val isWindowEmpty: Boolean get() = isTimed && start == end
 
-  val isValid: Boolean get() = listOf(isNameMissing, isPhraseMissing, isTargetInvalid, isWindowEmpty).none { it }
+  val isWeekdaysMissing: Boolean get() = howOften == HowOften.WEEKDAYS && weekdays.isEmpty()
+
+  val isValid: Boolean get() = listOf(isNameMissing, isPhraseMissing, isTargetInvalid, isWindowEmpty, isWeekdaysMissing).none { it }
+
+  /** When the habit is due. Its frequency is what Loop keeps: set days are as many days in 7. */
+  fun schedule(): HabitSchedule = when (howOften) {
+    HowOften.DAILY -> HabitSchedule.EVERY_DAY
+    HowOften.WEEKDAYS -> HabitSchedule(times = weekdays.size, perDays = HabitSchedule.WEEK, weekdays = weekdays)
+    HowOften.WEEKLY -> HabitSchedule(times = timesPerWeek, perDays = HabitSchedule.WEEK)
+    HowOften.MONTHLY -> HabitSchedule(times = timesPerMonth, perDays = HabitSchedule.MONTH)
+    HowOften.LOOP -> HabitSchedule.of(loopFrequency.first, loopFrequency.second)
+  }
 
   /** How the habit is done and what it earns, once [isValid]. Only counters have a gate level. */
   fun setup(): HabitSetup {
@@ -60,6 +86,8 @@ data class HabitForm(
       window = if (isTimed) TimeWindow(start, end) else null,
       rewardMinutes = rewardMinutes,
       level = if (isCounter) level else 0,
+      weekdays = schedule().weekdays,
+      isBonus = isBonus,
     )
   }
 
@@ -82,7 +110,17 @@ data class HabitForm(
         end = setup.window?.end ?: LocalTime.NOON,
         rewardMinutes = setup.rewardMinutes,
         level = setup.level,
-      )
+        isBonus = setup.isBonus,
+      ).withSchedule(HabitSchedule.of(habit.frequencyNumerator, habit.frequencyDenominator, setup.weekdays))
     }
   }
+}
+
+// The form's schedule fields for [schedule]; the others keep their defaults, to switch to.
+private fun HabitForm.withSchedule(schedule: HabitSchedule): HabitForm = when (schedule.kind) {
+  HabitSchedule.Kind.DAILY -> copy(howOften = HowOften.DAILY)
+  HabitSchedule.Kind.WEEKDAYS -> copy(howOften = HowOften.WEEKDAYS, weekdays = schedule.weekdays)
+  HabitSchedule.Kind.WEEKLY -> copy(howOften = HowOften.WEEKLY, timesPerWeek = schedule.times)
+  HabitSchedule.Kind.MONTHLY -> copy(howOften = HowOften.MONTHLY, timesPerMonth = schedule.times)
+  HabitSchedule.Kind.OTHER -> copy(howOften = HowOften.LOOP, loopFrequency = schedule.times to schedule.perDays)
 }

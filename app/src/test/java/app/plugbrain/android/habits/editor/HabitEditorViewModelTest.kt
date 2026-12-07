@@ -9,6 +9,7 @@ import app.plugbrain.android.repository.TrackerRepository
 import app.plugbrain.android.testing.ViewModelTestRule
 import app.plugbrain.android.testing.awaitMatching
 import app.plugbrain.android.ui.habits.editor.HabitEditorViewModel
+import app.plugbrain.android.ui.habits.editor.HowOften
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -49,7 +50,16 @@ class HabitEditorViewModelTest {
             tracker.update { Tracker(listOf(fajr)).withValue(fajr.id, 20_000, Checkmark.YES_MANUAL) }
             viewModel.load(fajr.id)
             val form = checkNotNull(viewModel.form.awaitMatching { it?.id == fajr.id })
-            viewModel.edit(form.copy(name = "Fajr", tag = " Prayers ", rewardMinutes = 20))
+            viewModel.edit(
+                form.copy(
+                    name = "Fajr",
+                    tag = " Prayers ",
+                    rewardMinutes = 20,
+                    howOften = HowOften.WEEKLY,
+                    timesPerWeek = 3,
+                    isBonus = true,
+                ),
+            )
 
             save()
 
@@ -57,6 +67,8 @@ class HabitEditorViewModelTest {
             assertEquals("Fajr", saved.habit(fajr.id)?.name)
             assertEquals("Prayers", saved.habit(fajr.id)?.category)
             assertEquals(20, saved.setup(fajr.id)?.rewardMinutes)
+            assertEquals("3/7", saved.habit(fajr.id)?.frequency)
+            assertEquals(true, saved.setup(fajr.id)?.isBonus)
             assertEquals(Checkmark.YES_MANUAL, saved.value(fajr.id, 20_000))
         }
     }

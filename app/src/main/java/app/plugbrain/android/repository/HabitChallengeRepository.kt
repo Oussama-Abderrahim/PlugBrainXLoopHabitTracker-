@@ -8,6 +8,7 @@ import app.plugbrain.android.datastore.getLastHabitId
 import app.plugbrain.android.datastore.getProgressiveDifficulty
 import app.plugbrain.android.datastore.setHabitProgress
 import app.plugbrain.android.datastore.setLastHabitId
+import app.plugbrain.android.habits.DueState
 import app.plugbrain.android.habits.Habit
 import app.plugbrain.android.habits.HabitChallenge
 import app.plugbrain.android.habits.HabitPicker
@@ -19,6 +20,7 @@ import app.plugbrain.android.habits.timeOfDay
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.util.Clock
+import app.plugbrain.android.util.firstDayOfWeek
 import app.plugbrain.android.util.today
 import kotlinx.coroutines.flow.first
 
@@ -69,11 +71,12 @@ class HabitChallengeRepository(
     if (doneToday >= challenge.habit.task.target) tick(challenge.habit, today)
   }
 
-  // A habit done in the tracker today is done for the gate too.
+  // A habit done in the tracker today is done for the gate too, and so is one not due today: off its
+  // days, or its week or month has all it needs. A counter can still come back for another round.
   private suspend fun withTrackerChecks(progress: Map<String, Int>, habits: List<Habit>, today: Long): Map<String, Int> {
     val checks = tracker?.current() ?: return progress
-    val ticked = habits.filter { Checkmark.isYes(checks.value(it.id, today)) }
-    return progress + ticked.associate { it.id to maxOf(progress[it.id] ?: 0, it.task.target) }
+    val done = habits.filter { checks.due(it.id, today, firstDayOfWeek())?.state in NOT_PENDING }
+    return progress + done.associate { it.id to maxOf(progress[it.id] ?: 0, it.task.target) }
   }
 
   // Only habits the tracker knows, from the Loop import, and not already marked done today.
@@ -89,4 +92,8 @@ class HabitChallengeRepository(
   }
 
   private fun today(): Long = clock.today()
+
+  private companion object {
+    val NOT_PENDING = setOf(DueState.DONE, DueState.MET, DueState.OFF)
+  }
 }

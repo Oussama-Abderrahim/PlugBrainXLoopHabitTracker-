@@ -9,6 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.DayOfWeek
 
 private const val TODAY = 20_000L
 private const val GREEN = "#388E3C"
@@ -49,6 +50,42 @@ class TodayHabitsTest {
         assertEquals(Habit.DEFAULT_REWARD_MINUTES + 15, today.earnedMinutes)
         assertTrue(today.strength > 0f)
         assertTrue(today.groups.flatMap { it.tiles }.first { it.id == fajr.id }.isDone)
+    }
+
+    @Test
+    fun `only the musts due today count, and bonus habits done are counted apart`() {
+        val weekly = wird.copy(frequencyNumerator = 1, frequencyDenominator = 7)
+        val tracker =
+            Tracker(listOf(fajr, duha, weekly, qiyam))
+                .withHabit(duha, HabitSetup(HabitTask.Confirm("Duha"), isBonus = true))
+                .withHabit(qiyam, HabitSetup(HabitTask.Confirm("Qiyam"), weekdays = setOf(DayOfWeek.SATURDAY)))
+                .withValue(duha.id, TODAY, Checkmark.YES_MANUAL)
+                .withValue(weekly.id, TODAY - 1, Checkmark.YES_MANUAL)
+
+        // 20000 is a Friday: Qiyam is on Saturdays, and the week from Monday 19996 has its Wird.
+        val today = todayHabits(tracker, TODAY)
+        val tiles = today.groups.flatMap { it.tiles }.associateBy { it.id }
+
+        assertEquals(0, today.doneCount)
+        assertEquals(1, today.totalCount)
+        assertEquals(1, today.bonusDone)
+        assertEquals(DueState.MET, tiles.getValue(weekly.id).due)
+        assertEquals(DueState.OFF, tiles.getValue(qiyam.id).due)
+        assertTrue(tiles.getValue(qiyam.id).isResting)
+        assertEquals(Habit.DEFAULT_REWARD_MINUTES, today.earnedMinutes)
+    }
+
+    @Test
+    fun `a habit not due today counts once it's done anyway`() {
+        val tracker =
+            Tracker(listOf(fajr))
+                .withHabit(fajr, HabitSetup(HabitTask.Confirm("Fajr"), weekdays = setOf(DayOfWeek.SATURDAY)))
+                .withValue(fajr.id, TODAY, Checkmark.YES_MANUAL)
+
+        val today = todayHabits(tracker, TODAY)
+
+        assertEquals(1, today.doneCount)
+        assertEquals(1, today.totalCount)
     }
 
     @Test

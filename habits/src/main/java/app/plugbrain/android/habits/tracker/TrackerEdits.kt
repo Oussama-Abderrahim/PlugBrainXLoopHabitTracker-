@@ -19,14 +19,21 @@ fun Tracker.withoutHabit(id: String): Tracker =
 /**
  * With Loop's export [imported] brought in. Habits new to the tracker come after the others, and
  * Loop's check marks win on the days it has one. Habits already here keep the name, color, place,
- * tag (Loop's category, unless it has none here) and setup given here, and habits Loop doesn't have,
- * such as the ones made here, stay.
+ * tag (Loop's category, unless it has none here), schedule and setup given here, and habits Loop
+ * doesn't have, such as the ones made here, stay.
  */
 fun Tracker.mergedWith(imported: Tracker): Tracker {
   val byId = imported.habits.associateBy { it.id }
   val updated = habits.map { habit ->
     byId[habit.id]?.let { loop ->
-      loop.copy(name = habit.name, color = habit.color, position = habit.position, category = habit.category.ifBlank { loop.category })
+      loop.copy(
+        name = habit.name,
+        color = habit.color,
+        position = habit.position,
+        category = habit.category.ifBlank { loop.category },
+        frequencyNumerator = habit.frequencyNumerator,
+        frequencyDenominator = habit.frequencyDenominator,
+      )
     } ?: habit
   }
   val known = habits.map { it.id }.toSet()

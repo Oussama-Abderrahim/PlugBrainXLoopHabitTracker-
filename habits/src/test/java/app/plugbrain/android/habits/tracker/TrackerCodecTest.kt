@@ -4,6 +4,7 @@ import app.plugbrain.android.habits.HabitSetup
 import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.TimeWindow
 import app.plugbrain.android.habits.loop.LoopHabit
+import java.time.DayOfWeek
 import java.time.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -49,6 +50,8 @@ class TrackerCodecTest {
                             HabitTask.Confirm("Pray two rak'as, \"Duha\""),
                             window = TimeWindow(LocalTime.of(9, 0), LocalTime.of(11, 30)),
                             rewardMinutes = 0,
+                            weekdays = setOf(DayOfWeek.FRIDAY, DayOfWeek.MONDAY),
+                            isBonus = true,
                         ),
                 ),
         ).let {
@@ -77,6 +80,28 @@ class TrackerCodecTest {
         assertEquals("loop:الفجر 🕌", read.habits.single().id)
         assertEquals(Checkmark.YES_MANUAL, read.value("loop:الفجر 🕌", 20_000))
         assertEquals(emptyMap(), read.setups)
+    }
+
+    @Test
+    fun `a setup line from before weekdays and bonus reads as every day and a must`() {
+        val saved =
+            """
+            PlugBrainTracker,2
+            Habit,1,Read,YES_NO,,,1,1,#388E3C,,,,false,,habit:read
+            Setup,habit:read,CONFIRM,1,Read,,,10,0
+            """.trimIndent()
+
+        val setup = TrackerCodec.decode(saved).setup("habit:read")
+
+        assertEquals(emptySet(), setup?.weekdays)
+        assertEquals(false, setup?.isBonus)
+    }
+
+    @Test
+    fun `weekdays and bonus are written in their own columns`() {
+        val line = TrackerCodec.encode(tracker).lines().first { it.startsWith("Setup,habit:duha") }
+
+        assertEquals("1 5,BONUS", line.split(",").takeLast(2).joinToString(","))
     }
 
     @Test

@@ -60,6 +60,7 @@ habits/      pure Kotlin, no Android
   Habit, HabitTask (Counter | Confirm), HabitSetup (task, time of day, reward, gate level)
   HabitPicker                the gate's choice: open time slot, level, pending first, random
   HabitDay                   epochDay(millis, zone, dayStart), timeOfDay
+  HabitSchedule              how often a habit is due, and Due (done, due, met, off) on a day
   MyHabits                   presets for the four adhkar, and a new install's starter tracker
   loop/LoopHabit             a habit as Loop has it, with its stable id; LoopHabitsCsv reads Habits.csv
   tracker/Tracker            habits, check marks and setups; TrackerEdits adds, deletes, merges imports

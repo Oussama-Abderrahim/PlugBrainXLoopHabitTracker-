@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -136,7 +137,8 @@ fun TodayScreen(
   }
 }
 
-// "9/21 done today · +95 min earned today · 62% habit strength", and how to use the tiles.
+// "9/21 done today · +95 min earned today · 62% habit strength", and how to use the tiles. Only the
+// musts due today count in the 21; bonus habits done show as "+2 bonus".
 @Composable
 private fun TodayStats(habits: TodayHabits) {
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -144,7 +146,11 @@ private fun TodayStats(habits: TodayHabits) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
       StatTile(
         value = stringResource(R.string.today_done_value, habits.doneCount, habits.totalCount),
-        label = stringResource(R.string.today_done),
+        label = if (habits.bonusDone > 0) {
+          pluralStringResource(R.plurals.today_done_bonus, habits.bonusDone, habits.bonusDone)
+        } else {
+          stringResource(R.string.today_done)
+        },
         modifier = Modifier.weight(1f).fillMaxHeight(),
       )
       StatTile(

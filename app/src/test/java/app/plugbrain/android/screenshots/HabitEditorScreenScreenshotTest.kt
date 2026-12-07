@@ -5,9 +5,11 @@ import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import app.plugbrain.android.ui.habits.editor.HabitEditorScreen
 import app.plugbrain.android.ui.habits.editor.HabitForm
+import app.plugbrain.android.ui.habits.editor.HowOften
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 import org.junit.Rule
 import org.junit.Test
+import java.time.DayOfWeek
 import java.time.LocalTime
 
 class HabitEditorScreenScreenshotTest {
@@ -40,6 +42,9 @@ class HabitEditorScreenScreenshotTest {
             start = LocalTime.of(9, 0),
             end = LocalTime.of(11, 30),
             rewardMinutes = 15,
+            howOften = HowOften.WEEKDAYS,
+            weekdays = setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY),
+            isBonus = true,
         )
 
     @Test
@@ -59,7 +64,11 @@ class HabitEditorScreenScreenshotTest {
 
     @Test
     fun habitEditorScreenErrorsTest() {
-        paparazzi.snapshot { editor(HabitForm(text = "", target = "0", showErrors = true)) }
+        paparazzi.snapshot {
+            editor(
+                HabitForm(text = "", target = "0", howOften = HowOften.WEEKDAYS, weekdays = emptySet(), showErrors = true),
+            )
+        }
     }
 
     @Composable

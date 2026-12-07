@@ -171,6 +171,22 @@ class HabitChallengeViewModelTest {
     }
 
     @Test
+    fun aHabitNotDueTodayComesAfterTheOnesDue() {
+        runBlocking {
+            habits = listOf(counter("loop:a", level = 0), counter("loop:b", level = 0))
+            val weekly = LoopHabit(name = "a", type = LoopHabit.Type.YES_NO, frequencyNumerator = 1, frequencyDenominator = 7)
+            tracker.update {
+                // Done once this week, all it needs: it rests.
+                Tracker(
+                    listOf(weekly, LoopHabit(name = "b", type = LoopHabit.Type.YES_NO)),
+                ).withValue("loop:a", today - 1, Checkmark.YES_MANUAL)
+            }
+
+            assertEquals("loop:b", (showChallenge() as HabitChallenge).habit.id)
+        }
+    }
+
+    @Test
     fun finishingAHabitAtTheGateTicksItInTheTracker() {
         runBlocking {
             habits = listOf(counter("loop:tasbih", level = 0, target = 3))
