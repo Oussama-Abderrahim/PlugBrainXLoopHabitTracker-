@@ -2,6 +2,8 @@ package app.plugbrain.android.habits
 
 import app.plugbrain.android.datastore.getHabitProgress
 import app.plugbrain.android.datastore.setHabitProgress
+import app.plugbrain.android.habits.game.FullRow
+import app.plugbrain.android.habits.game.GameEvent
 import app.plugbrain.android.habits.loop.LoopHabit
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
@@ -159,6 +161,22 @@ class HabitTicksTest {
             assertEquals("cleared", journal.entries[2].detail)
             assertEquals(today - 1, journal.entries[3].day)
             assertEquals("widget", journal.entries[3].source)
+        }
+    }
+
+    @Test
+    fun `a tick that fills a row says so, and writes it down`() {
+        runBlocking {
+            val fajr = LoopHabit(name = "Fajr", type = LoopHabit.Type.YES_NO, category = "Prayers")
+            tracker.update { Tracker(listOf(fajr, dhuhr.copy(category = "Prayers"))).withValue(fajr.id, today, Checkmark.YES_MANUAL) }
+
+            val won = ticks.flip(dhuhr.id, today, "test")
+
+            assertEquals(listOf(FullRow("Prayers", "Prayers", 2), GameEvent.PerfectDay), won)
+            assertEquals(
+                listOf("full_row", "perfect_day"),
+                journal.entries.map { it.event }.filter { it == "full_row" || it == "perfect_day" },
+            )
         }
     }
 }

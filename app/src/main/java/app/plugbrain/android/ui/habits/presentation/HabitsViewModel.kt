@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.plugbrain.android.habits.HabitSchedule
 import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.TimeWindow
+import app.plugbrain.android.habits.game.GameEvent
 import app.plugbrain.android.habits.journal.JournalEvent
 import app.plugbrain.android.habits.journal.JournalSource
 import app.plugbrain.android.habits.tracker.LoopCsvExport
@@ -22,8 +23,11 @@ import java.io.IOException
 import java.io.InputStream
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -32,6 +36,8 @@ import timber.log.Timber
 
 /** Days shown for each habit, today last, as in Loop's list on a phone. */
 const val VISIBLE_DAYS = 4
+
+private const val WON_BUFFER = 8
 
 /** The Habits tab: the last [VISIBLE_DAYS] of each habit, and the import of Loop's export. */
 data class HabitsState(
@@ -87,6 +93,7 @@ class HabitsViewModel(
   private val clock: Clock,
   private val io: CoroutineDispatcher = Dispatchers.IO,
   private val journal: Journal = Journal.None,
+  private val compute: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
   val state: StateFlow<HabitsState?> = repository.tracker
     .map { habitsState(it, clock.today()) }
@@ -95,16 +102,23 @@ class HabitsViewModel(
   /** Today's habits in rows by tag, with the day's stats, for the Today screen. */
   val today: StateFlow<TodayHabits?> = repository.tracker
     .map { todayHabits(it, clock.today(), firstDayOfWeek()) }
+    // Streaks, health and XP go through the whole history.
+    .flowOn(compute)
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+  private val _won = MutableSharedFlow<GameEvent>(extraBufferCapacity = WON_BUFFER)
+
+  /** What a tick just won (a full row, a perfect day, a new level), to celebrate once. */
+  val won: SharedFlow<GameEvent> = _won
 
   /** A tap on one day of a habit, as in Loop: unknown, then done, then not done. A gate habit done today earns its reward. */
   fun toggle(habitId: String, day: Long) {
-    viewModelScope.launch { ticks.toggle(habitId, day, JournalSource.HABITS) }
+    viewModelScope.launch { ticks.toggle(habitId, day, JournalSource.HABITS).forEach { _won.emit(it) } }
   }
 
   /** A tap on a habit's tile on the Today screen: done today, or not done once it was. */
   fun flipToday(habitId: String) {
-    viewModelScope.launch { ticks.flip(habitId, clock.today(), JournalSource.TODAY) }
+    viewModelScope.launch { ticks.flip(habitId, clock.today(), JournalSource.TODAY).forEach { _won.emit(it) } }
   }
 
   /**

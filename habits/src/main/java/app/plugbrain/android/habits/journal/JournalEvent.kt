@@ -16,6 +16,11 @@ enum class JournalEvent(val code: String, val meaning: String) {
   HABIT_DELETED("habit_deleted", "A habit deleted, with its history."),
   HABITS_IMPORTED("habits_imported", "A Loop export brought in. value: habits in it."),
 
+  // The game, as a tick won it
+  FULL_ROW("full_row", "Every must of a row done on [day]. value: XP. detail: the row's tag, empty for a row of one color."),
+  PERFECT_DAY("perfect_day", "Every must due on [day] done. value: XP."),
+  LEVEL_UP("level_up", "The Brain reached a new level. value: the level."),
+
   // The gate
   GATE_SHOWN("gate_shown", "The gate opened over a blocked app. value: the gate difficulty."),
   EARN_OPENED("earn_opened", "The gate's screen opened from the app, to earn time ahead."),

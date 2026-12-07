@@ -85,6 +85,38 @@
     <string name="today_untick">Untick</string>
     <string name="today_state_done">Done today</string>
     <string name="today_state_not_done">Not done yet</string>
+    <string name="today_needs_you">Needs you</string>
+    <string name="today_flame">🔥%d</string>
+    <string name="today_health_thriving">Thriving</string>
+    <string name="today_health_steady">Steady</string>
+    <string name="today_health_slipping">Slipping</string>
+    <string name="today_health_behind">Falling behind</string>
+    <plurals name="today_streak">
+        <item quantity="one">%d in a row</item>
+        <item quantity="other">%d in a row</item>
+    </plurals>
+    <string name="brain_level">Brain · level %1$d · %2$s</string>
+    <string name="brain_xp">%1$s / %2$s XP</string>
+    <plurals name="brain_perfect_days">
+        <item quantity="one">🔥 %d perfect day</item>
+        <item quantity="other">🔥 %d perfect days</item>
+    </plurals>
+    <string-array name="brain_titles">
+        <item>Novice</item>
+        <item>Apprentice</item>
+        <item>Steady</item>
+        <item>Disciplined</item>
+        <item>Focused</item>
+        <item>Resolute</item>
+        <item>Unshakable</item>
+        <item>Iron-willed</item>
+        <item>Master</item>
+        <item>Legend</item>
+    </string-array>
+    <string name="game_full_row">Full row: %1$s. +%2$d XP</string>
+    <string name="game_full_row_untagged">Full row! +%d XP</string>
+    <string name="game_perfect_day">Perfect day: every must done. +%d XP</string>
+    <string name="game_level_up">Brain level %1$d: %2$s</string>
     <string name="today_state_off">Not due today</string>
     <string name="today_state_met">Done enough for this week or month</string>
     <plurals name="today_done_bonus">
@@ -133,7 +165,7 @@
     <string name="habit_editor_weekly_description">On any days of the week. Weeks start on %s.</string>
     <string name="habit_editor_monthly_description">On any days of the month.</string>
     <string name="habit_editor_bonus">A bonus, not a must</string>
-    <string name="habit_editor_bonus_description">Doing it earns its reward. Missing it costs nothing, not even its streak, and it isn\'t counted in the day\'s done.</string>
+    <string name="habit_editor_bonus_description">Doing it earns its reward and XP. Missing it costs nothing: it\'s not counted in the day\'s done, never needs you, and a perfect day doesn\'t wait for it.</string>
     <string name="habit_editor_time">When</string>
     <string name="habit_editor_timed">Only at certain times</string>
     <string name="habit_editor_timed_description">A reminder of when to do it. The gate only asks for a counter in this time, and a late tick still counts.</string>
@@ -144,9 +176,9 @@
     <string name="habit_editor_reward">Reward</string>
     <string name="habit_editor_reward_none">None</string>
     <string name="habit_editor_reward_description">Added to your time bank each time it\'s done.</string>
-    <string name="habit_editor_level">Gate level</string>
-    <string name="habit_editor_level_value">Level %d</string>
-    <string name="habit_editor_level_description">The gate asks for level 0 habits first, and higher levels as you use your apps more.</string>
+    <string name="habit_editor_level">Gate difficulty</string>
+    <string name="habit_editor_level_value">Difficulty %d</string>
+    <string name="habit_editor_level_description">The gate asks for difficulty 0 habits first, and harder ones as you use your apps more.</string>
     <string name="habit_editor_add">Add habit</string>
     <string name="habit_editor_save">Save</string>
     <string name="habit_editor_delete">Delete</string>
@@ -300,12 +332,12 @@
     <!-- Main screen (dashboard) -->
     <string name="dashboard_active">Brain Enforcer is on</string>
     <string name="dashboard_minutes_short">%d min</string>
-    <string name="dashboard_next_challenge_level">Next challenge: level %1$d of %2$d</string>
+    <string name="dashboard_next_challenge_level">Next challenge: difficulty %1$d of %2$d</string>
     <string name="dashboard_apps_locked">Apps locked</string>
     <string name="dashboard_away">Away %s</string>
     <string name="dashboard_hours_minutes_short">%1$dh %2$dm</string>
     <!-- %d is a difficulty level, not a count. -->
-    <string name="dashboard_unlock_level" tools:ignore="PluralsCandidate">Solve a level %d challenge to unlock. The longer you stay away, the easier it gets.</string>
+    <string name="dashboard_unlock_level" tools:ignore="PluralsCandidate">Solve a difficulty %d challenge to unlock. The longer you stay away, the easier it gets.</string>
     <string name="dashboard_paused">Brain Enforcer is paused</string>
     <string name="dashboard_paused_accessibility">Accessibility access was turned off, so Brain Enforcer can\'t block your apps.</string>
     <string name="dashboard_paused_usage_access">Usage access was turned off, so Brain Enforcer can\'t tell when to block your apps.</string>
@@ -325,10 +357,10 @@
         <item quantity="other">%d blocked apps</item>
     </plurals>
     <string name="dashboard_min_difficulty">Minimum difficulty</string>
-    <string name="dashboard_min_difficulty_preset">%1$s · level %2$d</string>
-    <string name="dashboard_min_difficulty_level">Level %d</string>
+    <string name="dashboard_min_difficulty_preset">%1$s · difficulty %2$d</string>
+    <string name="dashboard_min_difficulty_level">Difficulty %d</string>
     <!-- Challenges sheet -->
-    <string name="min_difficulty_sheet_description">Challenges start at this level and get harder the longer you keep using your blocked apps.</string>
+    <string name="min_difficulty_sheet_description">Challenges start at this difficulty and get harder the longer you keep using your blocked apps.</string>
     <string name="min_difficulty_sheet_example">For example</string>
     <string name="min_difficulty_sheet_save">Save</string>
     <string name="dashboard_battery_title">Run in the background</string>

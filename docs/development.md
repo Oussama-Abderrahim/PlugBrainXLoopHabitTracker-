@@ -67,6 +67,8 @@ habits/      pure Kotlin, no Android
   tracker/TrackerCodec       the save file (version 2: ids and setups); HabitScore is Loop's formula
   tracker/TrackerTables      habits.csv and checkmarks.csv for the export
   journal/                   JournalEvent (every event and its meaning), JournalEntry, JournalCodec
+  game/                      HabitHistory (days and periods kept or missed), Streak (and shields),
+                             HabitHealth, BrainGame (XP, full rows, perfect days, BrainLevel)
 blocking/    pure Kotlin
   AppLimit, LimitRules, Unlocks, TimeBank, DayLocked (a change applies from tomorrow)
   BlockingEngine, UsageWarnings / WarningTracker, DifficultyDecay

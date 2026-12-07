@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import app.plugbrain.android.habits.DueState
+import app.plugbrain.android.habits.game.Brain
+import app.plugbrain.android.habits.game.HabitHealth
 import app.plugbrain.android.ui.main.presentation.DashboardStatus
 import app.plugbrain.android.ui.main.presentation.MainScreenState
 import app.plugbrain.android.ui.main.presentation.RequiredPermission
@@ -37,7 +39,17 @@ class TodayScreenScreenshotTest {
                     index,
                     (name, isDone),
                 ->
-                HabitTile("$tag:$index", name, color, score = 0.15f + index * 0.12f, isDone, 10)
+                // Streaks on the ones done, and a habit of each health.
+                HabitTile(
+                    "$tag:$index",
+                    name,
+                    color,
+                    score = 0.15f + index * 0.12f,
+                    isDone,
+                    10,
+                    health = HabitHealth.entries[index % HabitHealth.entries.size],
+                    streak = if (isDone) 3 + index * 5 else 0,
+                )
             },
     )
 
@@ -89,6 +101,12 @@ class TodayScreenScreenshotTest {
             earnedMinutes = 50,
             strength = 0.42f,
             bonusDone = 1,
+            needsYou =
+                listOf(
+                    HabitTile("needs:wird", "📖 الورد الأول", "#388E3C", 0.48f, false, 20, health = HabitHealth.SLIPPING),
+                    HabitTile("needs:squats", "🦵 Squats", "#E64A19", 0.3f, false, 10, health = HabitHealth.BEHIND),
+                ),
+            brain = Brain(xp = 72_400, perfectDays = 3),
         )
 
     @Test

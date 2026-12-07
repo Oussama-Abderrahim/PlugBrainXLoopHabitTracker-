@@ -17,7 +17,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import app.plugbrain.android.BuildConfig
 import app.plugbrain.android.R
 import app.plugbrain.android.ui.about.AboutLink
@@ -49,6 +51,7 @@ import app.plugbrain.android.ui.permissions.openXiaomiPermissionSettings
 import app.plugbrain.android.ui.selectapps.AppsSelectionActivity
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 import app.plugbrain.android.ui.today.TodayScreen
+import app.plugbrain.android.ui.today.gameMessage
 import java.io.IOException
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -92,6 +95,12 @@ class MainActivity : ComponentActivity() {
     }
     mainScreenViewModel.refresh()
     dataViewModel.refresh()
+    // What a tick won, as a toast: a full row, a perfect day, a new level.
+    lifecycleScope.launch {
+      repeatOnLifecycle(Lifecycle.State.STARTED) {
+        habitsViewModel.won.collect { Toast.makeText(this@MainActivity, gameMessage(resources, it), Toast.LENGTH_SHORT).show() }
+      }
+    }
   }
 
   /** Three tabs: today's habits and cards, the habit tracker from Loop, and the limits. */

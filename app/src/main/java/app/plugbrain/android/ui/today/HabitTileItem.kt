@@ -2,11 +2,14 @@ package app.plugbrain.android.ui.today
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -22,8 +25,10 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -45,10 +50,12 @@ private const val FULL_TURN = 360f
 private const val TOP = -90f
 private const val OPAQUE = 255f
 private const val RESTING_ALPHA = 0.45f
+private const val MIN_STREAK_SHOWN = 2
 
 /**
  * One habit as a tile, like its home-screen widget: the score ring in its color, a tick once done
- * today, and its name, faded when it isn't due today. A tap ticks or unticks today; holding it
+ * today, and its name, faded when it isn't due today; a dot for its health and a flame with its
+ * streak. A tap ticks or unticks today; holding it
  * opens the habit to edit.
  */
 @Composable
@@ -59,7 +66,7 @@ internal fun HabitTileItem(
   modifier: Modifier = Modifier,
 ) {
   val color = loopColor(tile.color) ?: MaterialTheme.colorScheme.primary
-  val state = stringResource(
+  val dueText = stringResource(
     when {
       tile.isDone -> R.string.today_state_done
       tile.due == DueState.MET -> R.string.today_state_met
@@ -67,42 +74,81 @@ internal fun HabitTileItem(
       else -> R.string.today_state_not_done
     },
   )
+  val streakText = pluralStringResource(R.plurals.today_streak, tile.streak, tile.streak).takeIf { tile.streak >= MIN_STREAK_SHOWN }
+  val dot = healthColor(tile.health)
+  // A steady habit has no dot, and nothing to say about it.
+  val state = listOfNotNull(dueText, healthText(tile.health).takeIf { dot != null }, streakText).joinToString(". ")
   Surface(
     shape = RoundedCornerShape(16.dp),
     color = MaterialTheme.colorScheme.surface,
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     modifier = modifier,
   ) {
-    Column(
-      horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(6.dp),
-      modifier = Modifier
-        .combinedClickable(
-          onClickLabel = stringResource(if (tile.isDone) R.string.today_untick else R.string.today_tick),
-          onClick = onToggle,
-          onLongClickLabel = stringResource(R.string.habits_edit),
-          onLongClick = onEdit,
+    Box {
+      TileContent(tile = tile, color = color, state = state, onToggle = onToggle, onEdit = onEdit)
+      // Health and streak, in the corners: a dot when it isn't steady, a flame from 2 in a row.
+      dot?.let {
+        Box(
+          modifier = Modifier
+            .align(Alignment.TopStart)
+            .padding(6.dp)
+            .size(7.dp)
+            .background(it, CircleShape),
         )
-        .semantics {
-          role = Role.Checkbox
-          stateDescription = state
-        }
-        .padding(horizontal = 4.dp, vertical = 10.dp)
-        // A habit not due today stays to tick, quieter.
-        .alpha(if (tile.isResting) RESTING_ALPHA else 1f),
-    ) {
-      HabitRing(color = color, score = tile.score, isDone = tile.isDone, modifier = Modifier.size(44.dp))
-      Text(
-        text = tile.name,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurface,
-        textAlign = TextAlign.Center,
-        // Two lines always, so the tiles of a row have the same height.
-        minLines = 2,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-      )
+      }
+      streakText?.let {
+        Text(
+          text = stringResource(R.string.today_flame, tile.streak),
+          style = MaterialTheme.typography.labelSmall,
+          color = flameColor(),
+          maxLines = 1,
+          modifier = Modifier
+            .align(Alignment.TopEnd)
+            .padding(horizontal = 4.dp, vertical = 2.dp)
+            .clearAndSetSemantics { },
+        )
+      }
     }
+  }
+}
+
+@Composable
+private fun TileContent(
+  tile: HabitTile,
+  color: Color,
+  state: String,
+  onToggle: () -> Unit,
+  onEdit: () -> Unit,
+) {
+  Column(
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(6.dp),
+    modifier = Modifier
+      .combinedClickable(
+        onClickLabel = stringResource(if (tile.isDone) R.string.today_untick else R.string.today_tick),
+        onClick = onToggle,
+        onLongClickLabel = stringResource(R.string.habits_edit),
+        onLongClick = onEdit,
+      )
+      .semantics {
+        role = Role.Checkbox
+        stateDescription = state
+      }
+      .padding(horizontal = 4.dp, vertical = 10.dp)
+      // A habit not due today stays to tick, quieter.
+      .alpha(if (tile.isResting) RESTING_ALPHA else 1f),
+  ) {
+    HabitRing(color = color, score = tile.score, isDone = tile.isDone, modifier = Modifier.size(44.dp))
+    Text(
+      text = tile.name,
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurface,
+      textAlign = TextAlign.Center,
+      // Two lines always, so the tiles of a row have the same height.
+      minLines = 2,
+      maxLines = 2,
+      overflow = TextOverflow.Ellipsis,
+    )
   }
 }
 

@@ -60,9 +60,10 @@ private const val PERCENT = 100
 private val TileGap = 8.dp
 
 /**
- * The first screen: today's habits in rows by tag, to tick with a tap, with the day's stats, then
- * the blocking status and time bank cards of the Limits screen. When blocking needs the user
- * (stopped, a permission, no app chosen), its card comes first.
+ * The first screen: the Brain's level, the day's stats, the habits that need you, then today's
+ * habits in rows by tag, to tick with a tap, then the blocking status and time bank cards of the
+ * Limits screen. When blocking needs the user (stopped, a permission, no app chosen), its card comes
+ * first.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -111,7 +112,16 @@ fun TodayScreen(
         item(key = "status") { StatusCard(state.status, notice, onAppsClick, onTurnBackOn) }
       }
       if (habits != null) {
+        habits.brain?.takeIf { habits.groups.isNotEmpty() }?.let { brain ->
+          item(key = "brain") { BrainCard(level = brain.level, perfectDays = brain.perfectDays) }
+        }
         item(key = "stats") { TodayStats(habits) }
+        if (habits.needsYou.isNotEmpty()) {
+          // The same tiles as in their rows, first: a tick in either ticks both.
+          item(key = "needs") {
+            HabitGroupRow(group = HabitGroup(stringResource(R.string.today_needs_you), habits.needsYou), onToggle = onToggle, onEdit = onEdit)
+          }
+        }
         if (habits.groups.isEmpty()) {
           item(key = "empty") {
             Text(

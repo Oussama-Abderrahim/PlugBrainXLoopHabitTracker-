@@ -1,5 +1,7 @@
 package app.plugbrain.android.habits
 
+import app.plugbrain.android.habits.game.BrainGame
+import app.plugbrain.android.habits.game.HabitHealth
 import app.plugbrain.android.habits.loop.LoopHabit
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
@@ -86,6 +88,26 @@ class TodayHabitsTest {
 
         assertEquals(1, today.doneCount)
         assertEquals(1, today.totalCount)
+    }
+
+    @Test
+    fun `habits falling behind need you, and the brain counts every habit done`() {
+        val tracker =
+            Tracker(listOf(fajr, wird))
+                .let {
+                        start ->
+                    (TODAY - 30 until TODAY).fold(start) { checks, day -> checks.withValue(fajr.id, day, Checkmark.YES_MANUAL) }
+                }
+                .withValue(wird.id, TODAY - 30, Checkmark.YES_MANUAL)
+
+        val today = todayHabits(tracker, TODAY)
+        val tiles = today.groups.flatMap { it.tiles }.associateBy { it.id }
+
+        assertEquals(listOf(wird.id), today.needsYou.map { it.id })
+        assertEquals(HabitHealth.BEHIND, tiles.getValue(wird.id).health)
+        assertEquals(30, tiles.getValue(fajr.id).streak)
+        // Both done on the first day, a perfect one.
+        assertEquals(31L * BrainGame.xpOf(HabitSetup(HabitTask.Confirm("Fajr"))) + BrainGame.PERFECT_DAY_XP, today.brain?.xp)
     }
 
     @Test

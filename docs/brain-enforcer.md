@@ -127,6 +127,30 @@ reward like any habit, but missing it costs nothing: it's not in the day's "done
 habits done show apart, "done today, +2 bonus"), and the streaks and health to come won't count it
 against you. Re-importing from Loop keeps the schedule set here.
 
+### Health, streaks and the Brain
+
+All three are worked out from the check marks each time (`habits/game`), never stored: an untick
+takes back what its tick gave, and a Loop import counts from its first day. There are no stakes:
+nothing is taken for a missed habit, it only shows.
+
+- **Health** (`HabitHealth`), a dot on each Today tile (and a word for TalkBack): **thriving**
+  (green; Loop strength 80%+ and not falling), **steady** (no dot), **slipping** (amber; down 10
+  points in a week, or 2 of the last 3 due days or periods missed) or **falling behind** (red; under
+  40% and falling, or not done for a week, longer for a habit due less often).
+- **Needs you**: a row at the top of Today with the musts still due today that are falling behind
+  or slipping, or whose week or month needs every day left. Bonus habits never need you.
+- **Streaks** (`Streak`): a flame and a count on the tile from 2 in a row, in days, or in weeks or
+  months for a habit counted in them. Days off and skipped days neither count nor break it. Every 7
+  in a row earns a **shield** (2 at most), spent on the next miss instead of the streak.
+- **XP and the Brain level** (`BrainGame`): a habit done gives 10 XP plus 10 per minute of its
+  reward, a counter a fifth more. A **full row** (every must due in a row, at least 2) adds 20 XP a
+  habit, a **perfect day** (every must due, at least 2) 200. Level n starts at 500 × (n − 1)² XP,
+  with a new title every 5 levels (Novice, Apprentice, Steady, Disciplined, …). The Brain card on
+  Today shows the level, the XP bar and the perfect days in a row; a tick that fills a row, makes
+  the day perfect or reaches a level says so in a toast, and the journal writes it down
+  (`full_row`, `perfect_day`, `level_up`).
+- The gate's own "level" is now its **difficulty**, so the two don't mix.
+
 ### Today: the first screen
 
 The main screen has three tabs: **Today** (first), **Habits** and **Limits**. Today is the daily
@@ -153,8 +177,8 @@ and unknown, as in Loop.
 - **New habit** (the button at the bottom) and a tap on a habit's name open the editor: name, Loop
   color, kind, the phrase and count of a counter (or what to do, for a habit ticked once done), the
   schedule and whether it's a bonus, the time of day, the reward (0 to 60 min), and a counter's
-  gate level. Editing keeps the habit's id,
-  so renaming it keeps its history and widgets. **Delete** (with a confirmation) removes the habit
+  gate difficulty (called its level before the Brain got one). Editing keeps the habit's id, so
+  renaming it keeps its history and widgets. **Delete** (with a confirmation) removes the habit
   and its check marks.
 - **Import** (empty state, or the download icon): pick the zip from Loop's *Settings → Export as
   CSV*. Habits.csv brings the habits (archived ones are kept but hidden), Checkmarks.csv every day's
