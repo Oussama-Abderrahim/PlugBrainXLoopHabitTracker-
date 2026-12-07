@@ -38,6 +38,10 @@ enum class JournalEvent(val code: String, val meaning: String) {
   REMINDER_MUTED("reminder_muted", "A habit's reminders muted from a reminder. value: days."),
   REMINDER_UNMUTED("reminder_unmuted", "A habit's reminders unmuted in the Reminders sheet."),
 
+  // The blocking service
+  SERVICE_STARTED("service_started", "The blocking service started: turned on, or brought back by Android after it stopped."),
+  BLOCKING_STOPPED("blocking_stopped", "A notice that blocking stopped, so no gate could open. detail: off (turned off) or not_running."),
+
   // The gate
   GATE_SHOWN("gate_shown", "The gate opened over a blocked app. value: the gate difficulty."),
   EARN_OPENED("earn_opened", "The gate's screen opened from the app, to earn time ahead."),

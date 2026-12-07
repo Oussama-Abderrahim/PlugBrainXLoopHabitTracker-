@@ -30,6 +30,7 @@ import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.util.Clock
 import app.plugbrain.android.util.firstDayOfWeek
 import app.plugbrain.android.util.today
+import app.plugbrain.android.watch.BlockingWatchReceiver
 import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -56,8 +57,8 @@ private const val ALARM_FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FL
  * tick it then. It doesn't count in the reminders a day, and makes no sound in the quiet hours.
  *
  * The alarm is inexact, so it needs no permission: a reminder can come a few minutes late, and the
- * minutes left are counted when it's shown. Android drops alarms on a restart; the blocking service
- * starts the app again after one, which sets it again.
+ * minutes left are counted when it's shown. Android drops alarms on a restart; the app starts again
+ * after one ([BlockingWatchReceiver] gets the phone's start), which sets it again.
  */
 @Suppress("LongParameterList") // Built once, by Koin: each is a part the reminders tie together.
 class Reminders(
@@ -74,11 +75,7 @@ class Reminders(
   private val mutex = Mutex()
 
   /** Whether Android lets the app notify: its permission from Android 13, and notifications not turned off. */
-  fun canNotify(): Boolean {
-    val granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-      ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-    return granted && manager.areNotificationsEnabled()
-  }
+  fun canNotify(): Boolean = notificationsAllowed(context)
 
   /** Settles the misses, shows the reminders due now, then sets the alarm for the next look. */
   suspend fun check() = mutex.withLock {
@@ -192,6 +189,13 @@ class Reminders(
   companion object {
     const val MUTE_DAYS = 7
   }
+}
+
+/** Whether Android lets the app notify: its permission from Android 13, and notifications not turned off. */
+fun notificationsAllowed(context: Context): Boolean {
+  val granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+  return granted && NotificationManagerCompat.from(context).areNotificationsEnabled()
 }
 
 /** Writes down a reminder tapped to open the app, once: the extra is taken off [intent]. */

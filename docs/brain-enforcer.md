@@ -375,6 +375,16 @@ day, so the data outlives an uninstall.
   gate opens until it's turned off and on in Accessibility, or the app is updated. The service now
   logs errors instead of crashing, and the dashboard shows "Android stopped PlugBrain's blocking"
   when the service is on but not running.
+- **A notification says so** (`watch/BlockingWatch`), once there are apps to block: "Brain
+  Enforcer stopped blocking", with what to do and an **Open Accessibility** button, in its own
+  channel, *Blocking stopped*. It looks when the app is opened, at 09:00 and 15:00, with every
+  reminders' alarm, and two minutes after the service lets go, the phone starts or the app is
+  updated (Android often brings the service back by itself in that time). It tells **once in the
+  morning and once in the afternoon at most** (`StoppedAlerts`), never in the quiet hours, whether
+  reminders are on or not, and the notice goes as soon as the service runs again. The journal
+  writes each notice (`blocking_stopped`) and each start of the service (`service_started`), to
+  see how often Android stops it. A process force-stopped runs nothing, no alarm included, until
+  it's opened: Autostart is what keeps that from happening.
 - **Prevent it on Xiaomi**: Autostart on, battery "No restrictions", and PlugBrain locked in recent
   apps (long-press its card), so "clear all" doesn't close it.
 - **Confirm a crash**: `adb logcat -b crash -d` (crashes since the last reboot) and

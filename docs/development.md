@@ -79,7 +79,7 @@ datastore/   DataStore preferences, one file per area
   AppLimitsDataManager (limits as DayLocked, unlocks), TimeBankDataManager, SettingsDataManager
   (day start), HabitsDataManager (gate counts), WidgetsDataManager, DayLockedCodec,
   RemindersDataManager (ReminderSettings, and ReminderLog: today's count, mutes, alerts),
-  GameDataManager (the day the Brain counts from, the misses' ledger)
+  GameDataManager (the day the Brain counts from, the misses' ledger), WatchDataManager
 app/
   util/Clock, Days           every "what day is it": clock.today(), dayOf(), startOfDay()
   repository/                TrackerRepository (tracker.csv), HabitRepository (gateHabits = counters),
@@ -89,6 +89,8 @@ app/
   service/MathLockService    the accessibility service that blocks
   stats/                     Journal (journal.csv), DayClose (a finished day's usage), DataExport (zip),
                              BackupFolder (daily backup), DailyStats (runs both once a day)
+  watch/                     BlockingWatch (a notice when blocking stopped), StoppedAlerts (when),
+                             BlockingWatchReceiver (its alarm, boot, app updated)
   reminders/                 ReminderPlanner (the rules: ReminderTimes when, ReminderPicks what),
                              Reminders (alarm, notifications, Done and Mute), ReminderActionsReceiver
   ui/today                   Today tab        ui/habits      Habits tab    ui/habits/editor  CRUD

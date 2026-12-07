@@ -21,6 +21,7 @@ import app.plugbrain.android.stats.DataExport
 import app.plugbrain.android.stats.DayClose
 import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.stats.JournalRepository
+import app.plugbrain.android.watch.BlockingWatch
 import app.plugbrain.android.widgets.HomeWidgets
 import java.io.File
 import kotlinx.coroutines.flow.first
@@ -54,6 +55,7 @@ val repositoryModule = module {
   single { HabitTicks(get(), get(), get(), get(), get(), journal = get(), misses = get()) }
   single { HomeWidgets(androidContext(), get(), get(), get(), get()) }
   single { Reminders(androidContext(), get(), get(), get(), get(), get(), get()) }
+  single { BlockingWatch(androidContext(), get(), get(), get(), get()) }
   single { JournalRepository(File(androidContext().filesDir, "journal.csv"), get()) } bind Journal::class
   single { DayClose(get(), get(), get(), get(), hasUsageAccess = get<PermissionsRepository>()::hasUsageAccess) }
   single {

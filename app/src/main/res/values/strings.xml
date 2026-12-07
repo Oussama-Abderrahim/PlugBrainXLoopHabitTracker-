@@ -449,6 +449,13 @@
     <string name="reminder_tick">✓ %1$s</string>
     <string name="reminder_done">Done</string>
     <string name="reminder_mute">Mute for a week</string>
+    <!-- When blocking stops -->
+    <string name="watch_channel">Blocking stopped</string>
+    <string name="watch_channel_description">When Android stops Brain Enforcer\'s blocking: once in the morning and once in the afternoon at most.</string>
+    <string name="watch_stopped_title">Brain Enforcer stopped blocking</string>
+    <string name="watch_not_running_text">Android stopped it, so no gate opens. In Accessibility, turn Brain Enforcer off and on again.</string>
+    <string name="watch_off_text">It\'s turned off in Accessibility, so no gate opens. Turn Brain Enforcer on again.</string>
+    <string name="watch_open_accessibility">Open Accessibility</string>
 
     <!-- Reminders: the settings -->
     <string name="reminders_title">Reminders</string>

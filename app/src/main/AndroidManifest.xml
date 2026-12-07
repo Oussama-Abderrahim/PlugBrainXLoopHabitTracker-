@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- The reminders, asked for when they're turned on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- To look whether blocking came back after a restart, and set the alarms a restart drops. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:name=".MainApplication"
@@ -132,6 +134,16 @@
         <receiver
             android:name=".reminders.ReminderActionsReceiver"
             android:exported="false" />
+
+        <!-- The watch's alarm, sent by this app, and the phone or the app starting again, sent by Android. -->
+        <receiver
+            android:name=".watch.BlockingWatchReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <service
             android:name=".service.MathLockService"

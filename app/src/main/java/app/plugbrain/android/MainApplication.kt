@@ -13,6 +13,7 @@ import app.plugbrain.android.reminders.Reminders
 import app.plugbrain.android.repository.brainCountsFrom
 import app.plugbrain.android.stats.DailyStats
 import app.plugbrain.android.util.SystemClock
+import app.plugbrain.android.watch.BlockingWatch
 import app.plugbrain.android.widgets.HomeWidgets
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -49,6 +50,8 @@ class MainApplication : Application() {
     get<Reminders>().keepUpdated(appScope)
     // The days that ended while the app wasn't running go into the journal.
     get<DailyStats>().runIfNewDay()
+    // Whether blocking still runs, looked at each morning and afternoon.
+    get<BlockingWatch>().keepLooking()
     // The day the Brain counts from, picked once there's a history.
     appScope.launch { brainCountsFrom(get(), get(), get()) }
   }

@@ -26,6 +26,7 @@ import app.plugbrain.android.ui.challenges.ChallengeActivity
 import app.plugbrain.android.util.Clock
 import app.plugbrain.android.util.dayOf
 import app.plugbrain.android.util.startOfDay
+import app.plugbrain.android.watch.BlockingWatch
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -61,6 +62,7 @@ class MathLockService : AccessibilityService() {
   private val usageLimit: UsageLimit by inject()
   private val clock: Clock by inject()
   private val journal: Journal by inject()
+  private val watch: BlockingWatch by inject()
   private val dailyStats: DailyStats by inject()
 
   // An error in background work is logged rather than left to crash the app, which stops the service.
@@ -94,6 +96,9 @@ class MathLockService : AccessibilityService() {
 
   override fun onServiceConnected() {
     Timber.tag(TAG).i("onServiceConnected")
+    // Blocking is back: the notice that it stopped goes.
+    watch.back()
+    serviceScope.launch { journal.log(JournalEvent.SERVICE_STARTED) }
     getData()
     watchSplitScreen()
     super.onServiceConnected()
@@ -102,6 +107,8 @@ class MathLockService : AccessibilityService() {
   // Logged so a gate that stopped coming can be traced to the system stopping the service.
   override fun onUnbind(intent: Intent?): Boolean {
     Timber.tag(TAG).w("onUnbind: Android stopped the blocking service")
+    // If Android doesn't bring it back by itself, the watch says so.
+    watch.lookSoon()
     return super.onUnbind(intent)
   }
 

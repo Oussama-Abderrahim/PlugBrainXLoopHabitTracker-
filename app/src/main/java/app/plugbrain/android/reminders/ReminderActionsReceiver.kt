@@ -6,6 +6,7 @@ import android.content.Intent
 import android.widget.Toast
 import app.plugbrain.android.habits.game.GameEvent
 import app.plugbrain.android.ui.today.gameMessage
+import app.plugbrain.android.watch.BlockingWatch
 import app.plugbrain.android.widgets.runAsync
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -17,6 +18,7 @@ class ReminderActionsReceiver :
   BroadcastReceiver(),
   KoinComponent {
   private val reminders: Reminders by inject()
+  private val watch: BlockingWatch by inject()
 
   override fun onReceive(context: Context, intent: Intent) {
     val habitId = intent.getStringExtra(EXTRA_HABIT_ID)
@@ -24,7 +26,11 @@ class ReminderActionsReceiver :
     val day = intent.getLongExtra(EXTRA_DAY, NO_DAY).takeIf { it != NO_DAY }
     val app = context.applicationContext
     when (intent.action) {
-      ACTION_CHECK -> runAsync { reminders.check() }
+      // Awake for the alarm anyway: a look whether blocking still runs costs nothing more.
+      ACTION_CHECK -> runAsync {
+        reminders.check()
+        watch.look()
+      }
       ACTION_DONE -> habitId?.let { runAsync { toastWon(app, reminders.done(it, day)) } }
       ACTION_IN_TIME -> habitId?.let { runAsync { toastWon(app, reminders.done(it, day, inTime = true)) } }
       ACTION_MUTE -> habitId?.let { runAsync { reminders.mute(it) } }

@@ -100,6 +100,18 @@ it blindly on top", and "ideally I'd start around level 10 now".
 | **Battery**: the blocking service drops its usage-check timer as soon as a non-limited app is in front | It used to wake every 10 s until the next check, up to an hour after leaving a limited app |
 | Kept: the slipping nudges, the combos and the report | Each still earns its place; the misses lean on the same reminders and report rather than adding screens |
 
+## Blocking stopped
+
+Asked on 2026-12-07: "To avoid the app shutting down or being shutdown, send me a notification when
+it's detected (or when I open the app, up to 2 times per day in the morning and afternoon)".
+
+| Decision | Why |
+| --- | --- |
+| A notification when the blocking service is **off, or on but not running**, with an Open Accessibility button | The two ways no gate can open; the dashboard already told, but only once the app was opened |
+| It looks when the app is opened, at **09:00 and 15:00**, with the reminders' alarm, and **two minutes after** the service lets go or the phone or app restarts | Soon after it happens, without a timer of its own beyond two alarms a day |
+| **Once in the morning, once in the afternoon** at most, never in the quiet hours, reminders on or not | "Up to 2 times per day in the morning and afternoon" |
+| A boot receiver | After a restart, Xiaomi often leaves the service stopped, and the alarms are gone until the app runs |
+
 ## Screens
 
 - **Today is the first tab**: the Brain card (a tap opens the Brain report), stats (done, earned,
