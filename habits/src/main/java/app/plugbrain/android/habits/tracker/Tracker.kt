@@ -76,3 +76,9 @@ data class Tracker(
     return HabitScore.compute(habit, entries[habitId].orEmpty(), today)
   }
 }
+
+/** [habitId]'s score on each of [days], oldest first. */
+fun Tracker.scores(habitId: String, days: LongRange): List<Double> {
+  val habit = habit(habitId) ?: return List(days.count()) { 0.0 }
+  return HabitScore.series(habit, entries[habitId].orEmpty(), days)
+}

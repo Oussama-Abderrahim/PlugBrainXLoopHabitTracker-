@@ -33,6 +33,7 @@ import app.plugbrain.android.ui.data.DataState
 import app.plugbrain.android.ui.data.DataViewModel
 import app.plugbrain.android.ui.data.dataSummaryText
 import app.plugbrain.android.ui.daystart.DayStartSheet
+import app.plugbrain.android.ui.habitpage.HabitPageActivity
 import app.plugbrain.android.ui.habits.HabitsScreen
 import app.plugbrain.android.ui.habits.editor.HabitEditorActivity
 import app.plugbrain.android.ui.habits.presentation.HabitsViewModel
@@ -53,6 +54,7 @@ import app.plugbrain.android.ui.permissions.openXiaomiPermissionSettings
 import app.plugbrain.android.ui.reminders.RemindersHost
 import app.plugbrain.android.ui.reminders.RemindersViewModel
 import app.plugbrain.android.ui.reminders.remindersSummaryText
+import app.plugbrain.android.ui.report.BrainReportActivity
 import app.plugbrain.android.ui.selectapps.AppsSelectionActivity
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 import app.plugbrain.android.ui.today.TodayScreen
@@ -159,7 +161,8 @@ class MainActivity : ComponentActivity() {
       state = state,
       habits = habits,
       onToggle = habitsViewModel::flipToday,
-      onEdit = { habitId -> startActivity(HabitEditorActivity.intent(this, habitId)) },
+      onOpen = { habitId -> startActivity(HabitPageActivity.intent(this, habitId)) },
+      onBrainClick = { startActivity(BrainReportActivity.intent(this)) },
       // The gate's screen without an app: habits done there only fill the time bank.
       onEarnTimeClick = { navigateTo(ChallengeActivity::class.java) },
       onAppsClick = { navigateTo(AppsSelectionActivity::class.java) },
@@ -185,7 +188,7 @@ class MainActivity : ComponentActivity() {
       onToggle = habitsViewModel::toggle,
       onImportClick = { importLauncher.launch(ZIP_TYPES) },
       onAddClick = { startActivity(HabitEditorActivity.intent(this, habitId = null)) },
-      onEditClick = { habitId -> startActivity(HabitEditorActivity.intent(this, habitId)) },
+      onOpenClick = { habitId -> startActivity(HabitPageActivity.intent(this, habitId)) },
     )
   }
 

@@ -16,8 +16,12 @@ object HabitScore {
   private const val HALF_LIFE_FACTOR = 13.0
   private const val NUMERICAL_SCALE = 1000.0
 
-  fun compute(habit: LoopHabit, entries: Map<Long, Int>, today: Long): Double {
-    val from = entries.keys.minOrNull()?.takeIf { it <= today } ?: return 0.0
+  fun compute(habit: LoopHabit, entries: Map<Long, Int>, today: Long): Double = series(habit, entries, today..today).single()
+
+  /** The score on each day of [days], oldest first, worked out in one pass: 0 before the first check mark. */
+  fun series(habit: LoopHabit, entries: Map<Long, Int>, days: LongRange): List<Double> {
+    val scores = DoubleArray(days.count())
+    val from = entries.keys.minOrNull()?.takeIf { it <= days.last } ?: return scores.toList()
     val frequency = habit.frequencyNumerator.toDouble() / habit.frequencyDenominator
     // Loop doubles the window of non-daily yes/no habits to smooth out irregular schedules.
     val widen = if (!habit.isNumerical && frequency < 1.0) 2 else 1
@@ -28,16 +32,19 @@ object HabitScore {
     val window = ArrayDeque<Int>()
     var rollingSum = 0.0
     var score = if (isAtMost) 1.0 else 0.0
-    for (day in from..today) {
+    for (day in from..days.last) {
       val value = entries[day] ?: UNKNOWN
-      if (value == Checkmark.SKIP) continue
-      window.addLast(value)
-      if (window.size > denominator) rollingSum -= contribution(habit, window.removeFirst())
-      rollingSum += contribution(habit, value)
-      val completed = if (habit.isNumerical) numericalCompletion(habit, rollingSum) else min(1.0, rollingSum / numerator)
-      score = step(frequency, score, completed)
+      // A skipped day leaves the score as it was.
+      if (value != Checkmark.SKIP) {
+        window.addLast(value)
+        if (window.size > denominator) rollingSum -= contribution(habit, window.removeFirst())
+        rollingSum += contribution(habit, value)
+        val completed = if (habit.isNumerical) numericalCompletion(habit, rollingSum) else min(1.0, rollingSum / numerator)
+        score = step(frequency, score, completed)
+      }
+      if (day >= days.first) scores[(day - days.first).toInt()] = score
     }
-    return score
+    return scores.toList()
   }
 
   /** One day's move of the score towards [completed], Loop's Score.compute. */

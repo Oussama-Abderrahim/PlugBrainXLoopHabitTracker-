@@ -103,7 +103,7 @@ class HabitsScreenScreenshotTest {
         darkTheme: Boolean = false,
     ) {
         PlugBrainTheme(dynamicColor = false, darkTheme = darkTheme) {
-            HabitsScreen(state = state, onToggle = { _, _ -> }, onImportClick = {}, onAddClick = {}, onEditClick = {})
+            HabitsScreen(state = state, onToggle = { _, _ -> }, onImportClick = {}, onAddClick = {}, onOpenClick = {})
         }
     }
 }

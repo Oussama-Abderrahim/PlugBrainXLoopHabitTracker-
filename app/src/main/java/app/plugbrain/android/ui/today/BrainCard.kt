@@ -2,6 +2,7 @@ package app.plugbrain.android.ui.today
 
 import android.content.res.Resources
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -15,6 +16,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
@@ -87,13 +89,14 @@ fun gameMessage(resources: Resources, event: GameEvent): String = when (event) {
 
 /**
  * The Brain: its level and title, the XP bar to the next level, and the perfect days in a row.
- * Everything done so far counts, Loop's history too.
+ * Everything done so far counts, Loop's history too. A tap opens the Brain report.
  */
 @Composable
 internal fun BrainCard(
   level: BrainLevel,
   perfectDays: Int,
   modifier: Modifier = Modifier,
+  onClick: (() -> Unit)? = null,
 ) {
   val numbers = NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0])
   val gold = xpColor()
@@ -101,7 +104,12 @@ internal fun BrainCard(
     shape = RoundedCornerShape(16.dp),
     color = MaterialTheme.colorScheme.surface,
     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    modifier = modifier.fillMaxWidth(),
+    modifier = modifier
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(16.dp))
+      .then(
+        if (onClick != null) Modifier.clickable(onClickLabel = stringResource(R.string.brain_report_open), onClick = onClick) else Modifier,
+      ),
   ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
       FlowRow(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {

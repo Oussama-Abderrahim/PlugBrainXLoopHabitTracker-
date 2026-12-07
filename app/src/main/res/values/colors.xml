@@ -11,4 +11,9 @@
     <color name="widget_on_surface">#001414</color>
     <color name="widget_on_surface_variant">#4F6666</color>
     <color name="widget_primary">#01ABAB</color>
+    <!-- The game's colors, as on the Today screen: gold XP, and the health dots. -->
+    <color name="widget_xp">#B77F00</color>
+    <color name="widget_thriving">#0AAC23</color>
+    <color name="widget_slipping">#D97706</color>
+    <color name="widget_behind">#E53935</color>
 </resources>

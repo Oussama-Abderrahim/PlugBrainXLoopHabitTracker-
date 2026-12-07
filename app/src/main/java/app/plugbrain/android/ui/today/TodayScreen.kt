@@ -1,6 +1,5 @@
 package app.plugbrain.android.ui.today
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -16,11 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -33,7 +30,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.plugbrain.android.R
 import app.plugbrain.android.ui.main.compose.StatusCard
@@ -71,7 +67,8 @@ fun TodayScreen(
   state: MainScreenState?,
   habits: TodayHabits?,
   onToggle: (habitId: String) -> Unit,
-  onEdit: (habitId: String) -> Unit,
+  onOpen: (habitId: String) -> Unit,
+  onBrainClick: () -> Unit,
   onEarnTimeClick: () -> Unit,
   onAppsClick: () -> Unit,
   onTurnBackOn: (RequiredPermission) -> Unit,
@@ -113,13 +110,13 @@ fun TodayScreen(
       }
       if (habits != null) {
         habits.brain?.takeIf { habits.groups.isNotEmpty() }?.let { brain ->
-          item(key = "brain") { BrainCard(level = brain.level, perfectDays = brain.perfectDays) }
+          item(key = "brain") { BrainCard(level = brain.level, perfectDays = brain.perfectDays, onClick = onBrainClick) }
         }
         item(key = "stats") { TodayStats(habits) }
         if (habits.needsYou.isNotEmpty()) {
           // The same tiles as in their rows, first: a tick in either ticks both.
           item(key = "needs") {
-            HabitGroupRow(group = HabitGroup(stringResource(R.string.today_needs_you), habits.needsYou), onToggle = onToggle, onEdit = onEdit)
+            HabitGroupRow(group = HabitGroup(stringResource(R.string.today_needs_you), habits.needsYou), onToggle = onToggle, onOpen = onOpen)
           }
         }
         if (habits.groups.isEmpty()) {
@@ -134,7 +131,7 @@ fun TodayScreen(
           }
         }
         items(habits.groups, key = { group -> "group:" + group.tiles.first().id }) { group ->
-          HabitGroupRow(group = group, onToggle = onToggle, onEdit = onEdit)
+          HabitGroupRow(group = group, onToggle = onToggle, onOpen = onOpen)
         }
       }
       if (state != null) {
@@ -184,37 +181,12 @@ private fun TodayStats(habits: TodayHabits) {
   }
 }
 
-@Composable
-private fun StatTile(
-  value: String,
-  label: String,
-  modifier: Modifier = Modifier,
-) {
-  Surface(
-    shape = RoundedCornerShape(16.dp),
-    color = MaterialTheme.colorScheme.surface,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    modifier = modifier,
-  ) {
-    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-      Text(text = value, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-      Text(
-        text = label,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-      )
-    }
-  }
-}
-
 // A tag's habits, or a color's when they have no tag, five tiles to a row.
 @Composable
 private fun HabitGroupRow(
   group: HabitGroup,
   onToggle: (habitId: String) -> Unit,
-  onEdit: (habitId: String) -> Unit,
+  onOpen: (habitId: String) -> Unit,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     group.tag?.let { tag ->
@@ -235,7 +207,7 @@ private fun HabitGroupRow(
         maxItemsInEachRow = columns,
       ) {
         group.tiles.forEach { tile ->
-          HabitTileItem(tile = tile, onToggle = { onToggle(tile.id) }, onEdit = { onEdit(tile.id) }, modifier = Modifier.width(tileWidth))
+          HabitTileItem(tile = tile, onToggle = { onToggle(tile.id) }, onOpen = { onOpen(tile.id) }, modifier = Modifier.width(tileWidth))
         }
       }
     }

@@ -6,8 +6,12 @@ import android.view.View
 import android.widget.LinearLayout
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import app.plugbrain.android.habits.game.HabitHealth
 import app.plugbrain.android.widgets.HabitWidgetState
+import app.plugbrain.android.widgets.HealthWidgetState
+import app.plugbrain.android.widgets.NeedsYou
 import app.plugbrain.android.widgets.habitWidgetViews
+import app.plugbrain.android.widgets.healthWidgetViews
 import app.plugbrain.android.widgets.timeBankWidgetViews
 import com.android.resources.NightMode
 import org.junit.Rule
@@ -28,9 +32,25 @@ class HomeWidgetsScreenshotTest {
             deviceConfig = DeviceConfig.PIXEL_5,
         )
 
-    private val done = HabitWidgetState("loop:istighfar", "📿 أستغفر الله العظيم", "#00897B", score = 0.82f, isDone = true)
-    private val pending = HabitWidgetState("loop:tasbih", "📿 سبحان الله وبحمده", "#5E35B1", score = 0.4f, isDone = false)
+    private val done =
+        HabitWidgetState("loop:istighfar", "📿 أستغفر الله العظيم", "#00897B", score = 0.82f, isDone = true, health = HabitHealth.THRIVING)
+    private val pending =
+        HabitWidgetState("loop:tasbih", "📿 سبحان الله وبحمده", "#5E35B1", score = 0.4f, isDone = false, health = HabitHealth.SLIPPING)
     private val fajr = HabitWidgetState("loop:fajr", "الفجر 🕌", "#388E3C", score = 0f, isDone = false)
+
+    private val needsYou =
+        HealthWidgetState(
+            done = 7,
+            due = 16,
+            needsYou =
+                listOf(
+                    NeedsYou("الورد الأول 📖", HabitHealth.BEHIND),
+                    NeedsYou("Walk 30 minutes, outside if it isn't raining", HabitHealth.SLIPPING),
+                    NeedsYou("Call family", HabitHealth.STEADY),
+                ),
+            level = 12,
+        )
+    private val allDone = HealthWidgetState(done = 16, due = 16, needsYou = emptyList(), level = 12)
 
     @Test
     fun homeWidgetsTest() {
@@ -69,6 +89,12 @@ class HomeWidgetsScreenshotTest {
             banks.addView(widget, cell(px(2 * CELL_WIDTH), px(CELL_HEIGHT), px(8)))
         }
         screen.addView(banks)
+        val health = LinearLayout(context)
+        listOf(needsYou, allDone).forEach { state ->
+            val widget = healthWidgetViews(context, state).apply(context, health)
+            health.addView(widget, cell(px(2 * CELL_WIDTH), px(2 * CELL_HEIGHT), px(8)))
+        }
+        screen.addView(health)
         return screen
     }
 

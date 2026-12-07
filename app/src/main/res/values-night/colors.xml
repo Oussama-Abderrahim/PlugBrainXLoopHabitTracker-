@@ -5,4 +5,8 @@
     <color name="widget_on_surface">#E5FFFF</color>
     <color name="widget_on_surface_variant">#A6B2B2</color>
     <color name="widget_primary">#01ABAB</color>
+    <color name="widget_xp">#F2B935</color>
+    <color name="widget_thriving">#2FC94A</color>
+    <color name="widget_slipping">#FBB315</color>
+    <color name="widget_behind">#F06A6A</color>
 </resources>

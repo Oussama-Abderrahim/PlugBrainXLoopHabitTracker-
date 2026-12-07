@@ -1,9 +1,14 @@
 package app.plugbrain.android.habits
 
+import app.plugbrain.android.habits.game.Brain
+import app.plugbrain.android.habits.game.HabitHealth
 import app.plugbrain.android.habits.loop.LoopHabit
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
+import app.plugbrain.android.ui.today.presentation.HabitTile
+import app.plugbrain.android.ui.today.presentation.TodayHabits
 import app.plugbrain.android.widgets.HabitChoice
+import app.plugbrain.android.widgets.HealthWidgetState
 import app.plugbrain.android.widgets.habitChoices
 import app.plugbrain.android.widgets.habitWidgetState
 import org.junit.Assert.assertEquals
@@ -31,6 +36,44 @@ class HabitWidgetStateTest {
         assertTrue(state?.isDone == true)
         assertTrue((state?.score ?: 0f) > 0f)
         assertFalse(habitWidgetState(tracker, istighfar.id, TODAY + 1)?.isDone == true)
+    }
+
+    @Test
+    fun `a widget shows its habit's health`() {
+        // Done for two months, then not for a week.
+        val tracker =
+            (TODAY - 60..TODAY - 8).fold(
+                Tracker(listOf(istighfar)),
+            ) { checks, day -> checks.withValue(istighfar.id, day, Checkmark.YES_MANUAL) }
+
+        assertEquals(HabitHealth.BEHIND, habitWidgetState(tracker, istighfar.id, TODAY)?.health)
+        assertEquals(HabitHealth.STEADY, habitWidgetState(Tracker(listOf(dhuhr)), dhuhr.id, TODAY)?.health)
+    }
+
+    @Test
+    fun `the health widget counts today's musts, names three that need you, and the level`() {
+        val needs =
+            (1..5).map {
+                HabitTile("loop:$it", " Habit $it ", "#00897B", 0.3f, isDone = false, rewardMinutes = 0, health = HabitHealth.SLIPPING)
+            }
+        val today =
+            TodayHabits(
+                emptyList(),
+                doneCount = 7,
+                totalCount = 16,
+                earnedMinutes = 0,
+                strength = 0.5f,
+                needsYou = needs,
+                brain = Brain(xp = 600, perfectDays = 0),
+            )
+
+        val state = HealthWidgetState.of(today)
+
+        assertEquals(7f / 16, state.progress)
+        assertEquals(listOf(" Habit 1 ", " Habit 2 ", " Habit 3 "), state.needsYou.map { it.name })
+        assertEquals(2, state.level)
+        assertNull(HealthWidgetState.of(today.copy(brain = Brain(0, 0))).level)
+        assertEquals(0f, HealthWidgetState.of(today.copy(doneCount = 0, totalCount = 0)).progress)
     }
 
     @Test

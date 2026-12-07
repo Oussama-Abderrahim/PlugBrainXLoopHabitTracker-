@@ -33,6 +33,15 @@ class HabitWidgetProvider :
   override fun onDeleted(context: Context, ids: IntArray) = runAsync { dataStore.removeWidgetHabits(ids.toList()) }
 }
 
+/** The home-screen widget with today's musts done, the habits that need you and the Brain's level. */
+class HealthWidgetProvider :
+  AppWidgetProvider(),
+  KoinComponent {
+  private val widgets: HomeWidgets by inject()
+
+  override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = runAsync { widgets.updateHealth(ids) }
+}
+
 /** The home-screen widget with today's time bank. */
 class TimeBankWidgetProvider :
   AppWidgetProvider(),

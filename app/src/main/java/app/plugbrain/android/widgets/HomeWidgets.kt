@@ -14,7 +14,9 @@ import app.plugbrain.android.repository.TimeBankAccess
 import app.plugbrain.android.repository.TrackerRepository
 import app.plugbrain.android.ui.challenges.ChallengeActivity
 import app.plugbrain.android.ui.main.MainActivity
+import app.plugbrain.android.ui.today.presentation.todayHabits
 import app.plugbrain.android.util.Clock
+import app.plugbrain.android.util.firstDayOfWeek
 import app.plugbrain.android.util.startOfNextDay
 import app.plugbrain.android.util.today
 import kotlinx.coroutines.CoroutineScope
@@ -27,7 +29,7 @@ private const val UPDATE_INTENT_FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingI
 private const val NEW_DAY_DELAY_MILLIS = 60_000L
 
 /**
- * Draws the home-screen widgets, the habit ones from the tracker and the time bank one from the bank,
+ * Draws the home-screen widgets, the habit and health ones from the tracker and the time bank one from the bank,
  * and keeps them up to date: on every change while the app runs, and again after midnight.
  */
 class HomeWidgets(
@@ -46,7 +48,7 @@ class HomeWidgets(
     val habits = dataStore.getWidgetHabits().first()
     val today = clock.today()
     ids.forEach { widgetId ->
-      val state = habits[widgetId]?.let { habitWidgetState(checks, it, today) }
+      val state = habits[widgetId]?.let { habitWidgetState(checks, it, today, firstDayOfWeek()) }
       val views = habitWidgetViews(context, state)
       val tap = if (state != null) flipIntent(widgetId, state.habitId) else pickIntent(widgetId)
       views.setOnClickPendingIntent(R.id.widget_habit_root, tap)
@@ -66,14 +68,30 @@ class HomeWidgets(
     scheduleNewDay()
   }
 
+  /** Redraws the health widgets [ids], all of them by default. */
+  suspend fun updateHealth(ids: IntArray = idsOf(HealthWidgetProvider::class.java)) {
+    if (ids.isEmpty()) return
+    val state = HealthWidgetState.of(todayHabits(tracker.current(), clock.today(), firstDayOfWeek()))
+    val views = healthWidgetViews(context, state)
+    views.setOnClickPendingIntent(R.id.widget_health_root, activityIntent(MainActivity::class.java))
+    ids.forEach { manager.updateAppWidget(it, views) }
+    scheduleNewDay()
+  }
+
   suspend fun updateAll() {
     updateHabits()
+    updateHealth()
     updateTimeBank()
   }
 
   /** Redraws the widgets on every change to the tracker or the time bank, for as long as [scope] lives. */
   fun keepUpdated(scope: CoroutineScope) {
-    scope.launch { tracker.tracker.collect { updateHabits() } }
+    scope.launch {
+      tracker.tracker.collect {
+        updateHabits()
+        updateHealth()
+      }
+    }
     scope.launch { timeBank.balance().collect { updateTimeBank() } }
   }
 

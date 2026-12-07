@@ -55,14 +55,13 @@ private const val MIN_STREAK_SHOWN = 2
 /**
  * One habit as a tile, like its home-screen widget: the score ring in its color, a tick once done
  * today, and its name, faded when it isn't due today; a dot for its health and a flame with its
- * streak. A tap ticks or unticks today; holding it
- * opens the habit to edit.
+ * streak. A tap ticks or unticks today; holding it opens the habit's page.
  */
 @Composable
 internal fun HabitTileItem(
   tile: HabitTile,
   onToggle: () -> Unit,
-  onEdit: () -> Unit,
+  onOpen: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val color = loopColor(tile.color) ?: MaterialTheme.colorScheme.primary
@@ -85,7 +84,7 @@ internal fun HabitTileItem(
     modifier = modifier,
   ) {
     Box {
-      TileContent(tile = tile, color = color, state = state, onToggle = onToggle, onEdit = onEdit)
+      TileContent(tile = tile, color = color, state = state, onToggle = onToggle, onOpen = onOpen)
       // Health and streak, in the corners: a dot when it isn't steady, a flame from 2 in a row.
       dot?.let {
         Box(
@@ -118,7 +117,7 @@ private fun TileContent(
   color: Color,
   state: String,
   onToggle: () -> Unit,
-  onEdit: () -> Unit,
+  onOpen: () -> Unit,
 ) {
   Column(
     horizontalAlignment = Alignment.CenterHorizontally,
@@ -127,8 +126,8 @@ private fun TileContent(
       .combinedClickable(
         onClickLabel = stringResource(if (tile.isDone) R.string.today_untick else R.string.today_tick),
         onClick = onToggle,
-        onLongClickLabel = stringResource(R.string.habits_edit),
-        onLongClick = onEdit,
+        onLongClickLabel = stringResource(R.string.habit_page_open),
+        onLongClick = onOpen,
       )
       .semantics {
         role = Role.Checkbox

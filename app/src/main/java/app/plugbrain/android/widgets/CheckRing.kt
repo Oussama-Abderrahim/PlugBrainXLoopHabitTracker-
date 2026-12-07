@@ -24,9 +24,10 @@ private const val TOP = -90f
 
 /**
  * The habit widget's picture, after Loop's: the habit's score as a ring in its [color], around a disc
- * with a tick once it's done today, or an empty circle until then.
+ * with a tick once it's done today, or an empty circle until then. Without the [disc], the ring alone,
+ * for the health widget's count.
  */
-internal fun checkRing(size: Int, color: Int, score: Float, isDone: Boolean): Bitmap {
+internal fun checkRing(size: Int, color: Int, score: Float, isDone: Boolean, disc: Boolean = true): Bitmap {
   val bitmap = createBitmap(size, size)
   val canvas = Canvas(bitmap)
   val stroke = size * RING_WIDTH
@@ -34,6 +35,7 @@ internal fun checkRing(size: Int, color: Int, score: Float, isDone: Boolean): Bi
   val track = Color.argb(TRACK_ALPHA, Color.red(color), Color.green(color), Color.blue(color))
   canvas.drawOval(ring, strokePaint(track, stroke))
   if (score > 0f) canvas.drawArc(ring, TOP, FULL_TURN * score.coerceAtMost(1f), false, strokePaint(color, stroke))
+  if (!disc) return bitmap
   val center = size / 2f
   val radius = size * DISC_RADIUS
   if (isDone) {

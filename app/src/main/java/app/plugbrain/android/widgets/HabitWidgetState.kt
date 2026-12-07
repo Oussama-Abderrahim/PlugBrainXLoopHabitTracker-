@@ -1,20 +1,32 @@
 package app.plugbrain.android.widgets
 
 import app.plugbrain.android.habits.Habit
+import app.plugbrain.android.habits.game.HabitHealth
+import app.plugbrain.android.habits.game.HabitHistory
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
+import java.time.DayOfWeek
 
-/** What a habit widget shows: the habit in its Loop color, its score, and whether it's done today. */
+/**
+ * What a habit widget shows: the habit in its Loop color, its score, whether it's done today, and
+ * its health, a dot unless it's steady.
+ */
 data class HabitWidgetState(
   val habitId: String,
   val name: String,
   val color: String,
   val score: Float,
   val isDone: Boolean,
+  val health: HabitHealth = HabitHealth.STEADY,
 )
 
 /** [habitId]'s widget on [today], or null once the tracker no longer has it, after an import without it. */
-fun habitWidgetState(tracker: Tracker, habitId: String, today: Long): HabitWidgetState? {
+fun habitWidgetState(
+  tracker: Tracker,
+  habitId: String,
+  today: Long,
+  firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
+): HabitWidgetState? {
   val habit = tracker.habit(habitId)?.takeUnless { it.isArchived } ?: return null
   return HabitWidgetState(
     habitId = habitId,
@@ -22,6 +34,7 @@ fun habitWidgetState(tracker: Tracker, habitId: String, today: Long): HabitWidge
     color = habit.color,
     score = tracker.score(habitId, today).toFloat(),
     isDone = Checkmark.isYes(tracker.value(habitId, today)),
+    health = HabitHealth.of(tracker, HabitHistory(tracker, habitId, firstDayOfWeek), today),
   )
 }
 

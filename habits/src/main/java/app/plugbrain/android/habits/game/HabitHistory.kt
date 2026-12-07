@@ -55,32 +55,43 @@ class HabitHistory(
    * [today], oldest first. Today, or the period still running, is neutral until it's kept: it isn't
    * over. So is a first period cut short by the start.
    */
-  fun outcomes(today: Long): List<Outcome> {
+  fun outcomes(today: Long): List<Outcome> = datedOutcomes(today).map { it.outcome }
+
+  /** [outcomes], each with its day or period. */
+  fun datedOutcomes(today: Long): List<DatedOutcome> {
     val first = start ?: return emptyList()
     return if (isPeriodic) periodOutcomes(first, today) else dayOutcomes(first, today)
   }
 
-  private fun dayOutcomes(first: Long, today: Long): List<Outcome> =
+  private fun dayOutcomes(first: Long, today: Long): List<DatedOutcome> =
     (first..today).map { day ->
-      when (state(day)) {
+      val outcome = when (state(day)) {
         DueState.DONE -> Outcome.KEPT
         DueState.DUE -> if (day < today) Outcome.MISSED else Outcome.NEUTRAL
         DueState.MET, DueState.OFF -> Outcome.NEUTRAL
       }
+      DatedOutcome(day..day, outcome)
     }
 
-  private fun periodOutcomes(first: Long, today: Long): List<Outcome> {
-    val outcomes = mutableListOf<Outcome>()
+  private fun periodOutcomes(first: Long, today: Long): List<DatedOutcome> {
+    val outcomes = mutableListOf<DatedOutcome>()
     var period = schedule.period(first, firstDayOfWeek)
     while (period.first <= today) {
       val kept = period.count(::isDone) >= schedule.timesPerPeriod
-      outcomes += when {
+      val outcome = when {
         kept -> Outcome.KEPT
         today in period || first in period -> Outcome.NEUTRAL
         else -> Outcome.MISSED
       }
+      outcomes += DatedOutcome(period, outcome)
       period = schedule.period(period.last + 1, firstDayOfWeek)
     }
     return outcomes
   }
 }
+
+/** How the day or period [days] went. */
+data class DatedOutcome(
+  val days: LongRange,
+  val outcome: Outcome,
+)

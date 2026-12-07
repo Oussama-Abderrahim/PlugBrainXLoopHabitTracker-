@@ -69,6 +69,7 @@ habits/      pure Kotlin, no Android
   journal/                   JournalEvent (every event and its meaning), JournalEntry, JournalCodec
   game/                      HabitHistory (days and periods kept or missed), Streak (and shields),
                              HabitHealth, BrainGame (XP, full rows, perfect days, BrainLevel)
+  stats/                     HabitReport (a habit's page), BrainReport (a week or month)
 blocking/    pure Kotlin
   AppLimit, LimitRules, Unlocks, TimeBank, DayLocked (a change applies from tomorrow)
   BlockingEngine, UsageWarnings / WarningTracker, DifficultyDecay
@@ -90,6 +91,7 @@ app/
   ui/main                    Limits tab and DashboardCards  ui/challenges  the gate, bank sheets
   ui/applimits, ui/daystart  settings sheets               widgets/       home-screen widgets
   ui/reminders               the Reminders sheet, and the permission to notify
+  ui/habitpage               a habit's page, its charts  ui/report   the Brain report
 ```
 
 ## Rules of thumb

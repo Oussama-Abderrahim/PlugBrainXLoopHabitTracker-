@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Today's musts done as a ring, the habits that need you, and the Brain's level. Fixed heights,
+     with text that shrinks to fit: large fonts never push a line out of the widget. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_health_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="vertical"
+    android:padding="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:layout_width="52dp"
+            android:layout_height="52dp">
+
+            <ImageView
+                android:id="@+id/widget_health_ring"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter" />
+
+            <TextView
+                android:id="@+id/widget_health_count"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:autoSizeMaxTextSize="14sp"
+                android:autoSizeMinTextSize="5sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:padding="7dp"
+                android:text="@string/widget_health_count_preview"
+                android:textColor="@color/widget_on_surface"
+                android:textStyle="bold" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
+            android:gravity="center_vertical"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_health_title"
+                android:layout_width="match_parent"
+                android:layout_height="22dp"
+                android:autoSizeMaxTextSize="15sp"
+                android:autoSizeMinTextSize="8sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center_vertical|start"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:text="@string/today_title"
+                android:textColor="@color/widget_on_surface"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/widget_health_level"
+                android:layout_width="match_parent"
+                android:layout_height="18dp"
+                android:autoSizeMaxTextSize="12sp"
+                android:autoSizeMinTextSize="5sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center_vertical|start"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:textColor="@color/widget_xp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="6dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widget_health_needs_label"
+            android:layout_width="match_parent"
+            android:layout_height="18dp"
+            android:autoSizeMaxTextSize="11sp"
+            android:autoSizeMinTextSize="7sp"
+            android:autoSizeStepGranularity="1sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center_vertical|start"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:text="@string/today_needs_you"
+            android:textColor="@color/widget_on_surface_variant" />
+
+        <!-- Each with its health dot in front, set with the name. -->
+
+        <TextView
+            android:id="@+id/widget_health_need1"
+            android:layout_width="match_parent"
+            android:layout_height="22dp"
+            android:autoSizeMaxTextSize="12sp"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeStepGranularity="1sp"
+            android:autoSizeTextType="uniform"
+            android:drawablePadding="6dp"
+            android:ellipsize="end"
+            android:gravity="center_vertical|start"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:textColor="@color/widget_on_surface" />
+
+        <TextView
+            android:id="@+id/widget_health_need2"
+            android:layout_width="match_parent"
+            android:layout_height="22dp"
+            android:autoSizeMaxTextSize="12sp"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeStepGranularity="1sp"
+            android:autoSizeTextType="uniform"
+            android:drawablePadding="6dp"
+            android:ellipsize="end"
+            android:gravity="center_vertical|start"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:textColor="@color/widget_on_surface" />
+
+        <TextView
+            android:id="@+id/widget_health_need3"
+            android:layout_width="match_parent"
+            android:layout_height="22dp"
+            android:autoSizeMaxTextSize="12sp"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeStepGranularity="1sp"
+            android:autoSizeTextType="uniform"
+            android:drawablePadding="6dp"
+            android:ellipsize="end"
+            android:gravity="center_vertical|start"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:textColor="@color/widget_on_surface" />
+    </LinearLayout>
+</LinearLayout>

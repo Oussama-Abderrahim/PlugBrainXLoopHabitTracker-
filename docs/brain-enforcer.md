@@ -160,10 +160,11 @@ view, modeled on a home screen of habit widgets:
   minutes they earned, and habit strength (the average Loop score).
 - **Habits as tiles**, five to a row (three with a large system font), each like its widget: the
   score ring in its color and a tick once done, faded when it rests today. A tap ticks or unticks today (with the reward going
-  in or back out of the bank); holding a tile opens the habit in the editor.
+  in or back out of the bank); holding a tile opens the habit's page.
 - **Rows by tag**: each tag is a titled row, in the order of its first habit in the list. Habits
   without a tag are grouped by Loop color. The tag is set in the editor (with the tags in use
   offered as suggestions) and saved as Loop's category, which a Loop import doesn't overwrite.
+- **The Brain card** opens the Brain report.
 - **The two cards** of the Limits screen, the blocking status and the time bank, come after the
   habits, so ticking needs no scrolling. When blocking needs the user (paused, a permission, or no
   app chosen) or shows a notice, its card comes first instead.
@@ -174,7 +175,8 @@ The **Habits** tab is the tracker, like Loop's main list, for the last few days.
 ("×100 · +10 min · until 12:00 · 3× a week · bonus"), and its last 4 days; a tap cycles a day through done, not done
 and unknown, as in Loop.
 
-- **New habit** (the button at the bottom) and a tap on a habit's name open the editor: name, Loop
+- A tap on a habit's name opens its page, with **Edit** at the top.
+- **New habit** (the button at the bottom) and Edit open the editor: name, Loop
   color, kind, the phrase and count of a counter (or what to do, for a habit ticked once done), the
   schedule and whether it's a bonus, the time of day, the reward (0 to 60 min), and a counter's
   gate difficulty (called its level before the Brain got one). Editing keeps the habit's id, so
@@ -195,6 +197,26 @@ and unknown, as in Loop.
   one made here.
 - Numerical habits show their amounts; entering amounts stays in Loop for now.
 
+### A page per habit, and the Brain report
+
+Both are worked out from the check marks and the journal each time they open (`habits/stats`).
+
+- **A habit's page** (`HabitReport`, `ui/habitpage`), from a held Today tile or a habit's name in
+  the Habits tab: its health, schedule and whether it's a must; its strength, current and best
+  streak, and shields; its strength day by day over the last 13 weeks; those weeks as a calendar
+  (done, missed, not due or skipped, and today until it's done; a week or month still running isn't
+  missed yet); how often it was kept on each weekday, naming the day it slips on when one stands out
+  (kept 15 points less than the habit overall, with 2 misses or more; day-by-day habits only); and
+  its times done, done in the last 30 days, minutes earned in the app and first check mark.
+- **The Brain report** (`BrainReport`, `ui/report`), from the Brain card: a week or a month, back to
+  the first check mark. The musts kept of the ones due (in weeks or months for a habit counted in
+  them, in the period where its week or month ends), the habits done and the bonus ones, the mean
+  strength and its change, the XP earned, perfect days and full rows; then from the journal the
+  minutes earned and spent, the time in the blocked apps and the screen time a day (the days
+  already over), and how often the gate opened, was walked away from and unlocked; then the habits
+  that grew stronger and weaker the most. When the journal began during the period, it says from
+  when.
+
 ### Home-screen widgets
 
 Loop's widgets can only tick Loop's own copy of a habit, so the app has its own, drawn from the
@@ -204,7 +226,10 @@ tracker:
   with a tick once done today. A tap ticks or unticks today, through `HabitTicks`, so the gate's
   habits bank their reward. Adding one opens a picker of the tracker's yes/no habits, which also
   says what each gate habit earns. If its habit disappears after an import, the widget asks for
-  another one.
+  another one. A dot in its corner shows the habit's health, unless it's steady.
+- **Habit health** (2×2): today's musts done of the ones due as a ring ("7/16"), up to three habits
+  that need you with their health dots (as in Today's Needs you row), and the Brain's level. A tap
+  opens the app.
 - **Time bank** (2×1): today's banked minutes, which open the app, and a "+" that opens Earn time.
 
 They're plain `RemoteViews` (`widgets/`), with no extra library. They redraw on every change to the
@@ -377,9 +402,6 @@ catch up later.
 
 ## Next steps (suggested order)
 
-1. **Gamification and habit health.** Ideas (XP and levels, stakes on missed habits, quests, a
-   rewards shop, habit health, "falling behind" notifications, stats) are being explored before
-   anything is built; see [decisions.md](decisions.md#open-questions).
 1. **Rewrite the instrumented tests** for habits, daily limits and the time bank.
 2. **Import from the `.db` backup.** Habits are now made, set up and saved in the app; the `.db`
    would bring Loop's stable `uuid`s in place of names.

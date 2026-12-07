@@ -1,10 +1,12 @@
 package app.plugbrain.android.widgets
 
 import android.content.Context
+import android.view.View
 import android.widget.RemoteViews
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
 import app.plugbrain.android.R
+import app.plugbrain.android.habits.game.HabitHealth
 import app.plugbrain.android.ui.habits.loopColor
 import kotlin.math.roundToInt
 
@@ -25,9 +27,74 @@ internal fun habitWidgetViews(context: Context, state: HabitWidgetState?): Remot
     state.isDone -> context.getString(R.string.widget_habit_done, name)
     else -> context.getString(R.string.widget_habit_not_done, name)
   }
-  views.setContentDescription(R.id.widget_habit_root, description)
+  // A steady habit has no dot.
+  val dot = state?.health?.takeUnless { it == HabitHealth.STEADY }
+  views.setViewVisibility(R.id.widget_habit_health, if (dot != null) View.VISIBLE else View.GONE)
+  dot?.let { views.setImageViewResource(R.id.widget_habit_health, healthDot(it)) }
+  views.setContentDescription(
+    R.id.widget_habit_root,
+    dot?.let { context.getString(R.string.widget_habit_described_health, description, healthWord(context, it)) } ?: description,
+  )
   return views
 }
+
+/**
+ * The health widget: today's musts done as a ring, up to three habits that need you with their
+ * health, and the Brain's level. Null [state] before the tracker is read. Its tap is set by
+ * [HomeWidgets].
+ */
+internal fun healthWidgetViews(context: Context, state: HealthWidgetState?): RemoteViews {
+  val views = RemoteViews(context.packageName, R.layout.widget_health)
+  val current = state ?: HealthWidgetState(done = 0, due = 0, needsYou = emptyList(), level = null)
+  val size = (RING_SIZE_DP * context.resources.displayMetrics.density).roundToInt()
+  val primary = ContextCompat.getColor(context, R.color.widget_primary)
+  views.setImageViewBitmap(R.id.widget_health_ring, checkRing(size, primary, current.progress, isDone = false, disc = false))
+  views.setTextViewText(R.id.widget_health_count, context.getString(R.string.widget_health_count, current.done, current.due))
+  views.setTextViewText(R.id.widget_health_level, current.level?.let { context.getString(R.string.widget_health_level, it) }.orEmpty())
+  val needs = current.needsYou
+  views.setTextViewText(
+    R.id.widget_health_needs_label,
+    when {
+      needs.isNotEmpty() -> context.getString(R.string.today_needs_you)
+      current.due > 0 && current.done == current.due -> context.getString(R.string.widget_health_all_done_today)
+      else -> context.getString(R.string.widget_health_all_done)
+    },
+  )
+  NeedRows.forEachIndexed { index, row ->
+    val need = needs.getOrNull(index)
+    views.setViewVisibility(row, if (need != null) View.VISIBLE else View.GONE)
+    if (need != null) {
+      views.setTextViewText(row, need.name.trim())
+      views.setTextViewCompoundDrawablesRelative(row, healthDot(need.health), 0, 0, 0)
+    }
+  }
+  val description = if (needs.isEmpty()) {
+    context.getString(R.string.widget_health_described, current.done, current.due)
+  } else {
+    context.getString(R.string.widget_health_described_needs, current.done, current.due, needs.joinToString { it.name.trim() })
+  }
+  views.setContentDescription(R.id.widget_health_root, description)
+  return views
+}
+
+private val NeedRows = listOf(R.id.widget_health_need1, R.id.widget_health_need2, R.id.widget_health_need3)
+
+// The dot of a health, in the Today screen's colors.
+private fun healthDot(health: HabitHealth): Int = when (health) {
+  HabitHealth.THRIVING -> R.drawable.widget_dot_thriving
+  HabitHealth.STEADY -> R.drawable.widget_dot_steady
+  HabitHealth.SLIPPING -> R.drawable.widget_dot_slipping
+  HabitHealth.BEHIND -> R.drawable.widget_dot_behind
+}
+
+private fun healthWord(context: Context, health: HabitHealth): String = context.getString(
+  when (health) {
+    HabitHealth.THRIVING -> R.string.today_health_thriving
+    HabitHealth.STEADY -> R.string.today_health_steady
+    HabitHealth.SLIPPING -> R.string.today_health_slipping
+    HabitHealth.BEHIND -> R.string.today_health_behind
+  },
+)
 
 /** The time bank widget, with [minutes] banked today. Taps are set by [HomeWidgets]. */
 internal fun timeBankWidgetViews(context: Context, minutes: Int): RemoteViews =

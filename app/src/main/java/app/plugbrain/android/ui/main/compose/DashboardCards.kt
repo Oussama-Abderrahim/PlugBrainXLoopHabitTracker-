@@ -140,8 +140,9 @@ internal fun TimeBankCard(
   )
 }
 
+/** "45m" or "1h 20m". */
 @Composable
-private fun shortDuration(minutes: Long): String {
+internal fun shortDuration(minutes: Long): String {
   val hours = minutes / 60
   return if (hours == 0L) {
     stringResource(R.string.dashboard_minutes_short, minutes)

@@ -80,7 +80,7 @@
     <string name="today_earned">earned today</string>
     <string name="today_strength_value">%d%%</string>
     <string name="today_strength">habit strength</string>
-    <string name="today_hint">Tap a habit to tick it, hold it to edit it.</string>
+    <string name="today_hint">Tap a habit to tick it, hold it to see how it\'s going. Tap the Brain for its report.</string>
     <string name="today_tick">Tick</string>
     <string name="today_untick">Untick</string>
     <string name="today_state_done">Done today</string>
@@ -374,6 +374,16 @@
     <string name="widget_habit_missing">Pick a habit</string>
     <string name="widget_habit_done">%1$s, done today. Tap to untick.</string>
     <string name="widget_habit_not_done">%1$s, not done today. Tap to tick.</string>
+    <string name="widget_health_name">Habit health</string>
+    <string name="widget_health_description">Today\'s musts done, the habits that need you, and the Brain\'s level.</string>
+    <string name="widget_health_count">%1$d/%2$d</string>
+    <string name="widget_health_count_preview" translatable="false">7/16</string>
+    <string name="widget_health_level">🧠 Level %1$d</string>
+    <string name="widget_health_all_done">Nothing needs you</string>
+    <string name="widget_health_all_done_today">All done today</string>
+    <string name="widget_health_described">Done today: %1$d/%2$d.</string>
+    <string name="widget_health_described_needs">Done today: %1$d/%2$d. Needs you: %3$s.</string>
+    <string name="widget_habit_described_health">%1$s %2$s.</string>
     <string name="widget_bank_description">Minutes banked today, and a button to earn more.</string>
     <string name="widget_bank_minutes">%d min</string>
     <string name="widget_bank_label">banked today</string>
@@ -456,4 +466,90 @@
     <string name="reminders_muted">Muted from a reminder</string>
     <string name="reminders_muted_until">Until %1$s</string>
     <string name="reminders_unmute">Unmute</string>
+    <!-- A page per habit -->
+    <string name="habit_page_back">Back</string>
+    <string name="habit_page_every_day">Every day</string>
+    <string name="habit_page_must">must</string>
+    <plurals name="habit_page_streak_days">
+        <item quantity="one">day in a row</item>
+        <item quantity="other">days in a row</item>
+    </plurals>
+    <plurals name="habit_page_streak_weeks">
+        <item quantity="one">week in a row</item>
+        <item quantity="other">weeks in a row</item>
+    </plurals>
+    <plurals name="habit_page_streak_months">
+        <item quantity="one">month in a row</item>
+        <item quantity="other">months in a row</item>
+    </plurals>
+    <string name="habit_page_best">best streak</string>
+    <string name="habit_page_shields_value">🛡️%1$d/%2$d</string>
+    <plurals name="habit_page_shields">
+        <item quantity="one">shield</item>
+        <item quantity="other">shields</item>
+    </plurals>
+    <string name="habit_page_shields_hint">Every %1$d in a row earns a shield, up to %2$d. A shield keeps the streak through one miss.</string>
+    <string name="habit_page_strength_title">Strength</string>
+    <string name="habit_page_strength_subtitle">The last 13 weeks, scored as Loop does</string>
+    <string name="habit_page_strength_description">Strength over the last 13 weeks, from %1$d%% to %2$d%% today</string>
+    <string name="habit_page_calendar_title">The last 13 weeks</string>
+    <string name="habit_page_calendar_description">The last 13 weeks, day by day. Done: %1$d. Missed: %2$d.</string>
+    <string name="habit_page_legend_done">Done</string>
+    <string name="habit_page_legend_missed">Missed</string>
+    <string name="habit_page_legend_rest">Not due or skipped</string>
+    <string name="habit_page_weekdays_title">By weekday</string>
+    <string name="habit_page_slips_on">It slips most on %1$s.</string>
+    <string name="habit_page_no_slip">Kept on the days it was due. No day stands out.</string>
+    <string name="habit_page_numbers_title">All in all</string>
+    <string name="habit_page_times_done">Times done</string>
+    <plurals name="habit_page_last_days">
+        <item quantity="one">Done in the last %d day</item>
+        <item quantity="other">Done in the last %d days</item>
+    </plurals>
+    <string name="habit_page_minutes">Minutes it earned here</string>
+    <string name="habit_page_since">Tracked since</string>
+    <string name="habit_page_never">Not yet</string>
+
+    <!-- The Brain report -->
+    <string name="report_title">Brain report</string>
+    <string name="report_week">Week</string>
+    <string name="report_month">Month</string>
+    <string name="report_this_week">This week</string>
+    <string name="report_last_week">Last week</string>
+    <string name="report_week_of">Week of %1$s</string>
+    <string name="report_this_month">This month</string>
+    <string name="report_last_month">Last month</string>
+    <string name="report_previous_week">Previous week</string>
+    <string name="report_next_week">Next week</string>
+    <string name="report_previous_month">Previous month</string>
+    <string name="report_next_month">Next month</string>
+    <string name="report_musts_kept">musts kept</string>
+    <string name="report_musts_kept_rate">musts kept, %1$d%%</string>
+    <string name="report_habits_done">habits done</string>
+    <plurals name="report_habits_done_bonus">
+        <item quantity="one">habits done, %d bonus</item>
+        <item quantity="other">habits done, %d bonus</item>
+    </plurals>
+    <string name="report_strength_up">strength, up %1$d</string>
+    <string name="report_strength_down">strength, down %1$d</string>
+    <string name="report_xp">XP earned</string>
+    <string name="report_game">The game</string>
+    <string name="report_perfect_days">Perfect days</string>
+    <string name="report_full_rows">Full rows</string>
+    <string name="report_time">Time</string>
+    <string name="report_time_subtitle">Time on the phone counts the days already over.</string>
+    <string name="report_earned">Earned for the time bank</string>
+    <string name="report_spent">Spent from the time bank</string>
+    <string name="report_blocked_time">In the blocked apps</string>
+    <string name="report_screen_time">Screen time, a day on average</string>
+    <string name="report_gate">The gate</string>
+    <string name="report_gates_shown">Times it opened</string>
+    <string name="report_gates_left">Times you walked away</string>
+    <string name="report_gates_unlocked">Apps unlocked</string>
+    <string name="report_journal_since">Counted from %1$s, when the journal began.</string>
+    <string name="report_stronger">Grew stronger</string>
+    <string name="report_weaker">Grew weaker</string>
+    <string name="report_strength_change">%1$d%% → %2$d%%</string>
+    <string name="brain_report_open">Open the Brain report</string>
+    <string name="habit_page_open">Open</string>
 </resources>

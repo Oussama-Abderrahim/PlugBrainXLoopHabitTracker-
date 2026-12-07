@@ -81,7 +81,7 @@ fun HabitsScreen(
   onToggle: (habitId: String, day: Long) -> Unit,
   onImportClick: () -> Unit,
   onAddClick: () -> Unit,
-  onEditClick: (habitId: String) -> Unit,
+  onOpenClick: (habitId: String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Scaffold(
@@ -125,7 +125,7 @@ fun HabitsScreen(
       ) {
         item { DaysHeader(days = state.days) }
         items(state.rows, key = { it.id }) { row ->
-          HabitRowItem(row = row, days = state.days, onToggle = onToggle, onEdit = { onEditClick(row.id) })
+          HabitRowItem(row = row, days = state.days, onToggle = onToggle, onOpen = { onOpenClick(row.id) })
         }
       }
     }
@@ -164,7 +164,7 @@ private fun HabitRowItem(
   row: HabitRow,
   days: List<Long>,
   onToggle: (habitId: String, day: Long) -> Unit,
-  onEdit: () -> Unit,
+  onOpen: () -> Unit,
 ) {
   val color = loopColor(row.color) ?: MaterialTheme.colorScheme.primary
   Surface(
@@ -194,7 +194,7 @@ private fun HabitRowItem(
         modifier = Modifier
           .weight(1f)
           .fillMaxHeight()
-          .clickable(onClickLabel = stringResource(R.string.habits_edit), onClick = onEdit)
+          .clickable(onClickLabel = stringResource(R.string.habit_page_open), onClick = onOpen)
           .padding(horizontal = 12.dp, vertical = 6.dp),
       ) {
         Text(
@@ -381,7 +381,7 @@ private fun HabitsScreenPreview() {
       onToggle = { _, _ -> },
       onImportClick = {},
       onAddClick = {},
-      onEditClick = {},
+      onOpenClick = {},
     )
   }
 }
@@ -390,6 +390,6 @@ private fun HabitsScreenPreview() {
 @Composable
 private fun HabitsScreenEmptyPreview() {
   PlugBrainTheme(dynamicColor = false) {
-    HabitsScreen(state = HabitsState(emptyList(), emptyList()), onToggle = { _, _ -> }, onImportClick = {}, onAddClick = {}, onEditClick = {})
+    HabitsScreen(state = HabitsState(emptyList(), emptyList()), onToggle = { _, _ -> }, onImportClick = {}, onAddClick = {}, onOpenClick = {})
   }
 }
