@@ -24,3 +24,7 @@ fun Clock.startOfDay(millis: Long): Long = dayStartMillis(millis, dayStart(milli
 
 /** When the day after [millis]'s starts. */
 fun Clock.startOfNextDay(millis: Long): Long = nextDayStartMillis(millis, dayStart(millis))
+
+/** When the epoch [day] started, with the day start in effect now. */
+fun Clock.startOfEpochDay(day: Long, zone: ZoneId = ZoneId.systemDefault()): Long =
+  LocalDate.ofEpochDay(day).atTime(dayStart(now())).atZone(zone).toInstant().toEpochMilli()

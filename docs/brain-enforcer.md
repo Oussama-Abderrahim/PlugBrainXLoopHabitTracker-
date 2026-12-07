@@ -172,6 +172,28 @@ after an unlock (its sheet just gave the minutes), and the 5/1 minute warnings c
 the unlocked minutes. The background check wakes at the next warning, not only at the gate. The
 defaults are `UsageWarnings` in `:blocking`, ready for a settings screen.
 
+### The day journal, the export and the daily backup
+
+Everything that happens is appended to `journal.csv` in the app's files, one line each, so stats
+can be worked out later from what happened rather than from where things ended up: every tick,
+untick and other mark (with its day, the minutes it moved and where it was made: Today, a widget,
+the Habits tab, the gate), each gate (shown, the habit asked, how long the counter took, unlocked
+with a habit, math or banked minutes, or walked away from), every minute deposited, taken back or
+spent, the heads-ups, and every settings change and habit edit. Columns: `time` (local, with its
+UTC offset), `day` (the app's day), `event`, `habit`, `app`, `value`, `source`, `detail`. The events
+and what their value means are `JournalEvent` in `:habits`.
+
+Once a day ends, `DayClose` adds that day's numbers from Android's usage events: each app's
+foreground time and opens, the screen's time on, how often it turned on and was unlocked, and the
+time bank and gate difficulty the day ended with. Android keeps those events for about a week, so
+the first run filled in the days it still had. It runs the first time the blocking service sees a
+window on a new day, and when the app starts.
+
+**Limits tab → Your data**: *Export now* writes a zip (`journal.csv`, `habits.csv`,
+`checkmarks.csv`, `settings.csv`, `apps.csv` with app names, the `tracker.csv` save file, and a
+README explaining them). *Daily backup* writes the same zip to a folder picked once, replaced every
+day, so the data outlives an uninstall.
+
 ### How a block plays out
 
 1. A blocked app reaches its allowance for today, so `MathLockService` opens `ChallengeActivity` for

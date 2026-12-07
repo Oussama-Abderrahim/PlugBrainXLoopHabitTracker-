@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import app.plugbrain.android.blocking.DifficultyDecay
 import app.plugbrain.android.challenges.Challenge
 import app.plugbrain.android.datastore.decrementProgressiveDifficulty
+import app.plugbrain.android.datastore.getProgressiveDifficulty
 import app.plugbrain.android.datastore.getTimestamps
 import app.plugbrain.android.datastore.getUserSettings
 import app.plugbrain.android.datastore.incrementProgressiveDifficulty
@@ -16,6 +17,7 @@ import app.plugbrain.android.habits.HabitChallenge
 import app.plugbrain.android.habits.TaskProgress
 import app.plugbrain.android.repository.ChallengeSource
 import app.plugbrain.android.repository.TimeBankAccess
+import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.util.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,7 +35,10 @@ class ArithChallengeViewModel(
   private val challengeSource: ChallengeSource,
   private val clock: Clock,
   private val timeBank: TimeBankAccess,
+  journal: Journal = Journal.None,
 ) : ViewModel() {
+  private val gateJournal = GateJournal(journal, clock)
+
   private val _challenge: MutableStateFlow<Challenge?> = MutableStateFlow(null)
   val challenge: StateFlow<Challenge?> = _challenge
 
@@ -72,6 +77,7 @@ class ArithChallengeViewModel(
     gatedApp = packageName
     viewModelScope.launch {
       decreaseDifficulty()
+      gateJournal.opened(packageName, dataStore.getProgressiveDifficulty().first())
       show(challengeSource.nextChallenge())
     }
   }
@@ -86,14 +92,15 @@ class ArithChallengeViewModel(
   /** Switches to another habit, keeping the one on screen's progress for later. */
   fun anotherHabit() {
     alternative.value?.let { next ->
-      viewModelScope.launch { show(next) }
+      viewModelScope.launch { show(next, isSwitch = true) }
     }
   }
 
-  private suspend fun show(challenge: Challenge) {
+  private suspend fun show(challenge: Challenge, isSwitch: Boolean = false) {
     reward = null
     _habitProgress.value = (challenge as? HabitChallenge)?.startProgress()
     _challenge.value = challenge
+    (challenge as? HabitChallenge)?.let { gateJournal.asked(it.habit, isSwitch) }
     alternative.value = challengeSource.anotherChallenge(challenge)
   }
 
@@ -107,19 +114,21 @@ class ArithChallengeViewModel(
     if (challenge == null || current == null) return
     val next = current.step()
     if (next != current) {
+      gateJournal.stepped()
       _habitProgress.value = next
       viewModelScope.launch { challengeSource.saveProgress(challenge, next) }
-      if (next.isComplete) bankReward()
+      if (next.isComplete) onSolved()
     }
   }
 
-  /** Banks the reward of a math challenge answered right; a habit banks its own on its last step. */
-  fun onSolved() = bankReward()
-
-  private fun bankReward() {
+  /** Banks the reward of the challenge on screen, once: a math one answered right, or a habit's last step. */
+  fun onSolved() {
     if (reward != null) return
-    val minutes = rewardOf(_challenge.value)
-    reward = viewModelScope.launch { timeBank.deposit(minutes) }
+    val challenge = _challenge.value
+    reward = viewModelScope.launch {
+      timeBank.deposit(rewardOf(challenge))
+      if (challenge is HabitChallenge) gateJournal.counterDone(challenge.habit) else gateJournal.solvedMath()
+    }
   }
 
   suspend fun decreaseDifficulty() {
@@ -146,9 +155,10 @@ class ArithChallengeViewModel(
    */
   fun unblockApps(onUnblocked: () -> Unit = {}) {
     viewModelScope.launch {
-      bankReward()
+      onSolved()
       reward?.join()
       gatedApp?.let { timeBank.spendOn(it, rewardOf(_challenge.value)) }
+      gateJournal.unlocked(rewardOf(_challenge.value), if (_challenge.value is HabitChallenge) "habit" else "math")
       dataStore.saveUnblock(clock.now())
       dataStore.incrementProgressiveDifficulty(challengeSource.maxDifficulty())
       onUnblocked()
@@ -161,8 +171,17 @@ class ArithChallengeViewModel(
     viewModelScope.launch {
       if (timeBank.spendOn(app, minutes)) {
         dataStore.saveUnblock(clock.now())
+        gateJournal.unlocked(minutes, "bank")
         onUnblocked()
       }
+    }
+  }
+
+  /** Leave App: written down as walking away from the gate, then calls [onLeft]. */
+  fun leave(onLeft: () -> Unit) {
+    viewModelScope.launch {
+      gateJournal.left()
+      onLeft()
     }
   }
 

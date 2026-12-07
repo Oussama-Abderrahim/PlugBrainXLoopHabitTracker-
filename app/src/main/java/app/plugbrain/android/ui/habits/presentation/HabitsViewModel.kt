@@ -4,11 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.TimeWindow
+import app.plugbrain.android.habits.journal.JournalEvent
+import app.plugbrain.android.habits.journal.JournalSource
 import app.plugbrain.android.habits.tracker.LoopCsvExport
 import app.plugbrain.android.habits.tracker.Tracker
 import app.plugbrain.android.habits.tracker.mergedWith
 import app.plugbrain.android.repository.HabitTicks
 import app.plugbrain.android.repository.TrackerRepository
+import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.ui.today.presentation.TodayHabits
 import app.plugbrain.android.ui.today.presentation.todayHabits
 import app.plugbrain.android.util.Clock
@@ -76,6 +79,7 @@ class HabitsViewModel(
   private val repository: TrackerRepository,
   private val clock: Clock,
   private val io: CoroutineDispatcher = Dispatchers.IO,
+  private val journal: Journal = Journal.None,
 ) : ViewModel() {
   val state: StateFlow<HabitsState?> = repository.tracker
     .map { habitsState(it, clock.today()) }
@@ -88,12 +92,12 @@ class HabitsViewModel(
 
   /** A tap on one day of a habit, as in Loop: unknown, then done, then not done. A gate habit done today earns its reward. */
   fun toggle(habitId: String, day: Long) {
-    viewModelScope.launch { ticks.toggle(habitId, day) }
+    viewModelScope.launch { ticks.toggle(habitId, day, JournalSource.HABITS) }
   }
 
   /** A tap on a habit's tile on the Today screen: done today, or not done once it was. */
   fun flipToday(habitId: String) {
-    viewModelScope.launch { ticks.flip(habitId, clock.today()) }
+    viewModelScope.launch { ticks.flip(habitId, clock.today(), JournalSource.TODAY) }
   }
 
   /**
@@ -112,7 +116,10 @@ class HabitsViewModel(
         Timber.w(e, "Not a Loop export")
         null
       }
-      imported?.let { loop -> repository.update { it.mergedWith(loop) } }
+      imported?.let { loop ->
+        repository.update { it.mergedWith(loop) }
+        journal.log(JournalEvent.HABITS_IMPORTED, value = loop.activeHabits.size.toLong(), source = JournalSource.HABITS)
+      }
       onResult(imported?.activeHabits?.size)
     }
   }

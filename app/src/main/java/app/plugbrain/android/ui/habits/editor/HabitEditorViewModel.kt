@@ -2,10 +2,14 @@ package app.plugbrain.android.ui.habits.editor
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.plugbrain.android.habits.journal.JournalEvent
+import app.plugbrain.android.habits.journal.JournalSource
 import app.plugbrain.android.habits.loop.LoopHabit
+import app.plugbrain.android.habits.tracker.TrackerTables
 import app.plugbrain.android.habits.tracker.withHabit
 import app.plugbrain.android.habits.tracker.withoutHabit
 import app.plugbrain.android.repository.TrackerRepository
+import app.plugbrain.android.stats.Journal
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,6 +19,7 @@ import kotlinx.coroutines.launch
 class HabitEditorViewModel(
   private val tracker: TrackerRepository,
   private val newId: () -> String = { LoopHabit.APP_ID_PREFIX + UUID.randomUUID() },
+  private val journal: Journal = Journal.None,
 ) : ViewModel() {
   private val _form = MutableStateFlow<HabitForm?>(null)
 
@@ -50,12 +55,18 @@ class HabitEditorViewModel(
       return
     }
     viewModelScope.launch {
+      var saved: LoopHabit? = null
       tracker.update { checks ->
         val name = form.name.trim()
         val tag = form.tag.trim()
         val habit = form.id?.let(checks::habit)?.copy(name = name, color = form.color, category = tag)
           ?: LoopHabit(name = name, type = LoopHabit.Type.YES_NO, color = form.color, category = tag, id = newId())
+        saved = habit
         checks.withHabit(habit, form.setup())
+      }
+      saved?.let { habit ->
+        val event = if (form.id == null) JournalEvent.HABIT_CREATED else JournalEvent.HABIT_EDITED
+        journal.log(event, habit = habit.id, source = JournalSource.EDITOR, detail = "${habit.name}: ${TrackerTables.describe(form.setup(), habit.category)}")
       }
       onSaved()
     }
@@ -66,6 +77,7 @@ class HabitEditorViewModel(
     val id = _form.value?.id ?: return
     viewModelScope.launch {
       tracker.update { it.withoutHabit(id) }
+      journal.log(JournalEvent.HABIT_DELETED, habit = id, source = JournalSource.EDITOR)
       onDeleted()
     }
   }

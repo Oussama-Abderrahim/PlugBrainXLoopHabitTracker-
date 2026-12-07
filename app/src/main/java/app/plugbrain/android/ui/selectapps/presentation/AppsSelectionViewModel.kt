@@ -10,6 +10,8 @@ import app.plugbrain.android.appsusage.model.InstalledApp
 import app.plugbrain.android.datastore.addDistractiveApp
 import app.plugbrain.android.datastore.getUserSettings
 import app.plugbrain.android.datastore.removeDistractiveApp
+import app.plugbrain.android.habits.journal.JournalEvent
+import app.plugbrain.android.stats.Journal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -31,6 +33,7 @@ class AppsSelectionViewModel(
   installedAppsRepository: InstalledAppsRepository,
   private val appsUsageStats: AppsUsageStats,
   private val dataStore: DataStore<Preferences>,
+  private val journal: Journal = Journal.None,
 ) : ViewModel() {
 
   private val _searchQuery = MutableStateFlow("")
@@ -94,12 +97,14 @@ class AppsSelectionViewModel(
   fun blockApp(packageName: String) {
     viewModelScope.launch {
       dataStore.addDistractiveApp(packageName)
+      journal.log(JournalEvent.APP_BLOCKED, app = packageName)
     }
   }
 
   fun unblockApp(packageName: String) {
     viewModelScope.launch {
       dataStore.removeDistractiveApp(packageName)
+      journal.log(JournalEvent.APP_UNBLOCKED, app = packageName)
     }
   }
 }

@@ -1,9 +1,13 @@
 package app.plugbrain.android.testing
 
 import app.plugbrain.android.appsusage.AppsUsageStats
+import app.plugbrain.android.appsusage.DayUsage
 import app.plugbrain.android.challenges.Challenge
 import app.plugbrain.android.challenges.factory.ChallengeFactory
+import app.plugbrain.android.habits.journal.JournalEntry
+import app.plugbrain.android.habits.journal.JournalEvent
 import app.plugbrain.android.repository.TimeBankAccess
+import app.plugbrain.android.stats.Journal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.concurrent.CopyOnWriteArrayList
@@ -44,6 +48,14 @@ class RecordingAppsUsageStats(
         return usageByPackage.filterKeys { it in filterPackages }
     }
 
+    /** The use of each day, by when it starts; days missing from it are empty. */
+    var days: Map<Long, DayUsage> = emptyMap()
+
+    override fun dayUsage(
+        startTime: Long,
+        endTime: Long,
+    ): DayUsage = days[startTime] ?: DayUsage()
+
     data class Query(
         val startTime: Long,
         val endTime: Long,
@@ -80,5 +92,24 @@ class FakeTimeBank(minutes: Int = 0) : TimeBankAccess {
         balance.value -= minutes
         spent += packageName to minutes
         return true
+    }
+}
+
+/** Keeps what's written down, to check what the journal gets; times and days are 0. */
+class RecordingJournal : Journal {
+    val entries: MutableList<JournalEntry> = CopyOnWriteArrayList()
+
+    val events: List<String> get() = entries.map { it.event }
+
+    override suspend fun log(
+        event: JournalEvent,
+        habit: String,
+        app: String,
+        value: Long?,
+        source: String,
+        detail: String,
+        day: Long?,
+    ) {
+        entries += JournalEntry(0, day ?: 0, event.code, habit, app, value, source, detail)
     }
 }

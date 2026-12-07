@@ -12,9 +12,12 @@ import app.plugbrain.android.habits.Habit
 import app.plugbrain.android.habits.HabitChallenge
 import app.plugbrain.android.habits.HabitPicker
 import app.plugbrain.android.habits.TaskProgress
+import app.plugbrain.android.habits.journal.JournalEvent
+import app.plugbrain.android.habits.journal.JournalSource
 import app.plugbrain.android.habits.maxLevel
 import app.plugbrain.android.habits.timeOfDay
 import app.plugbrain.android.habits.tracker.Checkmark
+import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.util.Clock
 import app.plugbrain.android.util.today
 import kotlinx.coroutines.flow.first
@@ -34,6 +37,7 @@ class HabitChallengeRepository(
   private val clock: Clock,
   private val picker: HabitPicker = HabitPicker(),
   private val tracker: TrackerRepository? = null,
+  private val journal: Journal = Journal.None,
 ) : ChallengeSource {
   override suspend fun nextChallenge(): Challenge {
     val habits = habitRepository.gateHabits()
@@ -62,7 +66,7 @@ class HabitChallengeRepository(
     val today = today()
     val doneToday = challenge.doneTodayWith(progress)
     dataStore.setHabitProgress(challenge.habit.id, today, doneToday)
-    if (doneToday >= challenge.habit.task.target) tick(challenge.habit.id, today)
+    if (doneToday >= challenge.habit.task.target) tick(challenge.habit, today)
   }
 
   // A habit done in the tracker today is done for the gate too.
@@ -73,11 +77,15 @@ class HabitChallengeRepository(
   }
 
   // Only habits the tracker knows, from the Loop import, and not already marked done today.
-  private suspend fun tick(habitId: String, today: Long) {
+  // The gate banks the reward itself, once the habit is done.
+  private suspend fun tick(habit: Habit, today: Long) {
+    var ticked = false
     tracker?.update { checks ->
-      val known = checks.habit(habitId) != null
-      if (known && !Checkmark.isYes(checks.value(habitId, today))) checks.withValue(habitId, today, Checkmark.YES_MANUAL) else checks
+      val known = checks.habit(habit.id) != null
+      ticked = known && !Checkmark.isYes(checks.value(habit.id, today))
+      if (ticked) checks.withValue(habit.id, today, Checkmark.YES_MANUAL) else checks
     }
+    if (ticked) journal.log(JournalEvent.TICK, habit = habit.id, value = habit.rewardMinutes.toLong(), source = JournalSource.GATE, day = today)
   }
 
   private fun today(): Long = clock.today()

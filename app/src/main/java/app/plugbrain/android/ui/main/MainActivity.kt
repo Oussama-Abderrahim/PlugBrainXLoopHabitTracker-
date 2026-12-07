@@ -24,6 +24,10 @@ import app.plugbrain.android.ui.about.AboutLink
 import app.plugbrain.android.ui.about.AboutSheet
 import app.plugbrain.android.ui.applimits.AppLimitSheet
 import app.plugbrain.android.ui.challenges.ChallengeActivity
+import app.plugbrain.android.ui.data.DataSheet
+import app.plugbrain.android.ui.data.DataState
+import app.plugbrain.android.ui.data.DataViewModel
+import app.plugbrain.android.ui.data.dataSummaryText
 import app.plugbrain.android.ui.daystart.DayStartSheet
 import app.plugbrain.android.ui.habits.HabitsScreen
 import app.plugbrain.android.ui.habits.editor.HabitEditorActivity
@@ -53,13 +57,17 @@ import timber.log.Timber
 class MainActivity : ComponentActivity() {
   private val mainScreenViewModel: MainScreenViewModel by viewModel()
   private val habitsViewModel: HabitsViewModel by viewModel()
+  private val dataViewModel: DataViewModel by viewModel()
 
   // Set once we know onboarding is done; until then nothing is shown or refreshed.
   private var isReady = false
 
   override fun onResume() {
     super.onResume()
-    if (isReady) mainScreenViewModel.refresh()
+    if (isReady) {
+      mainScreenViewModel.refresh()
+      dataViewModel.refresh()
+    }
   }
 
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,6 +91,7 @@ class MainActivity : ComponentActivity() {
       }
     }
     mainScreenViewModel.refresh()
+    dataViewModel.refresh()
   }
 
   /** Three tabs: today's habits and cards, the habit tracker from Loop, and the limits. */
@@ -173,6 +182,8 @@ class MainActivity : ComponentActivity() {
     var isEditingMinDifficulty by rememberSaveable { mutableStateOf(false) }
     var isEditingDayStart by rememberSaveable { mutableStateOf(false) }
     var isShowingAbout by rememberSaveable { mutableStateOf(false) }
+    var isShowingData by rememberSaveable { mutableStateOf(false) }
+    val data by dataViewModel.state.collectAsState()
     MainScreen(
       state = state,
       onAppsClick = { navigateTo(AppsSelectionActivity::class.java) },
@@ -186,7 +197,11 @@ class MainActivity : ComponentActivity() {
       onTurnBackOn = onTurnBackOn,
       onAboutClick = { isShowingAbout = true },
       onDayStartClick = { isEditingDayStart = true },
+      dataSummary = dataSummaryText(data),
+      onDataClick = { isShowingData = true },
     )
+
+    if (isShowingData) DataSheet(data ?: DataState(), onDismiss = { isShowingData = false })
 
     val dayStart = state?.let { it.nextDayStart ?: it.dayStart }
     if (isEditingDayStart && dayStart != null) {
@@ -234,6 +249,36 @@ class MainActivity : ComponentActivity() {
         onDismiss = { isEditingMinDifficulty = false },
       )
     }
+  }
+
+  /** The journal, its export and the daily backup, with the system's file and folder pickers. */
+  @OptIn(ExperimentalMaterial3Api::class)
+  @Composable
+  private fun DataSheet(state: DataState, onDismiss: () -> Unit) {
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ZIP_TYPES.first())) { uri ->
+      if (uri != null) {
+        dataViewModel.export(
+          open = { contentResolver.openOutputStream(uri) ?: throw IOException("Can't open $uri") },
+          onDone = { showToast(if (it) R.string.data_exported else R.string.data_export_failed) },
+        )
+      }
+    }
+    val folderLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+      if (uri != null) {
+        dataViewModel.chooseBackupFolder(uri) { showToast(if (it) R.string.data_backup_written else R.string.data_backup_failed) }
+      }
+    }
+    DataSheet(
+      state = state,
+      onExport = { exportLauncher.launch(dataViewModel.exportName()) },
+      onChooseFolder = { folderLauncher.launch(null) },
+      onTurnOffBackup = dataViewModel::turnOffBackup,
+      onDismiss = onDismiss,
+    )
+  }
+
+  private fun showToast(message: Int) {
+    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
   }
 
   private fun navigateTo(activity: Class<*>) {

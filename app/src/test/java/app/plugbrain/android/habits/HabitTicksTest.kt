@@ -9,6 +9,7 @@ import app.plugbrain.android.repository.HabitRepository
 import app.plugbrain.android.repository.HabitTicks
 import app.plugbrain.android.repository.TrackerRepository
 import app.plugbrain.android.testing.FakeTimeBank
+import app.plugbrain.android.testing.RecordingJournal
 import app.plugbrain.android.testing.ViewModelTestRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -28,7 +29,8 @@ class HabitTicksTest {
     private val today = epochDay(NOW)
     private val bank = FakeTimeBank()
     private val tracker by lazy { TrackerRepository(File(rule.root, "tracker.csv")) }
-    private val ticks by lazy { HabitTicks(tracker, HabitRepository { listOf(istighfar) }, rule.dataStore, bank, { NOW }) }
+    private val journal = RecordingJournal()
+    private val ticks by lazy { HabitTicks(tracker, HabitRepository { listOf(istighfar) }, rule.dataStore, bank, { NOW }, journal) }
 
     private val istighfarInLoop = LoopHabit(name = "📿 أستغفر الله العظيم", type = LoopHabit.Type.YES_NO)
     private val dhuhr = LoopHabit(name = "الظهر", type = LoopHabit.Type.YES_NO)
@@ -46,7 +48,7 @@ class HabitTicksTest {
         runBlocking {
             tracker.update { Tracker(listOf(istighfarInLoop)) }
 
-            ticks.toggle(istighfar.id, today)
+            ticks.toggle(istighfar.id, today, "test")
 
             assertEquals(Checkmark.YES_MANUAL, tracker.current().value(istighfar.id, today))
             assertEquals(listOf(15), bank.deposits)
@@ -60,7 +62,7 @@ class HabitTicksTest {
             bank.deposit(15)
             rule.dataStore.setHabitProgress(istighfar.id, today, 100)
 
-            ticks.toggle(istighfar.id, today)
+            ticks.toggle(istighfar.id, today, "test")
 
             assertEquals(Checkmark.NO, tracker.current().value(istighfar.id, today))
             assertEquals(listOf(15), bank.takenBack)
@@ -74,8 +76,8 @@ class HabitTicksTest {
         runBlocking {
             tracker.update { Tracker(listOf(istighfarInLoop, dhuhr)) }
 
-            ticks.toggle(istighfar.id, today - 1)
-            ticks.toggle(dhuhr.id, today)
+            ticks.toggle(istighfar.id, today - 1, "test")
+            ticks.toggle(dhuhr.id, today, "test")
 
             assertEquals(Checkmark.YES_MANUAL, tracker.current().value(istighfar.id, today - 1))
             assertEquals(Checkmark.YES_MANUAL, tracker.current().value(dhuhr.id, today))
@@ -92,7 +94,7 @@ class HabitTicksTest {
             val ticks = HabitTicks(tracker, HabitRepository { listOf(timed) }, rule.dataStore, bank, { NOW })
             tracker.update { Tracker(listOf(dhuhr)) }
 
-            ticks.toggle(dhuhr.id, today)
+            ticks.toggle(dhuhr.id, today, "test")
 
             assertEquals(Checkmark.YES_MANUAL, tracker.current().value(dhuhr.id, today))
             assertEquals(listOf(5), bank.deposits)
@@ -103,10 +105,10 @@ class HabitTicksTest {
     fun `unticking a mistake takes the whole reward back, even once it was spent`() {
         runBlocking {
             tracker.update { Tracker(listOf(istighfarInLoop)) }
-            ticks.toggle(istighfar.id, today)
+            ticks.toggle(istighfar.id, today, "test")
             assertTrue(bank.spendOn("com.example.video", 10))
 
-            ticks.flip(istighfar.id, today)
+            ticks.flip(istighfar.id, today, "test")
 
             assertEquals(Checkmark.NO, tracker.current().value(istighfar.id, today))
             assertEquals(listOf(15), bank.takenBack)
@@ -119,9 +121,9 @@ class HabitTicksTest {
         runBlocking {
             tracker.update { Tracker(listOf(istighfarInLoop)).withValue(istighfar.id, today, Checkmark.NO) }
 
-            ticks.flip(istighfar.id, today)
+            ticks.flip(istighfar.id, today, "test")
             assertEquals(Checkmark.YES_MANUAL, tracker.current().value(istighfar.id, today))
-            ticks.flip(istighfar.id, today)
+            ticks.flip(istighfar.id, today, "test")
 
             assertEquals(Checkmark.NO, tracker.current().value(istighfar.id, today))
             assertEquals(listOf(15), bank.deposits)
@@ -134,11 +136,29 @@ class HabitTicksTest {
         runBlocking {
             tracker.update { Tracker(listOf(istighfarInLoop)).withValue(istighfar.id, today, Checkmark.NO) }
 
-            ticks.toggle(istighfar.id, today)
+            ticks.toggle(istighfar.id, today, "test")
 
             assertEquals(null, tracker.current().value(istighfar.id, today))
             assertEquals(emptyList<Int>(), bank.deposits)
             assertEquals(emptyList<Int>(), bank.takenBack)
+        }
+    }
+
+    @Test
+    fun `every tick, untick and other mark is written down with its day, minutes and source`() {
+        runBlocking {
+            tracker.update { Tracker(listOf(istighfarInLoop)) }
+
+            ticks.toggle(istighfar.id, today, "habits")
+            ticks.toggle(istighfar.id, today, "habits")
+            ticks.toggle(istighfar.id, today, "habits")
+            ticks.flip(istighfar.id, today - 1, "widget")
+
+            assertEquals(listOf("tick", "untick", "mark", "tick"), journal.events)
+            assertEquals(listOf(15L, 15L, 0L, 0L), journal.entries.map { it.value })
+            assertEquals("cleared", journal.entries[2].detail)
+            assertEquals(today - 1, journal.entries[3].day)
+            assertEquals("widget", journal.entries[3].source)
         }
     }
 }

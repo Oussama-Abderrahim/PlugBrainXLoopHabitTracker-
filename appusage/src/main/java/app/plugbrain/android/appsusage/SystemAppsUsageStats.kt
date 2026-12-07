@@ -47,6 +47,20 @@ class SystemAppsUsageStats(
       .filterKeys { it in filterPackages }
   }
 
+  override fun dayUsage(startTime: Long, endTime: Long): DayUsage {
+    val usageStatsManager = context.getSystemService(USAGE_STATS_SERVICE) as UsageStatsManager
+    val events = usageStatsManager.queryEvents(startTime, endTime)
+    val event = UsageEvents.Event()
+    val appEvents = mutableListOf<AppEvent>()
+    val deviceEvents = mutableListOf<DeviceEvent>()
+    while (events.hasNextEvent()) {
+      events.getNextEvent(event)
+      appEventType(event.eventType)?.let { appEvents += AppEvent(event.packageName.orEmpty(), event.className.orEmpty(), it, event.timeStamp) }
+      deviceEventType(event.eventType)?.let { deviceEvents += DeviceEvent(it, event.timeStamp) }
+    }
+    return DayUsageCalculator.compute(appEvents, deviceEvents, startTime, endTime)
+  }
+
   // Events of every package are kept: another app coming to the foreground ends the session of
   // the previous one, even when Android did not report its pause.
   private fun UsageEvents.toAppEvents(): List<AppEvent> {
@@ -68,5 +82,13 @@ internal fun appEventType(usageEventType: Int): EventType? = when (usageEventTyp
   UsageEvents.Event.ACTIVITY_PAUSED -> EventType.APP_PAUSED
   UsageEvents.Event.ACTIVITY_STOPPED -> EventType.APP_STOPPED
   in SCREEN_OFF_EVENTS -> EventType.SCREEN_OFF
+  else -> null
+}
+
+/** What an Android usage event type means for the screen and the lock; null for the others. */
+internal fun deviceEventType(usageEventType: Int): DeviceEventType? = when (usageEventType) {
+  UsageEvents.Event.SCREEN_INTERACTIVE -> DeviceEventType.SCREEN_ON
+  UsageEvents.Event.SCREEN_NON_INTERACTIVE -> DeviceEventType.SCREEN_OFF
+  UsageEvents.Event.KEYGUARD_HIDDEN -> DeviceEventType.UNLOCKED
   else -> null
 }

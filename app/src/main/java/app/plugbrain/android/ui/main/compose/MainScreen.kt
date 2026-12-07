@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Android
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -65,6 +66,8 @@ fun MainScreen(
   onBackgroundPopupsClick: () -> Unit = {},
   onEarnTimeClick: () -> Unit = {},
   onDayStartClick: () -> Unit = {},
+  dataSummary: String? = null,
+  onDataClick: () -> Unit = {},
 ) {
   Scaffold(
     modifier = modifier.fillMaxSize(),
@@ -114,6 +117,8 @@ fun MainScreen(
           onAppsClick = onAppsClick,
           onMinDifficultyClick = onMinDifficultyClick,
           onDayStartClick = onDayStartClick,
+          dataSummary = dataSummary,
+          onDataClick = onDataClick,
         )
       }
     }
@@ -152,6 +157,8 @@ private fun SetupSection(
   onAppsClick: () -> Unit,
   onMinDifficultyClick: () -> Unit,
   onDayStartClick: () -> Unit,
+  dataSummary: String?,
+  onDataClick: () -> Unit,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     SectionTitle(stringResource(R.string.dashboard_your_setup))
@@ -191,6 +198,12 @@ private fun SetupSection(
       description = dayStartText(state.dayStart, state.nextDayStart),
       icon = Icons.Rounded.WbTwilight,
       onClick = onDayStartClick,
+    )
+    PlugNavigationListItem(
+      title = stringResource(R.string.data_title),
+      description = dataSummary ?: stringResource(R.string.data_none_yet),
+      icon = Icons.Rounded.Insights,
+      onClick = onDataClick,
     )
   }
 }

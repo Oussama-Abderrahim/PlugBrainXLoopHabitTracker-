@@ -156,6 +156,26 @@
     <string name="app_limit_from_tomorrow">%s from tomorrow</string>
     <string name="day_start_title">New day starts at</string>
     <string name="day_start_description">App limits, the time bank and today\'s habits start over at this time. A habit ticked after midnight but before it counts for the day before. A new time applies from tomorrow.</string>
+    <!-- Your data: the journal, the export and the daily backup -->
+    <string name="data_title">Your data</string>
+    <string name="data_export">Export now</string>
+    <string name="data_journal">Since %1$s, Brain Enforcer writes down every tick, gate and minute spent, and each day\'s screen time, for stats later.</string>
+    <string name="data_journal_empty">Brain Enforcer writes down every tick, gate and minute spent, and each day\'s screen time, for stats later. Nothing yet.</string>
+    <plurals name="data_entries">
+        <item quantity="one">%d entry so far.</item>
+        <item quantity="other">%d entries so far.</item>
+    </plurals>
+    <string name="data_backup_title">Daily backup</string>
+    <string name="data_backup_off">Off. Pick a folder to keep a copy outside the app, written every day.</string>
+    <string name="data_backup_last">%1$s, last written %2$s</string>
+    <string name="data_backup_turn_off">Turn off the daily backup</string>
+    <string name="data_since">Since %1$s</string>
+    <string name="data_since_backed_up">%1$s, backed up daily</string>
+    <string name="data_none_yet">Nothing written down yet</string>
+    <string name="data_exported">Exported</string>
+    <string name="data_export_failed">Couldn\'t write the export</string>
+    <string name="data_backup_written">Backup written there, and every day from now on</string>
+    <string name="data_backup_failed">Couldn\'t write to that folder</string>
     <string name="day_start_from_tomorrow">%1$s, %2$s from tomorrow</string>
     <string name="app_limit_none">A habit from the first open</string>
     <plurals name="app_limit_minutes_a_day">

@@ -23,9 +23,11 @@ import app.plugbrain.android.datastore.hasSavedSetup
 import app.plugbrain.android.datastore.setAppLimit
 import app.plugbrain.android.datastore.setDayStart
 import app.plugbrain.android.datastore.setSelectedMinimalDifficulty
+import app.plugbrain.android.habits.journal.JournalEvent
 import app.plugbrain.android.repository.ChallengeSource
 import app.plugbrain.android.repository.PermissionsRepository
 import app.plugbrain.android.repository.model.PermissionsState
+import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.util.Clock
 import app.plugbrain.android.util.dayOf
 import app.plugbrain.android.util.startOfDay
@@ -59,6 +61,7 @@ class MainScreenViewModel(
   /** Where the gate's challenges come from, for the highest level; math's when null. */
   private val challengeSource: ChallengeSource? = null,
   private val clock: Clock = Clock.System,
+  private val journal: Journal = Journal.None,
 ) : ViewModel() {
   private val _mainScreenState: MutableStateFlow<MainScreenState?> = MutableStateFlow(null)
   val mainScreenState: StateFlow<MainScreenState?> = _mainScreenState
@@ -137,6 +140,7 @@ class MainScreenViewModel(
   fun updateAppLimit(packageName: String, limit: AppLimit) {
     viewModelScope.launch {
       dataStore.setAppLimit(packageName, limit, clock.today())
+      journal.log(JournalEvent.LIMIT_SET, app = packageName, value = limit.dailyLimitMinutes.toLong())
     }
   }
 
@@ -144,6 +148,7 @@ class MainScreenViewModel(
   fun updateDayStart(time: LocalTime) {
     viewModelScope.launch {
       dataStore.setDayStart(time, clock.today())
+      journal.log(JournalEvent.DAY_START_SET, detail = time.toString())
     }
   }
 
@@ -154,6 +159,7 @@ class MainScreenViewModel(
   fun updateMinDifficulty(level: Int) {
     viewModelScope.launch {
       dataStore.setSelectedMinimalDifficulty(level)
+      journal.log(JournalEvent.MIN_DIFFICULTY_SET, value = level.toLong())
     }
   }
 }

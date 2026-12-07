@@ -64,6 +64,8 @@ habits/      pure Kotlin, no Android
   loop/LoopHabit             a habit as Loop has it, with its stable id; LoopHabitsCsv reads Habits.csv
   tracker/Tracker            habits, check marks and setups; TrackerEdits adds, deletes, merges imports
   tracker/TrackerCodec       the save file (version 2: ids and setups); HabitScore is Loop's formula
+  tracker/TrackerTables      habits.csv and checkmarks.csv for the export
+  journal/                   JournalEvent (every event and its meaning), JournalEntry, JournalCodec
 blocking/    pure Kotlin
   AppLimit, LimitRules, Unlocks, TimeBank, DayLocked (a change applies from tomorrow)
   BlockingEngine, UsageWarnings / WarningTracker, DifficultyDecay
@@ -76,6 +78,8 @@ app/
                              HabitChallengeRepository (the gate), HabitTicks (ticks and rewards),
                              AppLimitsRepository (blocking state, TimeBankAccess)
   service/MathLockService    the accessibility service that blocks
+  stats/                     Journal (journal.csv), DayClose (a finished day's usage), DataExport (zip),
+                             BackupFolder (daily backup), DailyStats (runs both once a day)
   ui/today                   Today tab        ui/habits      Habits tab    ui/habits/editor  CRUD
   ui/main                    Limits tab and DashboardCards  ui/challenges  the gate, bank sheets
   ui/applimits, ui/daystart  settings sheets               widgets/       home-screen widgets

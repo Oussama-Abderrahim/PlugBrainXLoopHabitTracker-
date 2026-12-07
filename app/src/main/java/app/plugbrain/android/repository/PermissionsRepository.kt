@@ -47,6 +47,9 @@ class PermissionsRepository(private val context: Context) {
     }
   }
 
+  /** Whether the app may read usage stats, which the limits and the journal's screen time need. */
+  fun hasUsageAccess(): Boolean = isUsageStatsPermissionGranted()
+
   private fun isUsageStatsPermissionGranted(): Boolean {
     val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
     val mode = appOps.checkOpNoThrow(

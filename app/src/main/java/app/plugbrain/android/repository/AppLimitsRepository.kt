@@ -12,6 +12,8 @@ import app.plugbrain.android.datastore.getTimeBank
 import app.plugbrain.android.datastore.setAppUnlocks
 import app.plugbrain.android.datastore.takeBackFromTimeBank
 import app.plugbrain.android.datastore.withdrawFromTimeBank
+import app.plugbrain.android.habits.journal.JournalEvent
+import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.util.Clock
 import app.plugbrain.android.util.dayOf
 import app.plugbrain.android.util.startOfDay
@@ -44,6 +46,7 @@ class AppLimitsRepository(
   private val dataStore: DataStore<Preferences>,
   private val usageLimit: UsageLimit,
   private val clock: Clock,
+  private val journal: Journal = Journal.None,
 ) : TimeBankAccess {
   /** The blocking rules' state for [now], from the saved limits and unlocks. */
   fun blockingState(now: () -> Long = clock::now): Flow<BlockingState> =
@@ -57,10 +60,12 @@ class AppLimitsRepository(
 
   override suspend fun deposit(minutes: Int) {
     dataStore.depositToTimeBank(clock.today(), minutes)
+    journal.log(JournalEvent.BANK_DEPOSIT, value = minutes.toLong())
   }
 
   override suspend fun takeBack(minutes: Int) {
     dataStore.takeBackFromTimeBank(clock.today(), minutes)
+    journal.log(JournalEvent.BANK_TAKE_BACK, value = minutes.toLong())
   }
 
   override suspend fun spendOn(packageName: String, minutes: Int): Boolean {
@@ -71,6 +76,7 @@ class AppLimitsRepository(
     if (spent) {
       val used = usageLimit.usedMinutesToday(packageName, state, now)
       dataStore.setAppUnlocks(packageName, LimitRules.allocate(limit, state.unlocks[packageName], state.today, used, minutes))
+      journal.log(JournalEvent.BANK_SPENT, app = packageName, value = minutes.toLong())
     }
     return spent
   }

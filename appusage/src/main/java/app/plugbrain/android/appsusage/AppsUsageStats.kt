@@ -20,4 +20,7 @@ interface AppsUsageStats {
     endTime: Long,
     filterPackages: Set<String>,
   ): Map<String, Long>
+
+  /** The use of every app and of the screen between [startTime] and [endTime]; empty once Android no longer keeps it. */
+  fun dayUsage(startTime: Long, endTime: Long): DayUsage = DayUsage()
 }

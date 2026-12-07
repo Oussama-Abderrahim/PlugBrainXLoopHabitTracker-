@@ -14,9 +14,13 @@ import app.plugbrain.android.blocking.DayLocked
 import app.plugbrain.android.blocking.Decision
 import app.plugbrain.android.blocking.Unlocks
 import app.plugbrain.android.blocking.UsageLimit
+import app.plugbrain.android.blocking.Warning
 import app.plugbrain.android.datastore.getAppLimits
 import app.plugbrain.android.datastore.getAppUnlocks
 import app.plugbrain.android.datastore.setLastUsageTime
+import app.plugbrain.android.habits.journal.JournalEvent
+import app.plugbrain.android.stats.DailyStats
+import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.ui.calculator.CalculatorDialogActivity
 import app.plugbrain.android.ui.challenges.ChallengeActivity
 import app.plugbrain.android.util.Clock
@@ -56,6 +60,8 @@ class MathLockService : AccessibilityService() {
   private val dataStore: DataStore<Preferences> by inject()
   private val usageLimit: UsageLimit by inject()
   private val clock: Clock by inject()
+  private val journal: Journal by inject()
+  private val dailyStats: DailyStats by inject()
 
   // An error in background work is logged rather than left to crash the app, which stops the service.
   private val serviceScope = CoroutineScope(
@@ -150,6 +156,8 @@ class MathLockService : AccessibilityService() {
     if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
     val eventPackageName = event.packageName?.toString() ?: return
     Timber.tag(TAG).i("Event: $eventPackageName state changed")
+    // The first window change of a new day writes the day that ended into the journal.
+    dailyStats.runIfNewDay()
     safely("window change of $eventPackageName") {
       apply(engine.onWindowChanged(eventPackageName, blockingState(), clock.now()))
     }
@@ -162,7 +170,10 @@ class MathLockService : AccessibilityService() {
       Decision.CalculatorUsed -> showCalculatorDialog()
       is Decision.InUse -> {
         serviceScope.launch { dataStore.setLastUsageTime(decision.at) }
-        decision.warning?.let(warningToasts::show)
+        decision.warning?.let { warning ->
+          warningToasts.show(warning)
+          serviceScope.launch { journal.logWarning(warning) }
+        }
         scheduleAppUsageCheck(decision.checkAgainInMinutes)
       }
     }
@@ -249,4 +260,12 @@ private inline fun safely(what: String, block: () -> Unit) {
   } catch (e: Exception) {
     Timber.tag(TAG).e(e, "Blocking service error in %s", what)
   }
+}
+
+private suspend fun Journal.logWarning(warning: Warning) {
+  val (minutes, kind) = when (warning) {
+    is Warning.MinutesLeft -> warning.minutes to "left"
+    is Warning.MinutesUsed -> warning.minutes to "used"
+  }
+  log(JournalEvent.USAGE_WARNING, app = warning.packageName, value = minutes, detail = kind)
 }

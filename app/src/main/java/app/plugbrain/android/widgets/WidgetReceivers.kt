@@ -8,6 +8,7 @@ import android.content.Intent
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import app.plugbrain.android.datastore.removeWidgetHabits
+import app.plugbrain.android.habits.journal.JournalSource
 import app.plugbrain.android.repository.HabitTicks
 import app.plugbrain.android.util.Clock
 import app.plugbrain.android.util.today
@@ -52,7 +53,7 @@ class WidgetActionsReceiver :
     when (intent.action) {
       ACTION_FLIP -> intent.getStringExtra(EXTRA_HABIT_ID)?.let { habitId ->
         runAsync {
-          ticks.flip(habitId, clock.today())
+          ticks.flip(habitId, clock.today(), JournalSource.WIDGET)
           widgets.updateAll()
         }
       }

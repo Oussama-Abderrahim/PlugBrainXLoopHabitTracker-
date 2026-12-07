@@ -3,8 +3,11 @@ package app.plugbrain.android.repository
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import app.plugbrain.android.datastore.setHabitProgress
+import app.plugbrain.android.habits.journal.JournalEvent
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
+import app.plugbrain.android.habits.tracker.TrackerTables
+import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.util.Clock
 import app.plugbrain.android.util.today
 
@@ -21,30 +24,44 @@ class HabitTicks(
   private val dataStore: DataStore<Preferences>,
   private val timeBank: TimeBankAccess,
   private val clock: Clock,
+  private val journal: Journal = Journal.None,
 ) {
   /** A tap on [habitId]'s [day] in the Habits tab, as in Loop: unknown, then done, then not done. */
-  suspend fun toggle(habitId: String, day: Long) = change(habitId, day) { it.toggled(habitId, day) }
+  suspend fun toggle(habitId: String, day: Long, source: String) = change(habitId, day, source) { it.toggled(habitId, day) }
 
-  /** A tap on a home-screen widget: done, or not done when it already was. */
-  suspend fun flip(habitId: String, day: Long) =
-    change(habitId, day) { checks ->
+  /** A tap on a home-screen widget or a Today tile: done, or not done when it already was. */
+  suspend fun flip(habitId: String, day: Long, source: String) =
+    change(habitId, day, source) { checks ->
       checks.withValue(habitId, day, if (Checkmark.isYes(checks.value(habitId, day))) Checkmark.NO else Checkmark.YES_MANUAL)
     }
 
-  private suspend fun change(habitId: String, day: Long, change: (Tracker) -> Tracker) {
-    var wasDone = false
-    var isDone = false
+  private suspend fun change(habitId: String, day: Long, source: String, change: (Tracker) -> Tracker) {
+    var before: Int? = null
+    var after: Int? = null
     tracker.update { checks ->
-      wasDone = Checkmark.isYes(checks.value(habitId, day))
-      change(checks).also { isDone = Checkmark.isYes(it.value(habitId, day)) }
+      before = checks.value(habitId, day)
+      change(checks).also { after = it.value(habitId, day) }
     }
-    val today = clock.today()
+    val event = when {
+      Checkmark.isYes(after) && !Checkmark.isYes(before) -> JournalEvent.TICK
+      Checkmark.isYes(before) && !Checkmark.isYes(after) -> JournalEvent.UNTICK
+      else -> JournalEvent.MARK
+    }
+    val minutes = moveTimeBank(habitId, day, event)
+    val detail = if (event == JournalEvent.MARK) after?.let(TrackerTables::valueName) ?: "cleared" else ""
+    journal.log(event, habit = habitId, value = minutes.toLong(), source = source, detail = detail, day = day)
+  }
+
+  // Only today's ticks move the time bank. @return the minutes moved.
+  private suspend fun moveTimeBank(habitId: String, day: Long, event: JournalEvent): Int {
     val habit = habitRepository.habits().firstOrNull { it.id == habitId }
-    if (habit == null || day != today) return
-    if (isDone && !wasDone) timeBank.deposit(habit.rewardMinutes)
-    if (wasDone && !isDone) {
-      timeBank.takeBack(habit.rewardMinutes)
-      dataStore.setHabitProgress(habitId, today, 0)
+    val minutes = habit?.rewardMinutes?.takeIf { day == clock.today() && event != JournalEvent.MARK } ?: return 0
+    if (event == JournalEvent.TICK) {
+      timeBank.deposit(minutes)
+    } else {
+      timeBank.takeBack(minutes)
+      dataStore.setHabitProgress(habitId, day, 0)
     }
+    return minutes
   }
 }

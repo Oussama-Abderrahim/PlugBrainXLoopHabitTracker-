@@ -80,7 +80,7 @@ class ChallengeActivity : ComponentActivity() {
       if (info.isInMultiWindowMode) leaveSplitScreen()
     }
     // Earning time ahead just closes; a gate leaves to the home screen, away from the blocked app.
-    val exit: () -> Unit = if (challengeViewModel.isEarning) ::finishAndRemoveTask else exitToHomeScreen
+    val exit: () -> Unit = if (challengeViewModel.isEarning) ::finishAndRemoveTask else ({ challengeViewModel.leave(exitToHomeScreen) })
 
     enableEdgeToEdge()
     setContent {
