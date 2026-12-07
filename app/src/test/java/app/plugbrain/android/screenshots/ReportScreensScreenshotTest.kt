@@ -76,7 +76,17 @@ internal object ReportSamples {
                 JournalEntry(0, day, JournalEvent.GATE_UNLOCKED.code, value = 10),
                 JournalEntry(0, day, JournalEvent.APP_TIME.code, app = "com.video", value = 2400 + day % 5 * 300),
                 JournalEntry(0, day, JournalEvent.SCREEN_TIME.code, value = 11_000 + day % 3 * 900),
-            ) + if (day % 4 == 0L) listOf(JournalEntry(0, day, JournalEvent.GATE_LEFT.code)) else emptyList()
+            ) + (if (day % 4 == 0L) listOf(JournalEntry(0, day, JournalEvent.GATE_LEFT.code)) else emptyList()) +
+                // A missed read every third day, one in three of them done in time after all.
+                if (day % 3 == 0L) {
+                    listOfNotNull(
+                        JournalEntry(0, day, JournalEvent.HABIT_MISSED.code, habit = read.id, value = 10),
+                        JournalEntry(0, day, JournalEvent.MISS_EXCUSED.code, habit = read.id, value = 10, detail = "in_time")
+                            .takeIf { day % 9 == 0L },
+                    )
+                } else {
+                    emptyList()
+                }
         }
 
     fun page(habit: LoopHabit): HabitReport = HabitReport.of(tracker, habit.id, today, journal)!!
@@ -85,7 +95,12 @@ internal object ReportSamples {
         span: ReportSpan,
         day: Long,
         hasNext: Boolean,
-    ) = ReportState(BrainReport.of(tracker, span, day, today, journal, setOf("com.video"))!!, hasPrevious = true, hasNext = hasNext)
+    ) = ReportState(
+        BrainReport.of(tracker, span, day, today, journal, setOf("com.video"))!!,
+        hasPrevious = true,
+        hasNext = hasNext,
+        brainFrom = today - 100,
+    )
 }
 
 class ReportScreensScreenshotTest {
@@ -106,7 +121,7 @@ class ReportScreensScreenshotTest {
     // Tall enough for the whole page.
     @Test
     fun habitPageWholeDarkTest() {
-        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(screenHeight = 3400))
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(screenHeight = 3700))
         paparazzi.snapshot { habitPage(readPage, darkTheme = true) }
     }
 

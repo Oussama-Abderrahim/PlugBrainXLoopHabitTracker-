@@ -12,6 +12,7 @@ import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -27,8 +28,9 @@ import app.plugbrain.android.ui.designsystem.components.sheetdrawer.PlugBottomSh
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 
 /**
- * Asked after a correct answer: staying focused is the primary action, unlocking the secondary one.
- * Dismissing the sheet (swipe down, tap outside, back) counts as staying focused.
+ * Asked after a correct answer: staying focused is the primary action, unlocking the secondary one,
+ * gone when all of [unlockMinutes] paid back minutes owed. Dismissing the sheet (swipe down, tap
+ * outside, back) counts as staying focused.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,6 +41,7 @@ fun UnlockSheet(
   modifier: Modifier = Modifier,
   title: String = stringResource(R.string.challenge_correct_answer),
   message: String = pluralStringResource(R.plurals.challenge_unlock_message, unlockMinutes, unlockMinutes),
+  sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
 ) {
   PlugBottomSheetDrawer(
     modifier = modifier,
@@ -63,11 +66,11 @@ fun UnlockSheet(
     primaryCtaText = stringResource(R.string.challenge_stay_focused),
     primaryCtaAction = onStayFocusedClick,
     primaryCtaIcon = Icons.Rounded.TrackChanges,
-    secondaryCtaText = stringResource(R.string.challenge_unlock_app, unlockMinutes),
+    secondaryCtaText = stringResource(R.string.challenge_unlock_app, unlockMinutes).takeIf { unlockMinutes > 0 },
     secondaryCtaAction = onUnlockApp,
     secondaryCtaIcon = Icons.Rounded.LockOpen,
     onDismiss = onStayFocusedClick,
-    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    sheetState = sheetState,
   ) {
     Text(
       text = message,

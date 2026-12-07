@@ -46,9 +46,9 @@ is in [brain-enforcer.md](brain-enforcer.md), how to work on it in [development.
 | A **daily limit per app**, Digital Wellbeing style (default 15 min); heads-ups at 5 and 1 min left and every 20 min used | Asked for after the shared interval felt wrong |
 | **One time bank** for all apps. Every finished habit, at the gate or ahead of time, adds its reward | "Do lots of habits in the morning and spend that time in the apps" |
 | Banked minutes are **spent only at a gate**, on the app it gates | Not from the dashboard |
-| The bank **empties when the day starts over** | Like the limits |
+| The bank **empties when the day starts over**; minutes owed stay owed | Like the limits; a debt that vanished overnight would cost nothing |
 | **A tick earns the reward** (Habits tab, widgets, Today); an **untick takes the whole reward back**, below zero ("owed") if it was spent | A tick by mistake must be undoable and take the amount back |
-| **Late ticks count** and earn. A time of day is a reminder; the gate only asks for a timed counter within it | "I'm most likely going to tick late" |
+| **Late ticks count** and earn. A time of day is a reminder; the gate only asks for a timed counter within it. For a must due day by day it's also a deadline (see Misses) | "I'm most likely going to tick late" |
 | **Limits are locked until tomorrow**: a change applies the next day, can be changed as often as wanted | No loosening a limit the moment it's reached |
 | **Day start** configurable, whole hours 00:00 to 06:00, **also locked until tomorrow** | Otherwise moving it to "now" would start a fresh day and refill every limit |
 
@@ -72,13 +72,33 @@ report (H4), the health widget (H7), XP and a Brain level (G1), and streaks, com
 
 | Decision | Why |
 | --- | --- |
-| **No stakes.** A missed habit costs nothing; it only shows, in its health and its streak | "No stakes, but it'll show in the habit health & streaks" |
+| ~~No stakes~~, revised below: the game takes nothing away, but a missed must with a time of day costs its minutes | "No stakes, but it'll show in the habit health & streaks", then the malus idea |
 | Habits are **musts or bonus**. Bonus habits earn XP and minutes, never need you, and stay out of the day's count, full rows and perfect days | "There are habits that are mandatory, others strictly a plus" |
 | **No loot, no shop.** XP only levels up the Brain; it's never spent | "We won't [do] loots and shops" |
 | **At most 2 nudges a day** by default (1 to 5 in the sheet), quiet hours 23:00–07:00, and the evening check-in kept aside within that | "Let's do 2" |
 | **Weekly and monthly habits** ("3× a week", "2× a month") and set weekdays, besides Loop's "n in m days" | "We should add at least a weekly habit, or maybe even monthly" |
 | The game is **worked out from the check marks** each time, never stored | An untick takes back what its tick gave, and a Loop import counts from its first day |
 | **Collect every stat we can, and export it**: a journal that only grows, an app's time and the screen's each day, a zip export and a daily backup | "Make sure we collect all the stats we can and save them (or even export) for later tasks, as I'm using the app already actively" |
+
+## Misses, the Brain's start, battery
+
+Asked on 2026-12-07: "add malus in form of debt or taking down some time from the bank, when you miss
+a habit marked mandatory and that has a time limit (a 3rd state of missed automatically)", "don't add
+it blindly on top", and "ideally I'd start around level 10 now".
+
+| Decision | Why |
+| --- | --- |
+| **A must with a time of day, due day by day, not done when it ends, is marked not done and costs its reward**, below zero if need be | The malus, using Loop's own ✗ as the third state |
+| Weekly, monthly and bonus habits are **never missed this way** | Their day isn't fixed, or missing them is allowed |
+| **Done late earns the reward again**; **done in time** (ticked late) or **skipped** gives the minutes back; the miss stays in the report unless given back | A late habit comes out even, an honest late tick costs nothing, a day off is a day off |
+| **Owed minutes carry over** the day start, and **the gate pays them back first** | A debt that vanished overnight, or an unlock the bank can't pay for, would make it toothless (the gate used to say "unlock" and fail silently) |
+| Only today and yesterday are settled, and **nothing before the first look** | No charging years of Loop history on install |
+| A miss is told in **one notification**, in place of the nudge, outside the day's cap, silent in quiet hours | It's news about the bank, not a nudge |
+| Unticking on Today or a widget **clears** the day instead of marking it not done | Not done now means missed |
+| The Habits tab's tap **cycles through skipped** too | The way to excuse a day, as in Loop |
+| The Brain **counts from a start day** that puts it at **level 10** when first worked out, never before 2026 | Level 37 from years of Loop history said nothing |
+| **Battery**: the blocking service drops its usage-check timer as soon as a non-limited app is in front | It used to wake every 10 s until the next check, up to an hour after leaving a limited app |
+| Kept: the slipping nudges, the combos and the report | Each still earns its place; the misses lean on the same reminders and report rather than adding screens |
 
 ## Screens
 
@@ -90,7 +110,7 @@ report (H4), the health widget (H7), XP and a Brain level (G1), and streaks, com
   habit's name opens its page.
 - **Limits** tab: the two cards, daily limits, and setup (blocked apps, minimum difficulty, day
   start).
-- **Widgets**: a 1×1 habit tile (tap flips done / not done, a dot for its health), a 2×2 habit
+- **Widgets**: a 1×1 habit tile (tap ticks or clears today, a dot for its health, a ✗ once missed), a 2×2 habit
   health (today's musts done, the habits that need you, the Brain's level) and a 2×1 time bank,
   plain RemoteViews.
 

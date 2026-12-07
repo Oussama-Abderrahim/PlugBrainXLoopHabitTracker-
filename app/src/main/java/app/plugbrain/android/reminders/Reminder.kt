@@ -23,13 +23,27 @@ sealed interface Reminder {
     override val kind: String get() = CHECK_IN
   }
 
-  /** A habit not done yet whose time of day ends in [minutesLeft]. */
+  /**
+   * A habit not done yet whose time of day ends in [minutesLeft]; missing it then costs
+   * [stakeMinutes] from the time bank, 0 for a habit it costs nothing.
+   */
   data class WindowEnding(
     val habit: ReminderHabit,
     val minutesLeft: Int,
+    val stakeMinutes: Int = 0,
   ) : Reminder {
     override val key: String get() = WINDOW_PREFIX + habit.id
     override val kind: String get() = "window_ending"
+  }
+
+  /** A must missed as its time of day ended, on [day]: it took [minutes] from the time bank. */
+  data class Missed(
+    val habit: ReminderHabit,
+    val minutes: Int,
+    val day: Long,
+  ) : Reminder {
+    override val key: String get() = MISSED_PREFIX + habit.id
+    override val kind: String get() = "missed"
   }
 
   /** A habit slipping, or falling behind ([HabitHealth.BEHIND]). */
@@ -45,6 +59,7 @@ sealed interface Reminder {
     const val CHECK_IN = "check_in"
     const val SLIPPING = "slipping"
     const val WINDOW_PREFIX = "window:"
+    const val MISSED_PREFIX = "missed:"
   }
 }
 

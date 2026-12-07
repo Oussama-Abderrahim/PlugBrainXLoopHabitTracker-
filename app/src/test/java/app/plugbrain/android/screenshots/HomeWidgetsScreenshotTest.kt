@@ -36,7 +36,9 @@ class HomeWidgetsScreenshotTest {
         HabitWidgetState("loop:istighfar", "📿 أستغفر الله العظيم", "#00897B", score = 0.82f, isDone = true, health = HabitHealth.THRIVING)
     private val pending =
         HabitWidgetState("loop:tasbih", "📿 سبحان الله وبحمده", "#5E35B1", score = 0.4f, isDone = false, health = HabitHealth.SLIPPING)
-    private val fajr = HabitWidgetState("loop:fajr", "الفجر 🕌", "#388E3C", score = 0f, isDone = false)
+
+    // Missed: its time of day ended before it was ticked.
+    private val fajr = HabitWidgetState("loop:fajr", "الفجر 🕌", "#388E3C", score = 0f, isDone = false, isMissed = true)
 
     private val needsYou =
         HealthWidgetState(
@@ -83,7 +85,7 @@ class HomeWidgetsScreenshotTest {
         }
         screen.addView(habits)
         val banks = LinearLayout(context)
-        // Below zero, owed after a habit ticked by mistake was unticked once its minutes were spent.
+        // Below zero, owed for a must missed, or a tick by mistake undone once its minutes were spent.
         listOf(25, -5).forEach { minutes ->
             val widget = timeBankWidgetViews(context, minutes).apply(context, banks)
             banks.addView(widget, cell(px(2 * CELL_WIDTH), px(CELL_HEIGHT), px(8)))

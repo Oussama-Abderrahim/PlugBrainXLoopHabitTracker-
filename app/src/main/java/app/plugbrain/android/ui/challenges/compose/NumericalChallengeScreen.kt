@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -48,6 +50,7 @@ import kotlinx.coroutines.delay
 // Lets the success state on the card register before the unlock sheet covers it.
 private const val UNLOCK_SHEET_DELAY_MILLIS = 600L
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NumericalChallengeScreen(
   challenge: NumericalChallenge,
@@ -57,6 +60,7 @@ fun NumericalChallengeScreen(
   modifier: Modifier = Modifier,
   onPasteDetected: () -> Unit = {},
   onSolved: () -> Unit = {},
+  paidBackMinutes: Int = 0,
 ) {
   var answer by rememberSaveable(challenge) { mutableStateOf("") }
   var answerState by remember(challenge) { mutableStateOf(AnswerState.Idle) }
@@ -116,9 +120,14 @@ fun NumericalChallengeScreen(
 
   if (showUnlockSheet) {
     UnlockSheet(
-      unlockMinutes = unlockMinutes,
+      unlockMinutes = unlockMinutes - paidBackMinutes,
       onUnlockApp = onUnlockApp,
       onStayFocusedClick = onExitChallenge,
+      message = if (paidBackMinutes > 0) {
+        bankedMessage(unlockMinutes, paidBackMinutes, gate = true)
+      } else {
+        pluralStringResource(R.plurals.challenge_unlock_message, unlockMinutes, unlockMinutes)
+      },
     )
   }
 }

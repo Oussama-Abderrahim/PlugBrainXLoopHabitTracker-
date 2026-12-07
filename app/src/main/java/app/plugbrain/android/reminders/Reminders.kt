@@ -20,7 +20,11 @@ import app.plugbrain.android.datastore.updateReminderLog
 import app.plugbrain.android.habits.game.GameEvent
 import app.plugbrain.android.habits.journal.JournalEvent
 import app.plugbrain.android.habits.journal.JournalSource
+import app.plugbrain.android.habits.misses.TimedDay
+import app.plugbrain.android.habits.tracker.Checkmark
+import app.plugbrain.android.habits.tracker.Tracker
 import app.plugbrain.android.repository.HabitTicks
+import app.plugbrain.android.repository.MissedHabits
 import app.plugbrain.android.repository.TrackerRepository
 import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.util.Clock
@@ -37,7 +41,8 @@ import kotlinx.coroutines.sync.withLock
 private const val CHECK_IN_ID = 1
 private const val WINDOW_ID = 2
 private const val SLIPPING_ID = 3
-private val REMINDER_IDS = setOf(CHECK_IN_ID, WINDOW_ID, SLIPPING_ID)
+private const val MISSED_ID = 4
+private val REMINDER_IDS = setOf(CHECK_IN_ID, WINDOW_ID, SLIPPING_ID, MISSED_ID)
 private const val ALARM_FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
 /**
@@ -46,10 +51,15 @@ private const val ALARM_FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FL
  * habit is done. Their buttons tick through [HabitTicks.done], as a widget does, and mute a habit
  * for [MUTE_DAYS] days.
  *
+ * The same alarm comes as each must's time of day ends, reminders on or not, to settle the misses
+ * ([MissedHabits]); with reminders on, a miss is told, in place of its nudge, with the two ways to
+ * tick it then. It doesn't count in the reminders a day, and makes no sound in the quiet hours.
+ *
  * The alarm is inexact, so it needs no permission: a reminder can come a few minutes late, and the
  * minutes left are counted when it's shown. Android drops alarms on a restart; the blocking service
  * starts the app again after one, which sets it again.
  */
+@Suppress("LongParameterList") // Built once, by Koin: each is a part the reminders tie together.
 class Reminders(
   private val context: Context,
   private val tracker: TrackerRepository,
@@ -57,6 +67,7 @@ class Reminders(
   private val ticks: HabitTicks,
   private val clock: Clock,
   private val journal: Journal,
+  private val misses: MissedHabits,
 ) {
   private val notifications = ReminderNotifications(context)
   private val manager = NotificationManagerCompat.from(context)
@@ -69,15 +80,17 @@ class Reminders(
     return granted && manager.areNotificationsEnabled()
   }
 
-  /** Shows the reminders due now, then sets the alarm for the next look. */
+  /** Settles the misses, shows the reminders due now, then sets the alarm for the next look. */
   suspend fun check() = mutex.withLock {
+    val missed = misses.settle()
     refreshShown()
     val settings = dataStore.getReminderSettings().first()
     if (settings.isOn && canNotify()) {
       val checks = tracker.current()
       val today = clock.today()
+      tell(missed, checks, settings)
       var plan: ReminderPlan? = null
-      dataStore.updateReminderLog { log -> planner(settings).plan(clock.now(), today, checks, log).also { plan = it }.log }
+      dataStore.updateReminderLog { log -> plannerOf(settings, clock).plan(clock.now(), today, checks, log).also { plan = it }.log }
       plan?.let { show(it, today) }
     }
     schedule(settings)
@@ -98,9 +111,13 @@ class Reminders(
     }
   }
 
-  /** Done, from a reminder's button. @return what the tick won in the game. */
-  suspend fun done(habitId: String): List<GameEvent> {
-    val won = ticks.done(habitId, clock.today(), JournalSource.NOTIFICATION)
+  /**
+   * Done, from a reminder's button, on [day] or today; [inTime] from a miss's button, done in time
+   * but ticked late, gives the miss back. @return what the tick won in the game.
+   */
+  suspend fun done(habitId: String, day: Long? = null, inTime: Boolean = false): List<GameEvent> {
+    val on = day ?: clock.today()
+    val won = if (inTime) ticks.doneInTime(habitId, on, JournalSource.NOTIFICATION) else ticks.done(habitId, on, JournalSource.NOTIFICATION)
     mutex.withLock { refreshShown() }
     return won
   }
@@ -113,6 +130,18 @@ class Reminders(
     mutex.withLock { refreshShown() }
   }
 
+  // Each must just missed that cost minutes, in place of its nudge; silent in the quiet hours.
+  private suspend fun tell(missed: List<TimedDay>, checks: Tracker, settings: ReminderSettings) {
+    val picks = ReminderPicks(settings, firstDayOfWeek())
+    val silently = ReminderTimes(settings, clock.dayStart(clock.now())).isQuiet(clock.now())
+    missed.filter { it.minutes > 0 }.forEach { day ->
+      val reminder = picks.missed(checks, day.habitId, day.minutes, day.day)
+      manager.cancel(day.habitId, WINDOW_ID)
+      post(reminder, silently)
+      journal.log(JournalEvent.REMINDER_SENT, habit = day.habitId, value = day.minutes.toLong(), detail = reminder.kind, day = day.day)
+    }
+  }
+
   private suspend fun show(plan: ReminderPlan, today: Long) {
     plan.show.forEach { reminder ->
       post(reminder)
@@ -122,7 +151,8 @@ class Reminders(
   }
 
   // The check-in loses the habits done or muted, and goes once none is left; a nudge goes once its
-  // habit is done. Yesterday's, and all of them once reminders are off, go.
+  // habit is done, a miss once it's ticked or given back. Yesterday's, and all of them once
+  // reminders are off, go.
   private suspend fun refreshShown() {
     val shown = context.getSystemService(NotificationManager::class.java)?.activeNotifications.orEmpty().filter { it.id in REMINDER_IDS }
     if (shown.isEmpty()) return
@@ -132,11 +162,13 @@ class Reminders(
     val checks = tracker.current()
     val picks = ReminderPicks(settings, firstDayOfWeek())
     val isStale = !settings.isOn || log.day != today
+    val missed = misses.ledger.first().days.filter { it.isCharged && isOpen(checks.value(it.habitId, it.day)) }.map { it.habitId }
     shown.forEach { notification ->
       val habitId = notification.tag
       when {
         isStale -> manager.cancel(habitId, notification.id)
         notification.id == CHECK_IN_ID -> picks.checkIn(checks, today, log)?.let { post(it, silently = true) } ?: manager.cancel(CHECK_IN_ID)
+        notification.id == MISSED_ID -> if (habitId !in missed) manager.cancel(habitId, MISSED_ID)
         habitId != null && !picks.isDue(checks, habitId, today, log) -> manager.cancel(habitId, notification.id)
       }
     }
@@ -151,11 +183,11 @@ class Reminders(
   private suspend fun schedule(settings: ReminderSettings) {
     val alarms = context.getSystemService(AlarmManager::class.java) ?: return
     val look = PendingIntent.getBroadcast(context, 0, ReminderActionsReceiver.check(context), ALARM_FLAGS)
-    val next = planner(settings).next(clock.now(), clock.today(), tracker.current())
+    val checks = tracker.current()
+    // The next reminder, or the next miss to settle, reminders on or not.
+    val next = listOfNotNull(plannerOf(settings, clock).next(clock.now(), clock.today(), checks), misses.nextEnd(checks)).minOrNull()
     if (next == null) alarms.cancel(look) else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, look)
   }
-
-  private fun planner(settings: ReminderSettings) = ReminderPlanner(settings, clock.dayStart(clock.now()), ZoneId.systemDefault(), firstDayOfWeek())
 
   companion object {
     const val MUTE_DAYS = 7
@@ -174,17 +206,27 @@ private fun idOf(reminder: Reminder): Int = when (reminder) {
   is Reminder.CheckIn -> CHECK_IN_ID
   is Reminder.WindowEnding -> WINDOW_ID
   is Reminder.Slipping -> SLIPPING_ID
+  is Reminder.Missed -> MISSED_ID
 }
 
 private fun habitOf(reminder: Reminder): ReminderHabit? = when (reminder) {
   is Reminder.CheckIn -> null
   is Reminder.WindowEnding -> reminder.habit
   is Reminder.Slipping -> reminder.habit
+  is Reminder.Missed -> reminder.habit
 }
 
-// For the journal: the habits left for the check-in, the minutes left before a time of day ends.
+// For the journal: the habits left for the check-in, the minutes left before a time of day ends,
+// the minutes a miss cost.
 private fun valueOf(reminder: Reminder): Long? = when (reminder) {
   is Reminder.CheckIn -> reminder.left.size.toLong()
   is Reminder.WindowEnding -> reminder.minutesLeft.toLong()
   is Reminder.Slipping -> null
+  is Reminder.Missed -> reminder.minutes.toLong()
 }
+
+private fun plannerOf(settings: ReminderSettings, clock: Clock) =
+  ReminderPlanner(settings, clock.dayStart(clock.now()), ZoneId.systemDefault(), firstDayOfWeek())
+
+// A miss still to tick: neither done, late or not, nor skipped.
+private fun isOpen(value: Int?): Boolean = !Checkmark.isYes(value) && value != Checkmark.SKIP

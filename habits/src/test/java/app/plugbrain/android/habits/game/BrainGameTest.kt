@@ -80,4 +80,37 @@ class BrainGameTest {
         assertEquals(0.5f, BrainLevel.of(1_250).progress)
         assertEquals(2, BrainLevel.of(500L * 10 * 10).titleIndex)
     }
+
+    @Test
+    fun `the brain counts from a day, leaving out the history before it`() {
+        val tracker = Tracker(listOf(fajr)).done(fajr, TODAY - 9..TODAY)
+
+        assertEquals(10L * 110, BrainGame(tracker).brain(TODAY).xp)
+        assertEquals(3L * 110, BrainGame(tracker).brain(TODAY, from = TODAY - 2).xp)
+        // A start before the history is the history's start.
+        assertEquals(10L * 110, BrainGame(tracker).brain(TODAY, from = TODAY - 400).xp)
+    }
+
+    @Test
+    fun `the day to count from puts the brain at a level, but not before the earliest day`() {
+        // 110 XP a day: level 3 starts at 2,000 XP, which takes 19 days.
+        val tracker = Tracker(listOf(fajr)).done(fajr, TODAY - 99..TODAY)
+
+        val from = BrainGame.countFrom(tracker, TODAY, level = 3, earliest = TODAY - 365)
+
+        assertEquals(TODAY - 18, from)
+        assertEquals(3, BrainGame(tracker).brain(TODAY, from).level.level)
+        assertEquals(TODAY - 10, BrainGame.countFrom(tracker, TODAY, level = 3, earliest = TODAY - 10))
+        assertEquals(TODAY - 10, BrainGame.countFrom(Tracker(listOf(fajr)), TODAY, level = 3, earliest = TODAY - 10))
+    }
+
+    @Test
+    fun `a level crossed counts from the brain's start`() {
+        val before = Tracker(listOf(fajr)).done(fajr, TODAY - 30 until TODAY)
+        val after = before.done(fajr, listOf(TODAY))
+
+        // From four days back, today's tick crosses 500 XP.
+        assertEquals(listOf(GameEvent.LevelUp(2)), BrainGame.events(before, after, TODAY, TODAY, from = TODAY - 4))
+        assertEquals(emptyList(), BrainGame.events(before, after, TODAY, TODAY, from = TODAY - 10))
+    }
 }

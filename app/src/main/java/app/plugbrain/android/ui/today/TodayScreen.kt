@@ -15,13 +15,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -40,6 +46,7 @@ import app.plugbrain.android.ui.main.presentation.DashboardStatus
 import app.plugbrain.android.ui.main.presentation.MainScreenState
 import app.plugbrain.android.ui.main.presentation.RequiredPermission
 import app.plugbrain.android.ui.today.presentation.HabitGroup
+import app.plugbrain.android.ui.today.presentation.HabitTile
 import app.plugbrain.android.ui.today.presentation.TodayHabits
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -59,7 +66,8 @@ private val TileGap = 8.dp
  * The first screen: the Brain's level, the day's stats, the habits that need you, then today's
  * habits in rows by tag, to tick with a tap, then the blocking status and time bank cards of the
  * Limits screen. When blocking needs the user (stopped, a permission, no app chosen), its card comes
- * first.
+ * first. A tap on a must missed at the end of its time of day asks how it went ([MissedDialog]),
+ * through [onDoneMissed].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,8 +83,12 @@ fun TodayScreen(
   onBatteryOptimizationClick: () -> Unit,
   onBackgroundPopupsClick: () -> Unit,
   modifier: Modifier = Modifier,
+  onDoneMissed: (habitId: String, inTime: Boolean) -> Unit = { _, _ -> },
   date: LocalDate = LocalDate.now(),
 ) {
+  var asking by rememberSaveable { mutableStateOf<String?>(null) }
+  // A miss that cost minutes asks whether it was done in time; any other tile ticks at once.
+  val onTile: (HabitTile) -> Unit = { tile -> if (tile.isMissed && tile.lostMinutes > 0) asking = tile.id else onToggle(tile.id) }
   val notice = state?.let {
     backgroundPopupsNotice(it.needsBackgroundPopups, onBackgroundPopupsClick) ?: batteryNotice(it.isBatteryOptimized, onBatteryOptimizationClick)
   }
@@ -116,7 +128,7 @@ fun TodayScreen(
         if (habits.needsYou.isNotEmpty()) {
           // The same tiles as in their rows, first: a tick in either ticks both.
           item(key = "needs") {
-            HabitGroupRow(group = HabitGroup(stringResource(R.string.today_needs_you), habits.needsYou), onToggle = onToggle, onOpen = onOpen)
+            HabitGroupRow(group = HabitGroup(stringResource(R.string.today_needs_you), habits.needsYou), onTile = onTile, onOpen = onOpen)
           }
         }
         if (habits.groups.isEmpty()) {
@@ -131,7 +143,7 @@ fun TodayScreen(
           }
         }
         items(habits.groups, key = { group -> "group:" + group.tiles.first().id }) { group ->
-          HabitGroupRow(group = group, onToggle = onToggle, onOpen = onOpen)
+          HabitGroupRow(group = group, onTile = onTile, onOpen = onOpen)
         }
       }
       if (state != null) {
@@ -142,10 +154,46 @@ fun TodayScreen(
       }
     }
   }
+  val missed = asking?.let { id -> habits?.groups?.flatMap { it.tiles }?.firstOrNull { it.id == id } }
+  if (missed != null) {
+    MissedDialog(
+      tile = missed,
+      onDone = { inTime ->
+        asking = null
+        onDoneMissed(missed.id, inTime)
+      },
+      onDismiss = { asking = null },
+    )
+  }
+}
+
+/**
+ * Asked on a tap on a must missed at the end of its time of day: done in time but ticked only now,
+ * which gives its minutes back, or done late, which earns its reward again. Dismissed, nothing changes.
+ */
+@Composable
+internal fun MissedDialog(
+  tile: HabitTile,
+  onDone: (inTime: Boolean) -> Unit,
+  onDismiss: () -> Unit,
+) {
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(text = stringResource(R.string.today_missed_title, tile.name)) },
+    text = { Text(text = pluralStringResource(R.plurals.today_missed_message, tile.lostMinutes, tile.lostMinutes)) },
+    confirmButton = {
+      TextButton(onClick = { onDone(true) }) { Text(text = stringResource(R.string.today_missed_in_time)) }
+    },
+    dismissButton = {
+      TextButton(onClick = { onDone(false) }) { Text(text = stringResource(R.string.today_missed_late)) }
+    },
+    containerColor = MaterialTheme.colorScheme.surface,
+  )
 }
 
 // "9/21 done today · +95 min earned today · 62% habit strength", and how to use the tiles. Only the
-// musts due today count in the 21; bonus habits done show as "+2 bonus".
+// musts due today count in the 21; bonus habits done show as "+2 bonus", minutes lost to misses as
+// "-10 missed".
 @Composable
 private fun TodayStats(habits: TodayHabits) {
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -162,7 +210,11 @@ private fun TodayStats(habits: TodayHabits) {
       )
       StatTile(
         value = stringResource(R.string.habits_row_reward, habits.earnedMinutes),
-        label = stringResource(R.string.today_earned),
+        label = if (habits.lostMinutes > 0) {
+          stringResource(R.string.today_earned_lost, habits.lostMinutes)
+        } else {
+          stringResource(R.string.today_earned)
+        },
         modifier = Modifier.weight(1f).fillMaxHeight(),
       )
       StatTile(
@@ -185,7 +237,7 @@ private fun TodayStats(habits: TodayHabits) {
 @Composable
 private fun HabitGroupRow(
   group: HabitGroup,
-  onToggle: (habitId: String) -> Unit,
+  onTile: (HabitTile) -> Unit,
   onOpen: (habitId: String) -> Unit,
 ) {
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -207,7 +259,7 @@ private fun HabitGroupRow(
         maxItemsInEachRow = columns,
       ) {
         group.tiles.forEach { tile ->
-          HabitTileItem(tile = tile, onToggle = { onToggle(tile.id) }, onOpen = { onOpen(tile.id) }, modifier = Modifier.width(tileWidth))
+          HabitTileItem(tile = tile, onToggle = { onTile(tile) }, onOpen = { onOpen(tile.id) }, modifier = Modifier.width(tileWidth))
         }
       }
     }

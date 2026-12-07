@@ -11,6 +11,12 @@ enum class JournalEvent(val code: String, val meaning: String) {
   TICK("tick", "A habit marked done on [day]. value: minutes it added to the time bank, 0 for another day. source: where."),
   UNTICK("untick", "A habit's done mark taken off. value: minutes taken back from the time bank."),
   MARK("mark", "Another change to a habit's day in the Habits tab. detail: not_done, skipped or cleared."),
+  HABIT_MISSED(
+    "habit_missed",
+    "A must with a time of day not done when it ended, on [day]. value: minutes it took from the time bank. " +
+      "detail: empty, or later for a day done in time or skipped then not.",
+  ),
+  MISS_EXCUSED("miss_excused", "A miss's minutes given back to the time bank. value: minutes. detail: in_time (done in time, ticked late) or skipped."),
   HABIT_CREATED("habit_created", "A habit made in the app. detail: how it's set up."),
   HABIT_EDITED("habit_edited", "A habit changed. detail: how it's set up now."),
   HABIT_DELETED("habit_deleted", "A habit deleted, with its history."),
@@ -24,8 +30,8 @@ enum class JournalEvent(val code: String, val meaning: String) {
   // Reminders
   REMINDER_SENT(
     "reminder_sent",
-    "A reminder shown. detail: check_in, window_ending, slipping or behind. habit: its habit, empty for the check-in. " +
-      "value: the habits left today for the check-in, the minutes left for window_ending.",
+    "A reminder shown. detail: check_in, window_ending, slipping, behind or missed. habit: its habit, empty for the check-in. " +
+      "value: the habits left today for the check-in, the minutes left for window_ending, the minutes lost for missed.",
   ),
   REMINDER_HELD("reminder_held", "A reminder due but not shown. detail: its kind, then cap (the most a day reached) or quiet (quiet hours)."),
   REMINDER_OPENED("reminder_opened", "A reminder tapped, which opened the app. detail: its kind."),

@@ -110,11 +110,14 @@ class TrackerTest {
     }
 
     @Test
-    fun `a tap cycles a day through yes, no and unknown, as in Loop`() {
+    fun `a tap cycles a day through yes, skipped, no and unknown, as in Loop`() {
         val yes = tracker.toggled(fajr.id, TODAY)
         assertEquals(Checkmark.YES_MANUAL, yes.value(fajr.id, TODAY))
 
-        val no = yes.toggled(fajr.id, TODAY)
+        val skipped = yes.toggled(fajr.id, TODAY)
+        assertEquals(Checkmark.SKIP, skipped.value(fajr.id, TODAY))
+
+        val no = skipped.toggled(fajr.id, TODAY)
         assertEquals(Checkmark.NO, no.value(fajr.id, TODAY))
 
         assertNull(no.toggled(fajr.id, TODAY).value(fajr.id, TODAY))

@@ -81,6 +81,7 @@ class MainActivity : ComponentActivity() {
       mainScreenViewModel.refresh()
       dataViewModel.refresh()
       remindersViewModel.refresh()
+      habitsViewModel.settleMisses()
     }
   }
 
@@ -169,6 +170,7 @@ class MainActivity : ComponentActivity() {
       onTurnBackOn = onTurnBackOn,
       onBatteryOptimizationClick = { openBatteryOptimizationSettings() },
       onBackgroundPopupsClick = { openXiaomiPermissionSettings() },
+      onDoneMissed = habitsViewModel::doneMissed,
     )
   }
 

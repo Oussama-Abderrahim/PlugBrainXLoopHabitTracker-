@@ -159,7 +159,10 @@ class MathLockService : AccessibilityService() {
     // The first window change of a new day writes the day that ended into the journal.
     dailyStats.runIfNewDay()
     safely("window change of $eventPackageName") {
-      apply(engine.onWindowChanged(eventPackageName, blockingState(), clock.now()))
+      val state = blockingState()
+      apply(engine.onWindowChanged(eventPackageName, state, clock.now()))
+      // Left the limited apps: the check waiting for one would only wake the phone every few seconds.
+      if (!engine.isLimitedInFront(state)) usageCheckJob?.cancel()
     }
   }
 

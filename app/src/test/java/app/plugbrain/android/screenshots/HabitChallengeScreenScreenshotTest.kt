@@ -6,8 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.res.stringResource
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import app.plugbrain.android.R
 import app.plugbrain.android.habits.Habit
 import app.plugbrain.android.habits.HabitChallenge
 import app.plugbrain.android.habits.HabitTask
@@ -15,6 +17,8 @@ import app.plugbrain.android.habits.TaskProgress
 import app.plugbrain.android.ui.challenges.compose.BankSheet
 import app.plugbrain.android.ui.challenges.compose.HabitChallengeContent
 import app.plugbrain.android.ui.challenges.compose.HabitChallengeScreen
+import app.plugbrain.android.ui.challenges.compose.UnlockSheet
+import app.plugbrain.android.ui.challenges.compose.bankedMessage
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 import org.junit.Rule
 import org.junit.Test
@@ -66,6 +70,39 @@ class HabitChallengeScreenScreenshotTest {
                 LaunchedEffect(Unit) { sheetState.expand() }
                 BankSheet(bankedMinutes = 25, onUse = {}, onDismiss = {}, sheetState = sheetState)
             }
+        }
+    }
+
+    // A habit's 15 minutes at the gate, 10 of them paying back a missed must's.
+    @Test
+    fun unlockSheetOwedTest() {
+        paparazzi.snapshotWithLargeFont { unlockSheet(reward = 15, paidBack = 10) }
+    }
+
+    // All of them paying back: nothing left to unlock with.
+    @Test
+    fun unlockSheetAllOwedDarkTest() {
+        paparazzi.snapshot { unlockSheet(reward = 15, paidBack = 15, darkTheme = true) }
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    private fun unlockSheet(
+        reward: Int,
+        paidBack: Int,
+        darkTheme: Boolean = false,
+    ) {
+        screenshotTheme(darkTheme = darkTheme) {
+            val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+            LaunchedEffect(Unit) { sheetState.expand() }
+            UnlockSheet(
+                unlockMinutes = reward - paidBack,
+                onUnlockApp = {},
+                onStayFocusedClick = {},
+                title = stringResource(R.string.habit_challenge_done),
+                message = bankedMessage(reward, paidBack, gate = true),
+                sheetState = sheetState,
+            )
         }
     }
 

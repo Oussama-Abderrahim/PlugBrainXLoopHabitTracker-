@@ -76,7 +76,7 @@ class HabitsViewModelTest {
             viewModel.flipToday(fajr.id)
 
             viewModel.today.awaitMatching { it?.doneCount == 0 }
-            assertEquals(Checkmark.NO, repository.current().value(fajr.id, today))
+            assertEquals(null, repository.current().value(fajr.id, today))
         }
     }
 

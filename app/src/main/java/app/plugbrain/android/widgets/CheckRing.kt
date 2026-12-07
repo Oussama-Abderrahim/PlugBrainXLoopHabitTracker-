@@ -17,6 +17,9 @@ internal const val OUTLINE_WIDTH = 0.04f
 // The tick's points, as fractions of the disc's radius from its center.
 internal val TickPoints = listOf(-0.45f to 0.02f, -0.12f to 0.35f, 0.48f to -0.3f)
 
+// How far a missed day's ✗ reaches from the disc's center, as a fraction of its radius.
+internal const val CROSS_ARM = 0.4f
+
 /** The ring's track and an empty disc: the habit's color, faint. */
 internal const val TRACK_ALPHA = 64
 private const val FULL_TURN = 360f
@@ -24,10 +27,17 @@ private const val TOP = -90f
 
 /**
  * The habit widget's picture, after Loop's: the habit's score as a ring in its [color], around a disc
- * with a tick once it's done today, or an empty circle until then. Without the [disc], the ring alone,
- * for the health widget's count.
+ * with a tick once it's done today, an empty circle until then, and a ✗ in [missedColor] once it's
+ * missed. Without the [disc], the ring alone, for the health widget's count.
  */
-internal fun checkRing(size: Int, color: Int, score: Float, isDone: Boolean, disc: Boolean = true): Bitmap {
+internal fun checkRing(
+  size: Int,
+  color: Int,
+  score: Float,
+  isDone: Boolean,
+  disc: Boolean = true,
+  missedColor: Int? = null,
+): Bitmap {
   val bitmap = createBitmap(size, size)
   val canvas = Canvas(bitmap)
   val stroke = size * RING_WIDTH
@@ -43,6 +53,12 @@ internal fun checkRing(size: Int, color: Int, score: Float, isDone: Boolean, dis
     canvas.drawPath(tick(center, radius), strokePaint(Color.WHITE, size * TICK_WIDTH))
   } else {
     canvas.drawCircle(center, center, radius, strokePaint(track, size * OUTLINE_WIDTH))
+    missedColor?.let { cross ->
+      val arm = radius * CROSS_ARM
+      val paint = strokePaint(cross, size * TICK_WIDTH)
+      canvas.drawLine(center - arm, center - arm, center + arm, center + arm, paint)
+      canvas.drawLine(center - arm, center + arm, center + arm, center - arm, paint)
+    }
   }
   return bitmap
 }

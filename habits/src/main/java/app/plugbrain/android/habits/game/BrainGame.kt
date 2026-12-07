@@ -18,7 +18,8 @@ import kotlin.math.sqrt
  *   [MIN_ROW] of them, are done: [FULL_ROW_XP_PER_HABIT] for each.
  * - **Perfect day**: every must due that day, at least [MIN_PERFECT], is done: [PERFECT_DAY_XP].
  *
- * Bonus habits earn XP when done, and are left out of rows and perfect days.
+ * Bonus habits earn XP when done, and are left out of rows and perfect days. The Brain counts from a
+ * day ([countFrom]), so a long history from Loop doesn't start it at a level that means nothing.
  */
 class BrainGame(
   tracker: Tracker,
@@ -41,9 +42,13 @@ class BrainGame(
     return GameDay(earned, rows, isPerfect)
   }
 
-  /** All the XP up to [today], and the perfect days in a row up to it (today counts once perfect). */
-  fun brain(today: Long): Brain {
-    val first = histories.values.mapNotNull { it.start }.minOrNull() ?: return Brain(0, 0)
+  /**
+   * All the XP from [from], or the first day of the history, up to [today], and the perfect days in a
+   * row up to it (today counts once perfect).
+   */
+  fun brain(today: Long, from: Long? = null): Brain {
+    val start = histories.values.mapNotNull { it.start }.minOrNull() ?: return Brain(0, 0)
+    val first = maxOf(start, from ?: start)
     var xp = 0L
     var perfectDays = 0
     for (day in first..today) {
@@ -79,24 +84,52 @@ class BrainGame(
       return if (setup?.task is HabitTask.Counter) xp + xp * COUNTER_BONUS_PERCENT / PERCENT else xp
     }
 
-    /** What changing [day] from [before] to [after] won: rows filled, a perfect day, a new level. */
+    /**
+     * What changing [day] from [before] to [after] won: rows filled, a perfect day, a new level for a
+     * Brain counting [from] that day.
+     */
     fun events(
       before: Tracker,
       after: Tracker,
       day: Long,
       today: Long,
       firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
+      from: Long? = null,
     ): List<GameEvent> {
       val was = BrainGame(before, firstDayOfWeek)
       val now = BrainGame(after, firstDayOfWeek)
       val dayBefore = was.day(day)
       val dayAfter = now.day(day)
-      val level = BrainLevel.of(now.brain(today).xp).level
+      val level = BrainLevel.of(now.brain(today, from).xp).level
       return buildList {
         addAll(dayAfter.fullRows.filterNot { row -> dayBefore.fullRows.any { it.key == row.key } })
         if (dayAfter.isPerfect && !dayBefore.isPerfect) add(GameEvent.PerfectDay)
-        if (level > BrainLevel.of(was.brain(today).xp).level) add(GameEvent.LevelUp(level))
+        if (level > BrainLevel.of(was.brain(today, from).xp).level) add(GameEvent.LevelUp(level))
       }
+    }
+
+    /**
+     * The day for the Brain to count from so that it's at [level] on [today]: the latest day whose
+     * XP up to today reaches the level, but not before [earliest], from where it's whatever the
+     * history gives.
+     */
+    fun countFrom(
+      tracker: Tracker,
+      today: Long,
+      level: Int,
+      earliest: Long,
+      firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
+    ): Long {
+      val game = BrainGame(tracker, firstDayOfWeek)
+      val needed = BrainLevel(level, 0).levelStartXp
+      var xp = 0L
+      var day = today
+      while (day > earliest) {
+        xp += game.day(day).xp
+        if (xp >= needed) return day
+        day--
+      }
+      return earliest
     }
   }
 }

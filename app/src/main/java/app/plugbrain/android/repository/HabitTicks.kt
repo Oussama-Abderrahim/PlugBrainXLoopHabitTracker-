@@ -2,6 +2,7 @@ package app.plugbrain.android.repository
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import app.plugbrain.android.datastore.getBrainCountsFrom
 import app.plugbrain.android.datastore.setHabitProgress
 import app.plugbrain.android.habits.game.BrainGame
 import app.plugbrain.android.habits.game.FullRow
@@ -16,14 +17,17 @@ import app.plugbrain.android.util.firstDayOfWeek
 import app.plugbrain.android.util.today
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /**
  * Ticks made by hand, in the Habits tab, from a home-screen widget or a reminder. A tick means the habit was done
- * (the 100 تسبيح, the pages read), whenever it's ticked: one done in its time and ticked later still
- * counts. So a habit ticked today banks its reward, as one finished at the gate does. Unticking it,
- * after a tick by mistake, takes all that reward back (the bank owes it if it was spent), and its
- * count at the gate starts over. What a change wins in the game ([BrainGame]) is written down too.
+ * (the 100 تسبيح, the pages read), whenever it's ticked. So a habit ticked today banks its reward, as
+ * one finished at the gate does: one missed at the end of its time of day ([MissedHabits]) and
+ * ticked late earns it back, unless it's said to be done in time ([doneInTime]), which gives the
+ * miss back. Unticking it, after a tick by mistake, takes all that reward back (the bank owes it if
+ * it was spent), and its count at the gate starts over. What a change wins in the game
+ * ([BrainGame]) is written down too.
  */
 class HabitTicks(
   private val tracker: TrackerRepository,
@@ -33,17 +37,21 @@ class HabitTicks(
   private val clock: Clock,
   private val journal: Journal = Journal.None,
   private val compute: CoroutineDispatcher = Dispatchers.Default,
+  private val misses: MissedHabits? = null,
 ) {
   /**
-   * A tap on [habitId]'s [day] in the Habits tab, as in Loop: unknown, then done, then not done.
+   * A tap on [habitId]'s [day] in the Habits tab, as in Loop: unknown, then done, skipped, not done.
    * @return what the tick won in the game: a full row, a perfect day, a new level.
    */
   suspend fun toggle(habitId: String, day: Long, source: String): List<GameEvent> = change(habitId, day, source) { it.toggled(habitId, day) }
 
-  /** A tap on a home-screen widget or a Today tile: done, or not done when it already was. @return as [toggle]. */
+  /**
+   * A tap on a home-screen widget or a Today tile: done, or cleared when it already was, a tick by
+   * mistake undone. Not marked not done: that's for a miss, or a tap in the Habits tab. @return as [toggle].
+   */
   suspend fun flip(habitId: String, day: Long, source: String): List<GameEvent> =
     change(habitId, day, source) { checks ->
-      checks.withValue(habitId, day, if (Checkmark.isYes(checks.value(habitId, day))) Checkmark.NO else Checkmark.YES_MANUAL)
+      checks.withValue(habitId, day, if (Checkmark.isYes(checks.value(habitId, day))) null else Checkmark.YES_MANUAL)
     }
 
   /** A tap on a reminder's button: done, and left as it is when it already was. @return as [toggle]. */
@@ -53,6 +61,13 @@ class HabitTicks(
     } else {
       change(habitId, day, source) { it.withValue(habitId, day, Checkmark.YES_MANUAL) }
     }
+
+  /** A must missed at the end of its time of day, done in time but ticked late: done, and the miss given back. @return as [toggle]. */
+  suspend fun doneInTime(habitId: String, day: Long, source: String): List<GameEvent> {
+    val won = done(habitId, day, source)
+    misses?.doneInTime(habitId, day)
+    return won
+  }
 
   private suspend fun change(habitId: String, day: Long, source: String, change: (Tracker) -> Tracker): List<GameEvent> {
     var before = Tracker()
@@ -71,7 +86,10 @@ class HabitTicks(
     val minutes = moveTimeBank(habitId, day, event)
     val detail = if (event == JournalEvent.MARK) now?.let(TrackerTables::valueName) ?: "cleared" else ""
     journal.log(event, habit = habitId, value = minutes.toLong(), source = source, detail = detail, day = day)
-    val won = withContext(compute) { BrainGame.events(before, after, day, clock.today(), firstDayOfWeek()) }
+    // A day of a time of day already over is missed, or given back, as it changes.
+    misses?.settle()
+    val from = dataStore.getBrainCountsFrom().first()
+    val won = withContext(compute) { BrainGame.events(before, after, day, clock.today(), firstDayOfWeek(), from) }
     won.forEach { logGame(it, day) }
     return won
   }

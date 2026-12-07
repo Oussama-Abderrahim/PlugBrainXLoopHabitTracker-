@@ -94,7 +94,25 @@ fun BankSheet(
   }
 }
 
-/** A habit done ahead, from the dashboard: its minutes are banked for later today. */
+/**
+ * What a challenge done banked, as a sentence or two: the minutes that paid back what the bank
+ * owed, then the rest, to spend on this app at a [gate] or later today otherwise.
+ */
+@Composable
+internal fun bankedMessage(minutes: Int, paidBack: Int, gate: Boolean): String {
+  val left = minutes - paidBack
+  return listOfNotNull(
+    pluralStringResource(R.plurals.bank_paid_back, paidBack, paidBack).takeIf { paidBack > 0 },
+    when {
+      left > 0 && gate -> pluralStringResource(R.plurals.habit_done_banked, left, left)
+      left > 0 -> pluralStringResource(R.plurals.habit_done_earned, left, left)
+      gate -> stringResource(R.string.bank_paid_back_nothing_left)
+      else -> null
+    },
+  ).joinToString(" ")
+}
+
+/** A habit done ahead, from the dashboard: its minutes are banked for later today, once what's owed is paid back. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EarnedSheet(
@@ -103,6 +121,7 @@ fun EarnedSheet(
   onAnotherHabit: () -> Unit,
   onClose: () -> Unit,
   modifier: Modifier = Modifier,
+  paidBackMinutes: Int = 0,
   sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
 ) {
   PlugBottomSheetDrawer(
@@ -123,7 +142,7 @@ fun EarnedSheet(
     modifier = modifier,
   ) {
     Text(
-      text = pluralStringResource(R.plurals.habit_done_earned, rewardMinutes, rewardMinutes),
+      text = bankedMessage(rewardMinutes, paidBackMinutes, gate = false),
       style = MaterialTheme.typography.bodyLarge,
       textAlign = TextAlign.Center,
       modifier = Modifier.fillMaxWidth(),

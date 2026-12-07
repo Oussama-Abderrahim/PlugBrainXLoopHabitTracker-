@@ -35,6 +35,12 @@ interface TimeBankAccess {
   suspend fun takeBack(minutes: Int)
 
   /**
+   * Moves [minutes] for missed habits: below zero takes them, and the bank owes what it hasn't got;
+   * above zero gives them back. The misses write it in the journal.
+   */
+  suspend fun forMisses(minutes: Int)
+
+  /**
    * Moves [minutes] from today's bank to [packageName]'s allowance for today.
    * @return false, changing nothing, when the bank doesn't have them or the app has no limit.
    */
@@ -66,6 +72,10 @@ class AppLimitsRepository(
   override suspend fun takeBack(minutes: Int) {
     dataStore.takeBackFromTimeBank(clock.today(), minutes)
     journal.log(JournalEvent.BANK_TAKE_BACK, value = minutes.toLong())
+  }
+
+  override suspend fun forMisses(minutes: Int) {
+    dataStore.depositToTimeBank(clock.today(), minutes)
   }
 
   override suspend fun spendOn(packageName: String, minutes: Int): Boolean {

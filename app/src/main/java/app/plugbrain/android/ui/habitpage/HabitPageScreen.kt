@@ -50,6 +50,7 @@ import app.plugbrain.android.ui.today.StatTile
 import app.plugbrain.android.ui.today.flameColor
 import app.plugbrain.android.ui.today.healthColor
 import app.plugbrain.android.ui.today.healthText
+import app.plugbrain.android.ui.today.missedColor
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -257,6 +258,13 @@ private fun NumbersCard(report: HabitReport) {
     StatRow(label = stringResource(R.string.habit_page_times_done), value = numbers.format(report.timesDone))
     StatRow(label = pluralStringResource(R.plurals.habit_page_last_days, HabitReport.MONTH_DAYS, HabitReport.MONTH_DAYS), value = numbers.format(report.doneLastMonth))
     StatRow(label = stringResource(R.string.habit_page_minutes), value = stringResource(R.string.habits_row_reward, report.minutesEarned.toInt()))
+    if (report.minutesLost > 0) {
+      StatRow(
+        label = stringResource(R.string.report_lost),
+        value = stringResource(R.string.report_lost_value, report.minutesLost.toInt()),
+        valueColor = missedColor(),
+      )
+    }
     StatRow(
       label = stringResource(R.string.habit_page_since),
       value = report.since?.let { LocalDate.ofEpochDay(it).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)) }

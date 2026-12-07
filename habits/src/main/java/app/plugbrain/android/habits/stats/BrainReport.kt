@@ -49,9 +49,9 @@ data class HabitPeriod(
  * - The habits: [habitsDone] ticks, the musts' days (or weeks, or months) [mustsKept] of
  *   [mustsKept] + [mustsMissed], [bonusDone] bonus ticks, the mean strength at the end and before.
  * - The game: the [xp] earned, [perfectDays], [fullRows].
- * - The time bank and the gate, from the journal: minutes [earned][minutesEarned] and
- *   [spent][minutesSpent], gates [shown][gatesShown], [left][gatesLeft] and
- *   [unlocked][gatesUnlocked].
+ * - The time bank and the gate, from the journal: minutes [earned][minutesEarned],
+ *   [spent][minutesSpent] and [lost][minutesLost] to musts missed, gates [shown][gatesShown],
+ *   [left][gatesLeft] and [unlocked][gatesUnlocked].
  * - Time on the phone, from the days closed in the journal: [blockedSeconds] in the blocked apps,
  *   [screenSeconds] on the screen over [screenDays] days.
  *
@@ -81,6 +81,7 @@ data class BrainReport(
   val screenDays: Int,
   val journalSince: Long?,
   val habits: List<HabitPeriod>,
+  val minutesLost: Long = 0,
 ) {
   val counted: LongRange get() = days.first..minOf(days.last, today)
   val isCurrent: Boolean get() = today in days
@@ -140,6 +141,7 @@ data class BrainReport(
         fullRows = gameDays.sumOf { it.fullRows.size },
         minutesEarned = entries.sum(JournalEvent.BANK_DEPOSIT) - entries.sum(JournalEvent.BANK_TAKE_BACK),
         minutesSpent = entries.sum(JournalEvent.BANK_SPENT),
+        minutesLost = entries.sum(JournalEvent.HABIT_MISSED) - entries.sum(JournalEvent.MISS_EXCUSED),
         gatesShown = entries.count(JournalEvent.GATE_SHOWN),
         gatesLeft = entries.count(JournalEvent.GATE_LEFT),
         gatesUnlocked = entries.count(JournalEvent.GATE_UNLOCKED),

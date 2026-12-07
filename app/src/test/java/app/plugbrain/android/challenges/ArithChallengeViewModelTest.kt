@@ -14,6 +14,7 @@ import app.plugbrain.android.repository.MathChallengeRepository
 import app.plugbrain.android.testing.FakeTimeBank
 import app.plugbrain.android.testing.ViewModelTestRule
 import app.plugbrain.android.ui.challenges.presentation.ArithChallengeViewModel
+import app.plugbrain.android.ui.challenges.presentation.Banked
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -76,6 +77,24 @@ class ArithChallengeViewModelTest {
             val timestamps = dataStore.getTimestamps().first()
             assertEquals(NOW, timestamps.lastUnblock)
             assertEquals(NOW, timestamps.lastChallenge)
+        }
+    }
+
+    @Test
+    fun minutesOwedForAMissArePaidBackBeforeTheAppGetsAny() {
+        runBlocking {
+            bank.forMisses(-3)
+            setDifficulty(1)
+            dataStore.setLastChallengeTime(NOW)
+            viewModel.generateChallenge(VIDEO)
+            withTimeout(5_000) { viewModel.challenge.first { it != null } }
+
+            viewModel.onSolved()
+            assertEquals(Banked(MATH_REWARD, paidBack = 3), withTimeout(5_000) { viewModel.banked.first { it != null } })
+            viewModel.unblockApps()
+
+            awaitValue(dataStore.getProgressiveDifficulty(), 2)
+            assertEquals(listOf(VIDEO to MATH_REWARD - 3), bank.spent)
         }
     }
 

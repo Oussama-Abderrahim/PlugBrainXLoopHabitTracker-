@@ -42,6 +42,12 @@ class BlockingEngine(
     }
   }
 
+  /**
+   * Whether the app in front has a limit. Away from those apps no check is needed until one comes
+   * back, so the service drops its timer rather than wake the phone for nothing.
+   */
+  fun isLimitedInFront(state: BlockingState): Boolean = appOpenDetector.foregroundPackage?.let { it in state.limits } ?: false
+
   /** When a scheduled check comes due: the decision for the app in front, if it's a distracting one. */
   fun checkUsage(state: BlockingState, now: Long): Decision {
     val foreground = appOpenDetector.foregroundPackage

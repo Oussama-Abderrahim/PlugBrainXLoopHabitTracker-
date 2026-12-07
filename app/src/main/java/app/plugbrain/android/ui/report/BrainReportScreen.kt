@@ -52,10 +52,12 @@ import app.plugbrain.android.ui.today.SectionCard
 import app.plugbrain.android.ui.today.StatRow
 import app.plugbrain.android.ui.today.StatTile
 import app.plugbrain.android.ui.today.flameColor
+import app.plugbrain.android.ui.today.missedColor
 import app.plugbrain.android.ui.today.xpColor
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -101,7 +103,7 @@ fun BrainReportScreen(
         item(key = "span") { SpanPicker(selected = report.span, onSpan = onSpan) }
         item(key = "period") { PeriodNavigator(state, onPrevious, onNext) }
         item(key = "habits") { HabitsSummary(report) }
-        item(key = "game") { GameCard(report) }
+        item(key = "game") { GameCard(report, state.brainFrom) }
         item(key = "time") { TimeCard(report) }
         item(key = "gate") { GateCard(report) }
         if (report.stronger.isNotEmpty()) {
@@ -236,9 +238,12 @@ private fun HabitsSummary(report: BrainReport) {
   }
 }
 
+// The perfect days and full rows, and the day the Brain's level counts from.
 @Composable
-private fun GameCard(report: BrainReport) {
-  SectionCard(title = stringResource(R.string.report_game)) {
+private fun GameCard(report: BrainReport, brainFrom: Long?) {
+  val locale = LocalConfiguration.current.locales[0]
+  val from = brainFrom?.let { LocalDate.ofEpochDay(it).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)) }
+  SectionCard(title = stringResource(R.string.report_game), subtitle = from?.let { stringResource(R.string.report_brain_from, it) }) {
     StatRow(label = stringResource(R.string.report_perfect_days), value = report.perfectDays.toString(), valueColor = flameColor())
     StatRow(label = stringResource(R.string.report_full_rows), value = report.fullRows.toString())
   }
@@ -249,6 +254,13 @@ private fun TimeCard(report: BrainReport) {
   SectionCard(title = stringResource(R.string.report_time), subtitle = journalNote(report) ?: stringResource(R.string.report_time_subtitle)) {
     StatRow(label = stringResource(R.string.report_earned), value = stringResource(R.string.habits_row_reward, report.minutesEarned.toInt()))
     StatRow(label = stringResource(R.string.report_spent), value = shortDuration(report.minutesSpent))
+    if (report.minutesLost > 0) {
+      StatRow(
+        label = stringResource(R.string.report_lost),
+        value = stringResource(R.string.report_lost_value, report.minutesLost.toInt()),
+        valueColor = missedColor(),
+      )
+    }
     StatRow(label = stringResource(R.string.report_blocked_time), value = shortDuration(report.blockedSeconds / SECONDS_PER_MINUTE))
     if (report.screenDays > 0) {
       StatRow(

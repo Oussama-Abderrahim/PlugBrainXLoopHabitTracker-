@@ -70,18 +70,22 @@ habits/      pure Kotlin, no Android
   game/                      HabitHistory (days and periods kept or missed), Streak (and shields),
                              HabitHealth, BrainGame (XP, full rows, perfect days, BrainLevel)
   stats/                     HabitReport (a habit's page), BrainReport (a week or month)
+  misses/                    Misses (which musts are missed as their time ends, and what that moves),
+                             MissLedger (the days settled lately, saved as text)
 blocking/    pure Kotlin
   AppLimit, LimitRules, Unlocks, TimeBank, DayLocked (a change applies from tomorrow)
   BlockingEngine, UsageWarnings / WarningTracker, DifficultyDecay
 datastore/   DataStore preferences, one file per area
   AppLimitsDataManager (limits as DayLocked, unlocks), TimeBankDataManager, SettingsDataManager
   (day start), HabitsDataManager (gate counts), WidgetsDataManager, DayLockedCodec,
-  RemindersDataManager (ReminderSettings, and ReminderLog: today's count, mutes, alerts)
+  RemindersDataManager (ReminderSettings, and ReminderLog: today's count, mutes, alerts),
+  GameDataManager (the day the Brain counts from, the misses' ledger)
 app/
   util/Clock, Days           every "what day is it": clock.today(), dayOf(), startOfDay()
   repository/                TrackerRepository (tracker.csv), HabitRepository (gateHabits = counters),
                              HabitChallengeRepository (the gate), HabitTicks (ticks and rewards),
-                             AppLimitsRepository (blocking state, TimeBankAccess)
+                             AppLimitsRepository (blocking state, TimeBankAccess),
+                             MissedHabits (marks a miss, moves its minutes), BrainCountsFrom
   service/MathLockService    the accessibility service that blocks
   stats/                     Journal (journal.csv), DayClose (a finished day's usage), DataExport (zip),
                              BackupFolder (daily backup), DailyStats (runs both once a day)
@@ -101,7 +105,9 @@ app/
   test clocks start days at midnight.
 - **Settings the user could loosen on the spot** (limits, day start) go through `DayLocked`.
 - **Rewards** go through `HabitTicks` (ticks) or the gate's view model (finished counters), never
-  straight to the bank, so an untick can take them back.
+  straight to the bank, so an untick can take them back. Misses go through `MissedHabits`, which
+  `HabitTicks` asks to settle after every change.
+- **The Brain's XP** always counts from `getBrainCountsFrom()`: pass it to `BrainGame` and `todayHabits`.
 - **Personal data** never goes in the repo: test fixtures use made-up check marks.
 
 ## Pitfalls met so far

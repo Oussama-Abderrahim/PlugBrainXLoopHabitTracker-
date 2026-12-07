@@ -43,7 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -70,6 +69,7 @@ private const val HABIT_UNLOCK_SHEET_DELAY_MILLIS = 600L
  *
  * @param isEarning opened from the dashboard to earn time ahead, rather than gating an app.
  * @param bankedMinutes today's time bank, which a gate can spend on its app instead of a habit.
+ * @param paidBackMinutes of the reward, once done, what paid back minutes the bank owed.
  */
 @OptIn(ExperimentalMaterial3Api::class) // The bank and done sheets take a SheetState.
 @Composable
@@ -86,6 +86,7 @@ fun HabitChallengeScreen(
   onUseBankedTime: (minutes: Int) -> Unit,
   onExitChallenge: () -> Unit,
   modifier: Modifier = Modifier,
+  paidBackMinutes: Int = 0,
 ) {
   var showDoneSheet by rememberSaveable(challenge) { mutableStateOf(false) }
   var showBankSheet by rememberSaveable { mutableStateOf(false) }
@@ -126,14 +127,15 @@ fun HabitChallengeScreen(
         canSwitch = canSwitch,
         onAnotherHabit = onAnotherHabit,
         onClose = onExitChallenge,
+        paidBackMinutes = paidBackMinutes,
       )
     } else {
       UnlockSheet(
-        unlockMinutes = rewardMinutes,
+        unlockMinutes = rewardMinutes - paidBackMinutes,
         onUnlockApp = onUnlockApp,
         onStayFocusedClick = onExitChallenge,
         title = stringResource(R.string.habit_challenge_done),
-        message = pluralStringResource(R.plurals.habit_done_banked, rewardMinutes, rewardMinutes),
+        message = bankedMessage(rewardMinutes, paidBackMinutes, gate = true),
       )
     }
   }

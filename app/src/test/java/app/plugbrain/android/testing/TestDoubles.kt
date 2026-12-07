@@ -71,6 +71,7 @@ class FakeTimeBank(minutes: Int = 0) : TimeBankAccess {
     val deposits: MutableList<Int> = CopyOnWriteArrayList()
     val spent: MutableList<Pair<String, Int>> = CopyOnWriteArrayList()
     val takenBack: MutableList<Int> = CopyOnWriteArrayList()
+    val forMisses: MutableList<Int> = CopyOnWriteArrayList()
 
     override fun balance(): Flow<Int> = balance
 
@@ -82,6 +83,11 @@ class FakeTimeBank(minutes: Int = 0) : TimeBankAccess {
     override suspend fun takeBack(minutes: Int) {
         takenBack += minutes
         balance.value -= minutes
+    }
+
+    override suspend fun forMisses(minutes: Int) {
+        forMisses += minutes
+        balance.value += minutes
     }
 
     override suspend fun spendOn(

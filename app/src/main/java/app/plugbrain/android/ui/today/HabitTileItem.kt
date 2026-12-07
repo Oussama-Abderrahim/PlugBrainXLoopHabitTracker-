@@ -39,6 +39,7 @@ import app.plugbrain.android.R
 import app.plugbrain.android.habits.DueState
 import app.plugbrain.android.ui.habits.loopColor
 import app.plugbrain.android.ui.today.presentation.HabitTile
+import app.plugbrain.android.widgets.CROSS_ARM
 import app.plugbrain.android.widgets.DISC_RADIUS
 import app.plugbrain.android.widgets.OUTLINE_WIDTH
 import app.plugbrain.android.widgets.RING_WIDTH
@@ -54,8 +55,8 @@ private const val MIN_STREAK_SHOWN = 2
 
 /**
  * One habit as a tile, like its home-screen widget: the score ring in its color, a tick once done
- * today, and its name, faded when it isn't due today; a dot for its health and a flame with its
- * streak. A tap ticks or unticks today; holding it opens the habit's page.
+ * today or a ✗ once missed, and its name, faded when it isn't due today; a dot for its health and a
+ * flame with its streak. A tap ticks or unticks today; holding it opens the habit's page.
  */
 @Composable
 internal fun HabitTileItem(
@@ -65,14 +66,14 @@ internal fun HabitTileItem(
   modifier: Modifier = Modifier,
 ) {
   val color = loopColor(tile.color) ?: MaterialTheme.colorScheme.primary
-  val dueText = stringResource(
-    when {
-      tile.isDone -> R.string.today_state_done
-      tile.due == DueState.MET -> R.string.today_state_met
-      tile.due == DueState.OFF -> R.string.today_state_off
-      else -> R.string.today_state_not_done
-    },
-  )
+  val dueText = when {
+    tile.isDone -> stringResource(R.string.today_state_done)
+    tile.isMissed && tile.lostMinutes > 0 -> stringResource(R.string.today_state_missed_lost, tile.lostMinutes)
+    tile.isMissed -> stringResource(R.string.today_state_missed)
+    tile.due == DueState.MET -> stringResource(R.string.today_state_met)
+    tile.due == DueState.OFF -> stringResource(R.string.today_state_off)
+    else -> stringResource(R.string.today_state_not_done)
+  }
   val streakText = pluralStringResource(R.plurals.today_streak, tile.streak, tile.streak).takeIf { tile.streak >= MIN_STREAK_SHOWN }
   val dot = healthColor(tile.health)
   // A steady habit has no dot, and nothing to say about it.
@@ -137,7 +138,13 @@ private fun TileContent(
       // A habit not due today stays to tick, quieter.
       .alpha(if (tile.isResting) RESTING_ALPHA else 1f),
   ) {
-    HabitRing(color = color, score = tile.score, isDone = tile.isDone, modifier = Modifier.size(44.dp))
+    HabitRing(
+      color = color,
+      score = tile.score,
+      isDone = tile.isDone,
+      missedColor = if (tile.isMissed) missedColor() else null,
+      modifier = Modifier.size(44.dp),
+    )
     Text(
       text = tile.name,
       style = MaterialTheme.typography.bodySmall,
@@ -157,6 +164,7 @@ private fun HabitRing(
   color: Color,
   score: Float,
   isDone: Boolean,
+  missedColor: Color?,
   modifier: Modifier = Modifier,
 ) {
   Canvas(modifier = modifier) {
@@ -188,6 +196,11 @@ private fun HabitRing(
       drawPath(tick, color = Color.White, style = Stroke(side * TICK_WIDTH, cap = StrokeCap.Round, join = StrokeJoin.Round))
     } else {
       drawCircle(color = track, radius = radius, style = Stroke(side * OUTLINE_WIDTH))
+      missedColor?.let { cross ->
+        val arm = radius * CROSS_ARM
+        drawLine(cross, center + Offset(-arm, -arm), center + Offset(arm, arm), strokeWidth = side * TICK_WIDTH, cap = StrokeCap.Round)
+        drawLine(cross, center + Offset(-arm, arm), center + Offset(arm, -arm), strokeWidth = side * TICK_WIDTH, cap = StrokeCap.Round)
+      }
     }
   }
 }

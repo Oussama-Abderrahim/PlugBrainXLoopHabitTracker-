@@ -176,6 +176,17 @@ class BlockingEngineTest {
     }
 
     @Test
+    fun `the gate and the keyboard keep a limited app in front, another app doesn't`() {
+        window(VIDEO)
+        window(PLUGBRAIN)
+        window("com.android.systemui")
+        assertTrue(engine.isLimitedInFront(state()))
+
+        window(LAUNCHER)
+        assertFalse(engine.isLimitedInFront(state()))
+    }
+
+    @Test
     fun `the gate is shown again only over a distracting app that is over its allowance`() {
         used[VIDEO] = 30
         assertFalse(engine.shouldShowChallengeAgain(state(), NOW))

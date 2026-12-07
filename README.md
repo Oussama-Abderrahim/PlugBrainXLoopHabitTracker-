@@ -19,7 +19,7 @@ No ads, no tracking, no internet needed.
 [![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)](#build)
 [![Last commit](https://img.shields.io/github/last-commit/Oussama-Abderrahim/PlugBrainXLoopHabitTracker-?color=0D7777)](https://github.com/Oussama-Abderrahim/PlugBrainXLoopHabitTracker-/commits/master)
 
-[Why](#why-brain-enforcer) · [How it works](#how-it-works) · [Habits](#habits) · [The game](#the-game-with-no-stakes) · [Build](#build) · [Credits](#credits-and-license)
+[Why](#why-brain-enforcer) · [How it works](#how-it-works) · [Habits](#habits) · [The game](#the-game) · [Build](#build) · [Credits](#credits-and-license)
 
 </div>
 
@@ -45,10 +45,11 @@ want more of in your day.
 
 - 📿 **Habits are the toll.** Past an app's daily limit, the gate asks for a habit you can do on the spot: 100 tasbih on the counter, 20 push-ups, one tap or volume press each. Done, and the app opens.
 - 🏦 **A time bank.** Every habit earns minutes, at the gate or ahead of time: the morning adhkar, the prayer, the wird, the workout. Spend them at the gate on the app you want. They're gone when the day starts over.
+- ⏰ **A must has a deadline.** A daily must with a time of day that isn't done in it is marked missed and costs its minutes. Done in time but ticked late? Say so and they come back.
 - 📈 **Harder as you scroll more.** Each unlock raises the gate's level, so heavy use asks for longer habits. Time away brings it back down.
 - 🔒 **No loosening on the spot.** A new app limit only applies from tomorrow, and so does a new start of the day. Today's limit is today's limit.
 - 📊 **Your tracker, built in.** Bring your habits and their history from Loop Habit Tracker, with Loop's own scores. Tick them on the Today screen or from home-screen widgets. Daily, on set weekdays, a few times a week or a month; a must, or a bonus.
-- 🧠 **A game with no stakes.** Habits earn XP and level up your Brain; streaks earn shields. Each habit shows how it's doing, and a weekly report sums it up. A missed habit costs nothing, it only shows.
+- 🧠 **A game.** Habits earn XP and level up your Brain; streaks earn shields. Each habit shows how it's doing, and a weekly report sums it up.
 - 🔔 **Gentle reminders.** An evening check-in and a nudge or two when a habit slips, never more than you allow, never in quiet hours.
 - 🔐 **Private by design.** Like PlugBrain: no internet permission, no account, no analytics. Nothing leaves your phone.
 
@@ -67,23 +68,26 @@ want more of in your day.
 | **Done, then ticked** | 📖 the wird, 🕌 a prayer, 💧 water, 🚶 10k steps | Away from the phone, then ticked | No, its minutes wait in the bank |
 
 Either kind can have a time of day, such as "until 12:00". The gate only asks for a timed counter
-then, and a late tick still counts.
+then. For a must due every day or on set weekdays, it's a deadline too: missed, it's marked ✗ and its
+minutes leave the bank, which can owe them. A late tick earns them again; done in time, or skipped,
+they come back.
 
 <div align="center">
   <img src="assets/readme/brain-enforcer/widgets.png" alt="Home-screen widgets: habits to tick with Loop's score ring and a health dot, today's habit health with the habits that need you and the Brain's level, and today's time bank with a button to earn more" width="48%" />
 </div>
 
-## The game, with no stakes
+## The game
 
 Everything is worked out from your check marks, Loop's history included, so an untick takes back
-what its tick gave. Nothing is ever taken away for a miss.
+what its tick gave. The game takes nothing away for a miss; only the time bank does, for a must
+with a time of day.
 
 - **Health.** Each habit is thriving, steady, slipping or falling behind, from Loop's strength and
   its last misses. The ones that need you come first on Today.
 - **Streaks and shields.** Days in a row, or weeks or months for a habit counted in them. Every 7
   in a row earns a shield that saves the streak from one miss.
 - **XP and the Brain level.** Each habit done earns XP; a full row of a tag and a perfect day earn
-  more.
+  more. With a long history, the Brain starts at level 10, counted from the day that puts it there.
 - **A page per habit.** Its strength over 13 weeks, those weeks day by day, and the weekday it slips
   on.
 - **The Brain report.** A week or a month: musts kept, XP, time earned and spent, time in the
@@ -93,7 +97,7 @@ what its tick gave. Nothing is ever taken away for a miss.
 
 <div align="center">
   <img src="assets/readme/brain-enforcer/habit-page.png" alt="A habit's page: 92% strength, 110 days in a row with a shield, its strength over 13 weeks, and a calendar of those weeks where Fridays are often missed" width="32%" />
-  <img src="assets/readme/brain-enforcer/brain-report.png" alt="The Brain report for last week in dark mode: 9 of 15 musts kept, 14 habits done, strength 69%, 1,940 XP, perfect days, time earned and spent, and the gate's counts" width="32%" />
+  <img src="assets/readme/brain-enforcer/brain-report.png" alt="The Brain report for last week in dark mode: 9 of 15 musts kept, 14 habits done, strength 69%, 1,940 XP, the day the Brain counts from, perfect days, time earned, spent and lost to missed musts, and the gate's counts" width="32%" />
 </div>
 
 ## Build

@@ -10,6 +10,7 @@ import app.plugbrain.android.ui.main.presentation.DashboardStatus
 import app.plugbrain.android.ui.main.presentation.MainScreenState
 import app.plugbrain.android.ui.main.presentation.RequiredPermission
 import app.plugbrain.android.ui.theme.PlugBrainTheme
+import app.plugbrain.android.ui.today.MissedDialog
 import app.plugbrain.android.ui.today.TodayScreen
 import app.plugbrain.android.ui.today.presentation.HabitGroup
 import app.plugbrain.android.ui.today.presentation.HabitTile
@@ -127,6 +128,58 @@ class TodayScreenScreenshotTest {
     @Test
     fun todayScreenEmptyTest() {
         paparazzi.snapshot { today(active, habits = TodayHabits(emptyList(), 0, 0, 0, 0f)) }
+    }
+
+    // Fajr's time of day ended before it was ticked: missed, and its 10 minutes gone from the bank.
+    private val fajrMissed = HabitTile("prayers:fajr", "الفجر 🕌", "#388E3C", 0.6f, false, 10, isMissed = true, lostMinutes = 10)
+
+    private val missedMorning =
+        TodayHabits(
+            groups =
+                listOf(
+                    HabitGroup(
+                        tag = "Prayers",
+                        tiles =
+                            listOf(
+                                fajrMissed,
+                                HabitTile("prayers:dhuhr", "الظهر 🕌", "#388E3C", 0.7f, false, 10, health = HabitHealth.THRIVING),
+                                HabitTile("prayers:asr", "العصر 🕌", "#388E3C", 0.5f, false, 10),
+                            ),
+                    ),
+                ),
+            doneCount = 0,
+            totalCount = 3,
+            earnedMinutes = 0,
+            strength = 0.6f,
+            brain = Brain(xp = 9_000, perfectDays = 1),
+            lostMinutes = 10,
+        )
+
+    @Test
+    fun todayScreenMissedTest() {
+        paparazzi.snapshotWithLargeFont { today(active, habits = missedMorning) }
+    }
+
+    @Test
+    fun todayScreenMissedDarkTest() {
+        paparazzi.snapshot { today(active, darkTheme = true, habits = missedMorning) }
+    }
+
+    @Test
+    fun missedDialogTest() {
+        paparazzi.snapshotWithLargeFont { missedDialog() }
+    }
+
+    @Test
+    fun missedDialogDarkTest() {
+        paparazzi.snapshot { missedDialog(darkTheme = true) }
+    }
+
+    @Composable
+    private fun missedDialog(darkTheme: Boolean = false) {
+        PlugBrainTheme(dynamicColor = false, darkTheme = darkTheme) {
+            MissedDialog(tile = fajrMissed, onDone = {}, onDismiss = {})
+        }
     }
 
     @Composable

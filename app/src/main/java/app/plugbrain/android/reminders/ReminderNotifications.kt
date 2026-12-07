@@ -20,7 +20,7 @@ private const val MAX_ACTIONS = 3
 /**
  * The reminders as notifications, in two channels the user can tune in Android's settings: the
  * check-in, and the nudges. Each has buttons: Done for a habit, through the same path as a widget's
- * tick, and Mute for a week.
+ * tick, and Mute for a week; a miss has Done in time and Done late.
  */
 class ReminderNotifications(private val context: Context) {
   private val resources get() = context.resources
@@ -46,8 +46,13 @@ class ReminderNotifications(private val context: Context) {
     is Reminder.WindowEnding -> nudge(
       reminder,
       resources.getQuantityString(R.plurals.reminder_window_ending, reminder.minutesLeft, reminder.minutesLeft, reminder.habit.name),
-      resources.getString(R.string.reminder_window_ending_text),
+      if (reminder.stakeMinutes > 0) {
+        resources.getQuantityString(R.plurals.reminder_window_ending_stake, reminder.stakeMinutes, reminder.stakeMinutes)
+      } else {
+        resources.getString(R.string.reminder_window_ending_text)
+      },
     )
+    is Reminder.Missed -> missed(reminder)
     is Reminder.Slipping -> nudge(
       reminder,
       resources.getString(
@@ -75,11 +80,27 @@ class ReminderNotifications(private val context: Context) {
     return builder
   }
 
+  // "Fajr missed: -10 min", with the two ways to tick it now: done in time, which gives them back, or late.
+  private fun missed(reminder: Reminder.Missed): NotificationCompat.Builder {
+    val habit = reminder.habit
+    val text = resources.getQuantityString(R.plurals.reminder_missed_text, reminder.minutes, reminder.minutes)
+    return builder(NUDGES_CHANNEL, reminder.kind)
+      .setContentTitle(resources.getString(R.string.reminder_missed, habit.name, reminder.minutes))
+      .setContentText(text)
+      .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+      .addAction(
+        0,
+        resources.getString(R.string.reminder_done_in_time),
+        action(ReminderActionsReceiver.doneInTime(context, habit.id, reminder.day), "in_time", habit.id),
+      )
+      .addAction(0, resources.getString(R.string.reminder_done_late), action(ReminderActionsReceiver.done(context, habit.id, reminder.day), "late", habit.id))
+  }
+
   private fun nudge(reminder: Reminder, title: String, text: String): NotificationCompat.Builder {
     val habit = when (reminder) {
       is Reminder.WindowEnding -> reminder.habit
       is Reminder.Slipping -> reminder.habit
-      is Reminder.CheckIn -> null
+      is Reminder.CheckIn, is Reminder.Missed -> null
     }
     val builder = builder(NUDGES_CHANNEL, reminder.kind).setContentTitle(title).setContentText(text)
     habit?.let {

@@ -8,6 +8,7 @@ import app.plugbrain.android.habits.TimeWindow
 import app.plugbrain.android.habits.game.GameEvent
 import app.plugbrain.android.habits.journal.JournalEvent
 import app.plugbrain.android.habits.journal.JournalSource
+import app.plugbrain.android.habits.misses.MissLedger
 import app.plugbrain.android.habits.tracker.LoopCsvExport
 import app.plugbrain.android.habits.tracker.Tracker
 import app.plugbrain.android.habits.tracker.mergedWith
@@ -23,10 +24,13 @@ import java.io.IOException
 import java.io.InputStream
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -94,14 +98,18 @@ class HabitsViewModel(
   private val io: CoroutineDispatcher = Dispatchers.IO,
   private val journal: Journal = Journal.None,
   private val compute: CoroutineDispatcher = Dispatchers.Default,
+  misses: Flow<MissLedger> = flowOf(MissLedger()),
+  brainFrom: Flow<Long?> = flowOf(null),
+  private val settleMisses: suspend () -> Unit = {},
 ) : ViewModel() {
   val state: StateFlow<HabitsState?> = repository.tracker
     .map { habitsState(it, clock.today()) }
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-  /** Today's habits in rows by tag, with the day's stats, for the Today screen. */
-  val today: StateFlow<TodayHabits?> = repository.tracker
-    .map { todayHabits(it, clock.today(), firstDayOfWeek()) }
+  /** Today's habits in rows by tag, with the day's stats and what the misses cost, for the Today screen. */
+  val today: StateFlow<TodayHabits?> = combine(repository.tracker, misses, brainFrom) { tracker, missed, from ->
+    todayHabits(tracker, clock.today(), firstDayOfWeek(), missed, from)
+  }
     // Streaks, health and XP go through the whole history.
     .flowOn(compute)
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -119,6 +127,23 @@ class HabitsViewModel(
   /** A tap on a habit's tile on the Today screen: done today, or not done once it was. */
   fun flipToday(habitId: String) {
     viewModelScope.launch { ticks.flip(habitId, clock.today(), JournalSource.TODAY).forEach { _won.emit(it) } }
+  }
+
+  /**
+   * A tick, on the Today screen, of a must missed today as its time of day ended: done [inTime] but
+   * not ticked, which gives the miss back, or done late, which only earns its reward again.
+   */
+  fun doneMissed(habitId: String, inTime: Boolean) {
+    viewModelScope.launch {
+      val today = clock.today()
+      val won = if (inTime) ticks.doneInTime(habitId, today, JournalSource.TODAY) else ticks.done(habitId, today, JournalSource.TODAY)
+      won.forEach { _won.emit(it) }
+    }
+  }
+
+  /** Settles the musts whose time of day ended, for a Today screen coming back into view. */
+  fun settleMisses() {
+    viewModelScope.launch { settleMisses.invoke() }
   }
 
   /**

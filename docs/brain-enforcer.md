@@ -74,11 +74,16 @@ by all apps, whether it was done at a gate or ahead of time:
   app when you unlock, so it works as before.
 - **Ticks earn too.** A tick means the habit is done (the 100 counted, the pages read), so ticking
   any habit for today, in the Habits tab or from a widget, banks its reward, even when it's ticked
-  after its time. Unticking it (a tick by mistake) takes the whole reward back and starts its count
-  at the gate over. If those minutes were spent already, the bank goes below zero ("owed"): the next
-  habits pay them back before anything can be spent, and the new day clears it like the rest. Ticks on
-  other days earn nothing. `HabitTicks` holds this rule.
+  after its time. Unticking it (a tick by mistake) takes the whole reward back, clears the day and
+  starts its count at the gate over. If those minutes were spent already, the bank goes below zero
+  ("owed"): the next habits pay them back before anything can be spent. Ticks on other days earn
+  nothing. `HabitTicks` holds this rule.
+- **Missed musts cost their reward**, below zero too: see [Missed musts](#missed-musts).
 - **New day.** What's left in the bank is lost when the day starts over, like the apps' allowances.
+  Minutes owed stay owed until habits pay them back.
+- **At the gate, owed minutes come first.** A habit finished there pays back what's owed, and the
+  sheet says so ("10 minutes paid back what the bank owed. 5 minutes banked.") and unlocks the app
+  only with what's left; with nothing left, only **Stay focused** remains.
 
 Math, which only comes up when no habit is left, is worth 5 min. `TimeBank` in `:blocking` holds the
 rules (balance, deposit, withdraw); `AppLimitsRepository.spendOn` takes the minutes from the bank
@@ -95,8 +100,8 @@ Every habit is one of two kinds, with an optional time of day, and a reward:
 
 **Timed** isn't a third kind: either kind can have a time of day ("until 12:00", "09:00–11:30").
 It's a reminder of when to do it, shown in the list, and the gate only asks for a timed counter in
-it. Ticks aren't checked against it: a habit done in its time is often ticked later, and still
-counts and earns.
+it. For a must due every day or on set weekdays it's also a deadline: not done when it ends, it's
+[missed](#missed-musts). A tick after it still counts and earns.
 
 So the gate offers two things: spend banked time, earned by any habit, or do a counter now.
 
@@ -130,8 +135,9 @@ against you. Re-importing from Loop keeps the schedule set here.
 ### Health, streaks and the Brain
 
 All three are worked out from the check marks each time (`habits/game`), never stored: an untick
-takes back what its tick gave, and a Loop import counts from its first day. There are no stakes:
-nothing is taken for a missed habit, it only shows.
+takes back what its tick gave, and a Loop import counts from its first day. The game takes
+nothing away: a miss only shows, in the habit's health and streak. The one cost is in the time
+bank, for a must with a time of day ([Missed musts](#missed-musts)).
 
 - **Health** (`HabitHealth`), a dot on each Today tile (and a word for TalkBack): **thriving**
   (green; Loop strength 80%+ and not falling), **steady** (no dot), **slipping** (amber; down 10
@@ -146,7 +152,11 @@ nothing is taken for a missed habit, it only shows.
   reward, a counter a fifth more. A **full row** (every must due in a row, at least 2) adds 20 XP a
   habit, a **perfect day** (every must due, at least 2) 200. Level n starts at 500 × (n − 1)² XP,
   with a new title every 5 levels (Novice, Apprentice, Steady, Disciplined, …). The Brain card on
-  Today shows the level, the XP bar and the perfect days in a row; a tick that fills a row, makes
+  Today shows the level, the XP bar and the perfect days in a row.
+- **The level counts from a start day** (`BrainCountsFrom`), picked once, the first time there's a
+  history: the day that puts the Brain at **level 10** then, and never before 1 January 2026.
+  Counted from Loop's first day, years of history put it at level 37, which said nothing. The Brain
+  report says the day. A tick that fills a row, makes
   the day perfect or reaches a level says so in a toast, and the journal writes it down
   (`full_row`, `perfect_day`, `level_up`).
 - The gate's own "level" is now its **difficulty**, so the two don't mix.
@@ -160,7 +170,10 @@ view, modeled on a home screen of habit widgets:
   minutes they earned, and habit strength (the average Loop score).
 - **Habits as tiles**, five to a row (three with a large system font), each like its widget: the
   score ring in its color and a tick once done, faded when it rests today. A tap ticks or unticks today (with the reward going
-  in or back out of the bank); holding a tile opens the habit's page.
+  in or back out of the bank); holding a tile opens the habit's page. A missed must shows a red ✗
+  and what it cost ("Missed, −10 min"); a tap on it asks whether it was **done in time** (the
+  minutes come back) or **done late** (it earns its reward again, and stays missed). The earned
+  stat adds what misses cost today ("earned, −10 min missed").
 - **Rows by tag**: each tag is a titled row, in the order of its first habit in the list. Habits
   without a tag are grouped by Loop color. The tag is set in the editor (with the tags in use
   offered as suggestions) and saved as Loop's category, which a Loop import doesn't overwrite.
@@ -172,8 +185,8 @@ view, modeled on a home screen of habit widgets:
 ### Habits tab: the tracker, with add, edit and delete
 
 The **Habits** tab is the tracker, like Loop's main list, for the last few days. Each habit shows in its Loop color with its score ring, how it's done, what it earns and when
-("×100 · +10 min · until 12:00 · 3× a week · bonus"), and its last 4 days; a tap cycles a day through done, not done
-and unknown, as in Loop.
+("×100 · +10 min · until 12:00 · 3× a week · bonus"), and its last 4 days; a tap cycles a day through done, skipped,
+not done and unknown, as in Loop with skips on. Skipping a missed must excuses it.
 
 - A tap on a habit's name opens its page, with **Edit** at the top.
 - **New habit** (the button at the bottom) and Edit open the editor: name, Loop
@@ -226,7 +239,8 @@ tracker:
   with a tick once done today. A tap ticks or unticks today, through `HabitTicks`, so the gate's
   habits bank their reward. Adding one opens a picker of the tracker's yes/no habits, which also
   says what each gate habit earns. If its habit disappears after an import, the widget asks for
-  another one. A dot in its corner shows the habit's health, unless it's steady.
+  another one. A dot in its corner shows the habit's health, unless it's steady. A missed must shows
+  a red ✗, and a tap ticks it late.
 - **Habit health** (2×2): today's musts done of the ones due as a ring ("7/16"), up to three habits
   that need you with their health dots (as in Today's Needs you row), and the Brain's level. A tap
   opens the app.
@@ -248,7 +262,11 @@ Off until turned on in **Limits tab → Reminders**, which asks for Android's pe
   keep it tonight". It comes at its time even in the quiet hours, once a day, and not at all when
   nothing is left.
 - **Before a time of day ends**: half an hour before a habit's time of day closes, if it's not
-  done ("نافلة الضحى ends in 30 minutes"), with **Done** and **Mute for a week**.
+  done ("نافلة الضحى ends in 30 minutes"), with **Done** and **Mute for a week**. For a must it can
+  miss, it says what missing it costs.
+- **When a must is missed**: as its time of day ends ("الفجر missed: −10 min"), in place of the
+  nudge, with **Done in time** and **Done late**. It doesn't count in the day's cap, and makes no
+  sound in the quiet hours.
 - **When a habit slips**: once the quiet hours end, the habit falling behind or slipping the most,
   with the same buttons. One a day, and the same habit once a week at most unless it gets worse.
 - **At most 2 a day** (1 to 5; the user picked 2), one kept for the check-in until it has come,
@@ -264,6 +282,32 @@ which needs no permission: one can come a few minutes late, and counts the minut
 The journal writes each one shown (`reminder_sent`), held back by the cap or the quiet hours
 (`reminder_held`), tapped (`reminder_opened`), muted and unmuted, and every change of the settings
 (`reminders_set`).
+
+### Missed musts
+
+A must with a time of day, due every day or on set weekdays, that isn't done when its time ends is
+**missed**: it's marked not done (Loop's ✗, the third state besides done and not yet), and its
+reward is taken from the time bank, below zero if the bank hasn't got it. Bonus habits, and ones
+due a few times a week or month, are never missed this way: their time of day stays a reminder.
+
+| Then | The minutes | The day |
+| --- | --- | --- |
+| **Done late** (any tick: Today, a widget, the Habits tab, the notification) | Earns its reward again, so it comes out even | Done; the miss still counts in the report |
+| **Done in time, ticked late** (the ✗ tile on Today, or the notification) | The minutes come back | Done |
+| **Skipped** (a tap in the Habits tab) | The minutes come back | A day off: neither counts nor breaks the streak |
+| **Unticked or unskipped** again | Missed again | Not done |
+
+- **When it's settled**: the reminders' alarm comes as each time of day ends, reminders on or not;
+  then after every tick, when the app starts and each time it's opened. An inexact alarm, so a
+  miss can come a few minutes late.
+- **Nothing before the first look** is charged: not Loop's history, nor a time of day moved to one
+  already over. Only today and yesterday are settled.
+- **A time of day across the day start** (قيام الليل, 23:00–05:00) counts for the day it starts in.
+- **Where it shows**: the ✗ on the tile and the widget, Today's earned stat, the time bank going
+  below zero ("owed"), the report's **Lost to missed musts** and the same row on the habit's page.
+  The journal writes `habit_missed` and `miss_excused`.
+- The rules are `Misses` and `MissLedger` (`habits/misses`), tested without Android; `MissedHabits`
+  (`repository/`) marks the day, moves the minutes and keeps the ledger in DataStore.
 
 ### Heads-ups before the gate
 

@@ -8,6 +8,7 @@ import app.plugbrain.android.habits.game.BrainGame
 import app.plugbrain.android.habits.game.HabitHealth
 import app.plugbrain.android.habits.game.HabitHistory
 import app.plugbrain.android.habits.game.Streak
+import app.plugbrain.android.habits.misses.MissLedger
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
 import java.time.DayOfWeek
@@ -22,7 +23,8 @@ import java.time.DayOfWeek
  * @param strength the habits' average score, from 0 to 1, as Loop works it out.
  * @param needsYou the musts still due today that are slipping or falling behind, or whose week or
  *   month needs every day left; the worst first.
- * @param brain the XP and level, from every habit done so far.
+ * @param brain the XP and level, from every habit done since the day the Brain counts from.
+ * @param lostMinutes what the musts missed today, at the end of their time of day, cost.
  */
 data class TodayHabits(
   val groups: List<HabitGroup>,
@@ -33,6 +35,7 @@ data class TodayHabits(
   val bonusDone: Int = 0,
   val needsYou: List<HabitTile> = emptyList(),
   val brain: Brain? = null,
+  val lostMinutes: Int = 0,
 )
 
 /** The habits with one [tag], or of one Loop color when they have none (then [tag] is null). */
@@ -45,6 +48,8 @@ data class HabitGroup(
  * A habit as a tile: its Loop color and score ring, ticked once done today. [due] says whether it's
  * still due today: a habit not due, or whose week or month has all it needs, rests. Then its
  * [health], and its [streak]: days in a row, or weeks or months for a habit counted in them.
+ * [isMissed] once it's marked not done today, by hand or as its time of day ended, which cost
+ * [lostMinutes].
  */
 data class HabitTile(
   val id: String,
@@ -57,6 +62,8 @@ data class HabitTile(
   val isBonus: Boolean = false,
   val health: HabitHealth = HabitHealth.STEADY,
   val streak: Int = 0,
+  val isMissed: Boolean = false,
+  val lostMinutes: Int = 0,
 ) {
   val isResting: Boolean get() = !isDone && (due == DueState.MET || due == DueState.OFF)
 }
@@ -64,25 +71,35 @@ data class HabitTile(
 /**
  * The tracker's yes/no habits on [today]. Groups are tags, then Loop colors for the habits without a
  * tag, each in the order of its first habit in the list, its habits in list order. Weeks start on
- * [firstDayOfWeek], for the habits due a few times a week.
+ * [firstDayOfWeek], for the habits due a few times a week. [misses] says what the ones missed cost,
+ * and the Brain counts [brainFrom] that day.
  */
-fun todayHabits(tracker: Tracker, today: Long, firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY): TodayHabits {
+fun todayHabits(
+  tracker: Tracker,
+  today: Long,
+  firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
+  misses: MissLedger = MissLedger(),
+  brainFrom: Long? = null,
+): TodayHabits {
   val rewards = tracker.toHabits().associate { it.id to it.rewardMinutes }
   val habits = tracker.activeHabits.filterNot { it.isNumerical }
   val dues = habits.associate { it.id to (tracker.due(it.id, today, firstDayOfWeek) ?: Due(DueState.DUE)) }
   val tiles = habits.map { habit ->
     val history = HabitHistory(tracker, habit.id, firstDayOfWeek)
+    val value = tracker.value(habit.id, today)
     HabitTile(
       id = habit.id,
       name = habit.name.trim(),
       color = habit.color,
       score = tracker.score(habit.id, today).toFloat(),
-      isDone = Checkmark.isYes(tracker.value(habit.id, today)),
+      isDone = Checkmark.isYes(value),
       rewardMinutes = rewards[habit.id] ?: 0,
       due = dues.getValue(habit.id).state,
       isBonus = tracker.setup(habit.id)?.isBonus == true,
       health = HabitHealth.of(tracker, history, today),
       streak = Streak.of(history, today).current,
+      isMissed = value == Checkmark.NO,
+      lostMinutes = misses.lost(habit.id, today),
     )
   }
   val groups = habits.zip(tiles)
@@ -99,14 +116,15 @@ fun todayHabits(tracker: Tracker, today: Long, firstDayOfWeek: DayOfWeek = DayOf
     strength = if (tiles.isEmpty()) 0f else tiles.map { it.score }.average().toFloat(),
     bonusDone = done.count { it.isBonus },
     needsYou = needsYou(tiles, dues, tracker),
-    brain = BrainGame(tracker, firstDayOfWeek).brain(today),
+    brain = BrainGame(tracker, firstDayOfWeek).brain(today, brainFrom),
+    lostMinutes = misses.lostOn(today),
   )
 }
 
 // The musts still due today that need a push: falling behind, then slipping, then the ones whose
-// week or month needs every day left. At most a row of them.
+// week or month needs every day left. At most a row of them; none missed, too late for a push.
 private fun needsYou(tiles: List<HabitTile>, dues: Map<String, Due>, tracker: Tracker): List<HabitTile> =
-  tiles.filter { !it.isBonus && it.due == DueState.DUE }
+  tiles.filter { !it.isBonus && it.due == DueState.DUE && !it.isMissed }
     .mapNotNull { tile ->
       val periodic = tracker.schedule(tile.id)?.kind !in DAY_BY_DAY
       when {

@@ -35,11 +35,19 @@ class TimeBankTest {
 
         assertNull(owing.withdraw(TODAY, 1))
         assertEquals(TimeBank(TODAY, 5), owing.deposit(TODAY, 15))
-        assertEquals(0, owing.balance(TODAY + 1))
     }
 
     @Test
-    fun `the bank empties at midnight`() {
+    fun `minutes owed stay owed when the day starts over`() {
+        val owing = TimeBank(TODAY - 1, -10)
+
+        assertEquals(-10, owing.balance(TODAY))
+        assertEquals(TimeBank(TODAY, 5), owing.deposit(TODAY, 15))
+        assertEquals(TimeBank(TODAY, -25), owing.deposit(TODAY, -15))
+    }
+
+    @Test
+    fun `what's banked goes at midnight`() {
         val yesterday = TimeBank(TODAY - 1, 40)
 
         assertEquals(0, yesterday.balance(TODAY))

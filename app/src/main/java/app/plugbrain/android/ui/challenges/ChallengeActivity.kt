@@ -91,6 +91,7 @@ class ChallengeActivity : ComponentActivity() {
         val bankedMinutes by challengeViewModel.bankedMinutes.collectAsState()
         val canSwitch by challengeViewModel.canSwitch.collectAsState()
         val habitProgress by challengeViewModel.habitProgress.collectAsState()
+        val paidBack = challengeViewModel.banked.collectAsState().value?.paidBack ?: 0
         challenge?.let {
           when (it) {
             is HabitChallenge -> habitProgress?.let { progress ->
@@ -111,6 +112,7 @@ class ChallengeActivity : ComponentActivity() {
                   challengeViewModel.useBankedTime(minutes, onUnblocked = ::finishAndRemoveTask)
                 },
                 onExitChallenge = exit,
+                paidBackMinutes = paidBack,
               )
             }
             is NumericalChallenge -> NumericalChallengeScreen(
@@ -124,6 +126,7 @@ class ChallengeActivity : ComponentActivity() {
               onExitChallenge = exit,
               onPasteDetected = challengeViewModel::replaceChallenge,
               onSolved = challengeViewModel::onSolved,
+              paidBackMinutes = paidBack,
             )
             else -> Unit
           }

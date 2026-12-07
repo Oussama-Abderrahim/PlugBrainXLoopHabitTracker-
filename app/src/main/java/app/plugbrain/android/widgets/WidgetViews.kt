@@ -19,12 +19,14 @@ internal fun habitWidgetViews(context: Context, state: HabitWidgetState?): Remot
   val size = (RING_SIZE_DP * context.resources.displayMetrics.density).roundToInt()
   val primary = ContextCompat.getColor(context, R.color.widget_primary)
   val color = state?.let { loopColor(it.color)?.toArgb() } ?: primary
-  views.setImageViewBitmap(R.id.widget_habit_ring, checkRing(size, color, state?.score ?: 0f, state?.isDone == true))
+  val missed = ContextCompat.getColor(context, R.color.widget_behind).takeIf { state?.isMissed == true }
+  views.setImageViewBitmap(R.id.widget_habit_ring, checkRing(size, color, state?.score ?: 0f, state?.isDone == true, missedColor = missed))
   val name = state?.name ?: context.getString(R.string.widget_habit_missing)
   views.setTextViewText(R.id.widget_habit_name, name)
   val description = when {
     state == null -> name
     state.isDone -> context.getString(R.string.widget_habit_done, name)
+    state.isMissed -> context.getString(R.string.widget_habit_missed, name)
     else -> context.getString(R.string.widget_habit_not_done, name)
   }
   // A steady habit has no dot.

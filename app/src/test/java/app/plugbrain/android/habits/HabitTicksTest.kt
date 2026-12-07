@@ -58,7 +58,7 @@ class HabitTicksTest {
     }
 
     @Test
-    fun `unticking takes the reward back and starts the gate count over`() {
+    fun `a tap past done, to skipped, takes the reward back and starts the gate count over`() {
         runBlocking {
             tracker.update { Tracker(listOf(istighfarInLoop)).withValue(istighfar.id, today, Checkmark.YES_MANUAL) }
             bank.deposit(15)
@@ -66,7 +66,7 @@ class HabitTicksTest {
 
             ticks.toggle(istighfar.id, today, "test")
 
-            assertEquals(Checkmark.NO, tracker.current().value(istighfar.id, today))
+            assertEquals(Checkmark.SKIP, tracker.current().value(istighfar.id, today))
             assertEquals(listOf(15), bank.takenBack)
             assertEquals(0, bank.balance().first())
             assertEquals(mapOf(istighfar.id to 0), rule.dataStore.getHabitProgress(today).first())
@@ -112,14 +112,14 @@ class HabitTicksTest {
 
             ticks.flip(istighfar.id, today, "test")
 
-            assertEquals(Checkmark.NO, tracker.current().value(istighfar.id, today))
+            assertEquals(null, tracker.current().value(istighfar.id, today))
             assertEquals(listOf(15), bank.takenBack)
             assertEquals(-10, bank.balance().first())
         }
     }
 
     @Test
-    fun `a widget tap goes straight between done and not done`() {
+    fun `a widget tap goes straight to done, and back to unknown`() {
         runBlocking {
             tracker.update { Tracker(listOf(istighfarInLoop)).withValue(istighfar.id, today, Checkmark.NO) }
 
@@ -127,7 +127,7 @@ class HabitTicksTest {
             assertEquals(Checkmark.YES_MANUAL, tracker.current().value(istighfar.id, today))
             ticks.flip(istighfar.id, today, "test")
 
-            assertEquals(Checkmark.NO, tracker.current().value(istighfar.id, today))
+            assertEquals(null, tracker.current().value(istighfar.id, today))
             assertEquals(listOf(15), bank.deposits)
             assertEquals(listOf(15), bank.takenBack)
         }
@@ -166,16 +166,15 @@ class HabitTicksTest {
         runBlocking {
             tracker.update { Tracker(listOf(istighfarInLoop)) }
 
-            ticks.toggle(istighfar.id, today, "habits")
-            ticks.toggle(istighfar.id, today, "habits")
-            ticks.toggle(istighfar.id, today, "habits")
+            repeat(4) { ticks.toggle(istighfar.id, today, "habits") }
             ticks.flip(istighfar.id, today - 1, "widget")
 
-            assertEquals(listOf("tick", "untick", "mark", "tick"), journal.events)
-            assertEquals(listOf(15L, 15L, 0L, 0L), journal.entries.map { it.value })
-            assertEquals("cleared", journal.entries[2].detail)
-            assertEquals(today - 1, journal.entries[3].day)
-            assertEquals("widget", journal.entries[3].source)
+            assertEquals(listOf("tick", "untick", "mark", "mark", "tick"), journal.events)
+            assertEquals(listOf(15L, 15L, 0L, 0L, 0L), journal.entries.map { it.value })
+            assertEquals("not_done", journal.entries[2].detail)
+            assertEquals("cleared", journal.entries[3].detail)
+            assertEquals(today - 1, journal.entries[4].day)
+            assertEquals("widget", journal.entries[4].source)
         }
     }
 

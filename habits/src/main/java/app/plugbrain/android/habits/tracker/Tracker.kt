@@ -60,11 +60,15 @@ data class Tracker(
     return copy(entries = entries + (habitId to changed))
   }
 
-  /** A tap on a yes/no day, as in Loop: unknown, then yes, then no, then unknown again. */
+  /**
+   * A tap on a yes/no day, as in Loop with skips on: unknown, then yes, then skipped (a day off that
+   * excuses a miss and keeps a streak), then no, then unknown again.
+   */
   fun toggled(habitId: String, day: Long): Tracker {
     val next = when (value(habitId, day)) {
       null, Checkmark.YES_AUTO -> Checkmark.YES_MANUAL
-      Checkmark.YES_MANUAL, Checkmark.SKIP -> Checkmark.NO
+      Checkmark.YES_MANUAL -> Checkmark.SKIP
+      Checkmark.SKIP -> Checkmark.NO
       else -> null
     }
     return withValue(habitId, day, next)

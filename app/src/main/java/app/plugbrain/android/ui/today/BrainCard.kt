@@ -64,6 +64,10 @@ internal fun healthColor(health: HabitHealth): Color? = when (health) {
   HabitHealth.BEHIND -> if (isDark()) BehindDark else MaterialTheme.colorScheme.error
 }
 
+/** A missed day's ✗: the red of a habit falling behind, as in a habit's calendar. */
+@Composable
+internal fun missedColor(): Color = healthColor(HabitHealth.BEHIND) ?: MaterialTheme.colorScheme.error
+
 /** A habit's health in a word, so it's never told by color alone. */
 @Composable
 internal fun healthText(health: HabitHealth): String = stringResource(
@@ -89,7 +93,8 @@ fun gameMessage(resources: Resources, event: GameEvent): String = when (event) {
 
 /**
  * The Brain: its level and title, the XP bar to the next level, and the perfect days in a row.
- * Everything done so far counts, Loop's history too. A tap opens the Brain report.
+ * Everything done since the day it counts from counts, Loop's history too. A tap opens the Brain
+ * report.
  */
 @Composable
 internal fun BrainCard(

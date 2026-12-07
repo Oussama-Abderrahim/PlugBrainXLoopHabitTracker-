@@ -9,6 +9,7 @@ import android.content.Intent
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import app.plugbrain.android.R
+import app.plugbrain.android.datastore.getBrainCountsFrom
 import app.plugbrain.android.datastore.getWidgetHabits
 import app.plugbrain.android.repository.TimeBankAccess
 import app.plugbrain.android.repository.TrackerRepository
@@ -71,7 +72,8 @@ class HomeWidgets(
   /** Redraws the health widgets [ids], all of them by default. */
   suspend fun updateHealth(ids: IntArray = idsOf(HealthWidgetProvider::class.java)) {
     if (ids.isEmpty()) return
-    val state = HealthWidgetState.of(todayHabits(tracker.current(), clock.today(), firstDayOfWeek()))
+    val from = dataStore.getBrainCountsFrom().first()
+    val state = HealthWidgetState.of(todayHabits(tracker.current(), clock.today(), firstDayOfWeek(), brainFrom = from))
     val views = healthWidgetViews(context, state)
     views.setOnClickPendingIntent(R.id.widget_health_root, activityIntent(MainActivity::class.java))
     ids.forEach { manager.updateAppWidget(it, views) }

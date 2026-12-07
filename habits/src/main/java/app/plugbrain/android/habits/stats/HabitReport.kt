@@ -61,6 +61,8 @@ data class WeekdayRecord(
  * @param minutesEarned what its ticks put in the time bank, from the journal, ticks taken back
  *   taken off.
  * @param since its first check mark, or null for a habit never marked.
+ * @param minutesLost what missing it at the end of its time of day took from the time bank, from
+ *   the journal, misses given back taken off.
  */
 data class HabitReport(
   val habitId: String,
@@ -78,6 +80,7 @@ data class HabitReport(
   val doneLastMonth: Int,
   val minutesEarned: Long,
   val since: Long?,
+  val minutesLost: Long = 0,
 ) {
   val strength: Float get() = strengths.lastOrNull() ?: 0f
 
@@ -131,6 +134,7 @@ data class HabitReport(
         doneLastMonth = (today - MONTH_DAYS + 1..today).count(history::isDone),
         minutesEarned = journal.filter { it.habit == habitId }.sumOf(::minutesOf),
         since = history.start,
+        minutesLost = journal.filter { it.habit == habitId }.sumOf(::lostOf),
       )
     }
 
@@ -163,6 +167,12 @@ data class HabitReport(
     private fun minutesOf(entry: JournalEntry): Long = when (entry.event) {
       JournalEvent.TICK.code -> entry.value ?: 0
       JournalEvent.UNTICK.code -> -(entry.value ?: 0)
+      else -> 0
+    }
+
+    private fun lostOf(entry: JournalEntry): Long = when (entry.event) {
+      JournalEvent.HABIT_MISSED.code -> entry.value ?: 0
+      JournalEvent.MISS_EXCUSED.code -> -(entry.value ?: 0)
       else -> 0
     }
   }

@@ -137,21 +137,27 @@ class ReminderPlannerTest {
     }
 
     @Test
-    fun `a time of day gets a reminder half an hour before it ends, while it's left`() {
+    fun `a time of day gets a reminder half an hour before it ends, with what missing it costs, while it's left`() {
         val checks = tracker(duha, setups = windows)
+        val stake = windows.getValue(duha.id).rewardMinutes
 
         assertEquals(emptyList<Reminder>(), planner().plan(at(10, 29), TODAY, checks, ReminderLog()).show)
         assertEquals(
-            listOf(Reminder.WindowEnding(ReminderHabit(duha.id, "الضحى"), 30)),
+            listOf(Reminder.WindowEnding(ReminderHabit(duha.id, "الضحى"), 30, stake)),
             planner().plan(at(10, 30), TODAY, checks, ReminderLog()).show,
         )
         // The phone slept through it: it comes late, with the minutes really left.
         assertEquals(
-            listOf(Reminder.WindowEnding(ReminderHabit(duha.id, "الضحى"), 15)),
+            listOf(Reminder.WindowEnding(ReminderHabit(duha.id, "الضحى"), 15, stake)),
             planner().plan(at(10, 45), TODAY, checks, ReminderLog()).show,
         )
         assertEquals(emptyList<Reminder>(), planner().plan(at(11), TODAY, checks, ReminderLog()).show)
         assertEquals(emptyList<Reminder>(), planner().plan(at(10, 30), TODAY, checks.done(duha, listOf(TODAY)), ReminderLog()).show)
+        // Marked not done, it's missed already: no reminder can help.
+        assertEquals(
+            emptyList<Reminder>(),
+            planner().plan(at(10, 30), TODAY, checks.withValue(duha.id, TODAY, Checkmark.NO), ReminderLog()).show,
+        )
     }
 
     @Test

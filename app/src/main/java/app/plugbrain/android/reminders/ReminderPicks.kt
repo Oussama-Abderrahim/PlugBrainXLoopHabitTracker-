@@ -9,6 +9,8 @@ import app.plugbrain.android.habits.game.HabitHealth
 import app.plugbrain.android.habits.game.HabitHistory
 import app.plugbrain.android.habits.game.Streak
 import app.plugbrain.android.habits.loop.LoopHabit
+import app.plugbrain.android.habits.misses.Misses
+import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
 import java.time.DayOfWeek
 
@@ -16,8 +18,8 @@ import java.time.DayOfWeek
  * What each reminder says, from the habits: only musts, never bonus habits, and none muted (a habit
  * for a week from a reminder, or a whole tag in the settings).
  *
- * A must is **left today** when it's due and not done: every day due for a daily habit, and only
- * when its week or month needs every day left for one counted in them.
+ * A must is **left today** when it's due and not done, nor missed: every day due for a daily habit,
+ * and only when its week or month needs every day left for one counted in them.
  */
 class ReminderPicks(
   private val settings: ReminderSettings,
@@ -38,9 +40,18 @@ class ReminderPicks(
     )
   }
 
-  /** The reminder that [habitId]'s time of day ends in [minutesLeft], or null when it's not left today. */
+  /**
+   * The reminder that [habitId]'s time of day ends in [minutesLeft], with what missing it costs, or
+   * null when it's not left today.
+   */
   fun windowEnding(tracker: Tracker, habitId: String, today: Long, log: ReminderLog, minutesLeft: Int): Reminder.WindowEnding? =
-    tracker.habit(habitId)?.takeIf { isLeft(tracker, it, today, log) }?.let { Reminder.WindowEnding(habitOf(tracker, it.id), minutesLeft) }
+    tracker.habit(habitId)?.takeIf { isLeft(tracker, it, today, log) }?.let { habit ->
+      val stake = Misses.windowOf(tracker, habit.id, today)?.let { tracker.setup(habit.id)?.rewardMinutes } ?: 0
+      Reminder.WindowEnding(habitOf(tracker, habit.id), minutesLeft, stake)
+    }
+
+  /** The notice that [habitId] was missed on [day], costing [minutes]. */
+  fun missed(tracker: Tracker, habitId: String, minutes: Int, day: Long): Reminder.Missed = Reminder.Missed(habitOf(tracker, habitId), minutes, day)
 
   /**
    * The worst must due today that's slipping or falling behind, the first in the list of the worst.
@@ -54,7 +65,7 @@ class ReminderPicks(
       .minByOrNull { (_, health) -> rank(health) }
       ?.let { (habit, health) -> Reminder.Slipping(habitOf(tracker, habit.id), health) }
 
-  /** Whether a reminder about [habitId] still stands: it's a must due today, not done, nor muted. */
+  /** Whether a reminder about [habitId] still stands: it's a must due today, not done nor missed, nor muted. */
   fun isDue(tracker: Tracker, habitId: String, today: Long, log: ReminderLog): Boolean =
     tracker.habit(habitId)?.let { isDue(tracker, it, today, log) } == true
 
@@ -63,15 +74,15 @@ class ReminderPicks(
     return isDue(tracker, habit, today, log) && (tracker.schedule(habit.id)?.kind in DAY_BY_DAY || due?.isUrgent == true)
   }
 
+  // Muted, or marked not done, by hand or as its time of day ended (missed: no reminder can help), it's not.
   private fun isDue(tracker: Tracker, habit: LoopHabit, today: Long, log: ReminderLog): Boolean =
     !habit.isNumerical &&
       !habit.isArchived &&
       tracker.setup(habit.id)?.isBonus != true &&
-      !isMuted(habit, today, log) &&
+      !log.isMuted(habit.id, today) &&
+      habit.category.trim() !in settings.mutedTags &&
+      tracker.value(habit.id, today) != Checkmark.NO &&
       tracker.due(habit.id, today, firstDayOfWeek)?.state == DueState.DUE
-
-  private fun isMuted(habit: LoopHabit, today: Long, log: ReminderLog): Boolean =
-    log.isMuted(habit.id, today) || habit.category.trim() in settings.mutedTags
 
   private fun habitOf(tracker: Tracker, habitId: String): ReminderHabit = ReminderHabit(habitId, tracker.habit(habitId)?.name?.trim().orEmpty())
 

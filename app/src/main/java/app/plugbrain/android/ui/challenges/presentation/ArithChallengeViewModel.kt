@@ -67,6 +67,11 @@ class ArithChallengeViewModel(
   // The deposit of the challenge on screen, once finished: spending waits for it.
   private var reward: Job? = null
 
+  private val _banked = MutableStateFlow<Banked?>(null)
+
+  /** What the challenge on screen banked once finished, minutes owed paid back first; null until then. */
+  val banked: StateFlow<Banked?> = _banked
+
   /** Whether the screen earns time ahead, opened from the dashboard, rather than gating an app. */
   val isEarning: Boolean get() = gatedApp == null
 
@@ -98,6 +103,7 @@ class ArithChallengeViewModel(
 
   private suspend fun show(challenge: Challenge, isSwitch: Boolean = false) {
     reward = null
+    _banked.value = null
     _habitProgress.value = (challenge as? HabitChallenge)?.startProgress()
     _challenge.value = challenge
     (challenge as? HabitChallenge)?.let { gateJournal.asked(it.habit, isSwitch) }
@@ -121,12 +127,18 @@ class ArithChallengeViewModel(
     }
   }
 
-  /** Banks the reward of the challenge on screen, once: a math one answered right, or a habit's last step. */
+  /**
+   * Banks the reward of the challenge on screen, once: a math one answered right, or a habit's last
+   * step. Minutes the bank owes, for a must missed, are paid back first.
+   */
   fun onSolved() {
     if (reward != null) return
     val challenge = _challenge.value
     reward = viewModelScope.launch {
-      timeBank.deposit(rewardOf(challenge))
+      val minutes = rewardOf(challenge)
+      val owed = (-timeBank.balance().first()).coerceAtLeast(0)
+      timeBank.deposit(minutes)
+      _banked.value = Banked(minutes, paidBack = minOf(minutes, owed))
       if (challenge is HabitChallenge) gateJournal.counterDone(challenge.habit) else gateJournal.solvedMath()
     }
   }
@@ -149,16 +161,18 @@ class ArithChallengeViewModel(
   }
 
   /**
-   * Spends the reward just banked on the gated app, saves the solve and raises the level, then calls
-   * [onUnblocked]. Leave the challenge screen only from there: once it's gone, MathLockService sees
-   * the app again and reopens the gate if the app is still over its allowance.
+   * Spends the reward just banked, what's left of it once minutes owed are paid back, on the gated
+   * app, saves the solve and raises the level, then calls [onUnblocked]. Leave the challenge screen
+   * only from there: once it's gone, MathLockService sees the app again and reopens the gate if the
+   * app is still over its allowance.
    */
   fun unblockApps(onUnblocked: () -> Unit = {}) {
     viewModelScope.launch {
       onSolved()
       reward?.join()
-      gatedApp?.let { timeBank.spendOn(it, rewardOf(_challenge.value)) }
-      gateJournal.unlocked(rewardOf(_challenge.value), if (_challenge.value is HabitChallenge) "habit" else "math")
+      val minutes = _banked.value?.left ?: rewardOf(_challenge.value)
+      gatedApp?.let { app -> if (minutes > 0) timeBank.spendOn(app, minutes) }
+      gateJournal.unlocked(minutes, if (_challenge.value is HabitChallenge) "habit" else "math")
       dataStore.saveUnblock(clock.now())
       dataStore.incrementProgressiveDifficulty(challengeSource.maxDifficulty())
       onUnblocked()
@@ -201,3 +215,8 @@ private const val MATH_REWARD_MINUTES = 5
 
 /** What finishing [challenge] adds to the time bank: its habit's reward, or math's. */
 private fun rewardOf(challenge: Challenge?): Int = (challenge as? HabitChallenge)?.habit?.rewardMinutes ?: MATH_REWARD_MINUTES
+
+/** A finished challenge's [minutes], of which [paidBack] went to minutes the bank owed; the rest, [left], is there to spend. */
+data class Banked(val minutes: Int, val paidBack: Int) {
+  val left: Int get() = minutes - paidBack
+}
