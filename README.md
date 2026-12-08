@@ -45,7 +45,7 @@ want more of in your day.
 
 - 📿 **Habits are the toll.** Past an app's daily limit, the gate asks for a habit you can do on the spot: 100 tasbih on the counter, 20 push-ups, one tap or volume press each. Done, and the app opens.
 - 🏦 **A time bank.** Every habit earns minutes, at the gate or ahead of time: the morning adhkar, the prayer, the wird, the workout. Spend them at the gate on the app you want. They're gone when the day starts over.
-- ⏰ **A must has a deadline.** A daily must with a time of day that isn't done in it is marked missed and costs its minutes. Done in time but ticked late? Say so and they come back.
+- ⏰ **A must has a deadline.** A daily must with a time of day that isn't done in it is marked missed and costs its minutes. Ticked later? It counts as done in time, and they come back.
 - ✅ **Done is done.** A habit done today isn't asked for again. When every habit for now is done, only banked time opens the app.
 - 🔒 **No loosening on the spot.** A new app limit only applies from tomorrow, and so does a new start of the day. Today's limit is today's limit.
 - 📊 **Your tracker, built in.** Bring your habits and their history from Loop Habit Tracker, with Loop's own scores. Tick them on the Today screen or from home-screen widgets. Daily, on set weekdays, a few times a week or a month; a must, or a bonus.
@@ -69,8 +69,8 @@ want more of in your day.
 
 Either kind can have a time of day, such as "until 12:00". The gate only asks for a timed counter
 then. For a must due every day or on set weekdays, it's a deadline too: missed, it's marked ✗ and its
-minutes leave the bank, which can owe them. A late tick earns them again; done in time, or skipped,
-they come back.
+minutes leave the bank, which can owe them. Ticked later, it counts as done in time, forgotten only,
+and they come back; skipped, too.
 
 <div align="center">
   <img src="assets/readme/brain-enforcer/widgets.png" alt="Home-screen widgets: habits to tick with Loop's score ring and a health dot, today's habit health with the habits that need you and the Brain's level, and today's time bank with a button to earn more" width="48%" />

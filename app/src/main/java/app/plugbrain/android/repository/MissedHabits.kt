@@ -23,8 +23,9 @@ import kotlinx.coroutines.sync.withLock
 
 /**
  * Musts missed at the end of their time of day ([Misses]): marked not done, their reward taken from
- * the time bank, and written in the journal. Settled as each time of day ends (the reminders' alarm
- * looks then), after every tick, and whenever the app looks.
+ * the time bank, and written in the journal. Ticked later, they count as done in time: the minutes
+ * come back. Settled as each time of day ends (the reminders' alarm looks then), after every tick,
+ * and whenever the app looks.
  */
 class MissedHabits(
   private val tracker: TrackerRepository,
@@ -49,12 +50,6 @@ class MissedHabits(
     dataStore.setMissedHabits(settled.ledger.encode())
     settled.changes.forEach { log(it) }
     settled.missed
-  }
-
-  /** [habitId]'s [day], ticked after its time ended, was done in time: its minutes come back. */
-  suspend fun doneInTime(habitId: String, day: Long) {
-    mutex.withLock { dataStore.setMissedHabits(saved().doneInTime(habitId, day).encode()) }
-    settle()
   }
 
   /** The next time a must's time of day ends, to settle it then; null when none has one. */

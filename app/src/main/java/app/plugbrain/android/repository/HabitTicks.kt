@@ -23,9 +23,8 @@ import kotlinx.coroutines.withContext
 /**
  * Ticks made by hand, in the Habits tab, from a home-screen widget or a reminder. A tick means the habit was done
  * (the 100 تسبيح, the pages read), whenever it's ticked. So a habit ticked today banks its reward, as
- * one finished at the gate does: one missed at the end of its time of day ([MissedHabits]) and
- * ticked late earns it back, unless it's said to be done in time ([doneInTime]), which gives the
- * miss back. Unticking it, after a tick by mistake, takes all that reward back (the bank owes it if
+ * one finished at the gate does. One missed at the end of its time of day ([MissedHabits]) and
+ * ticked later counts as done in time, only ticked late: its miss is given back too. Unticking it, after a tick by mistake, takes all that reward back (the bank owes it if
  * it was spent), and its count at the gate starts over. What a change wins in the game
  * ([BrainGame]) is written down too.
  */
@@ -61,13 +60,6 @@ class HabitTicks(
     } else {
       change(habitId, day, source) { it.withValue(habitId, day, Checkmark.YES_MANUAL) }
     }
-
-  /** A must missed at the end of its time of day, done in time but ticked late: done, and the miss given back. @return as [toggle]. */
-  suspend fun doneInTime(habitId: String, day: Long, source: String): List<GameEvent> {
-    val won = done(habitId, day, source)
-    misses?.doneInTime(habitId, day)
-    return won
-  }
 
   private suspend fun change(habitId: String, day: Long, source: String, change: (Tracker) -> Tracker): List<GameEvent> {
     var before = Tracker()

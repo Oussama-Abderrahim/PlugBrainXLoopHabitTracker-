@@ -10,14 +10,16 @@ data class NeedsYou(
 )
 
 /**
- * What the health widget shows: the musts [done] of the [due] today, up to [MAX_NEEDS] habits that
- * need you, and the Brain's [level], null before any habit was done.
+ * What the health widget shows: the musts [done] of the [due] today and the [bonusDone] bonus
+ * habits done, up to [MAX_NEEDS] habits that need you (bonuses too), and the Brain's [level], null
+ * before any habit was done.
  */
 data class HealthWidgetState(
   val done: Int,
   val due: Int,
   val needsYou: List<NeedsYou>,
   val level: Int?,
+  val bonusDone: Int = 0,
 ) {
   val progress: Float get() = if (due == 0) 0f else done.toFloat() / due
 
@@ -29,6 +31,7 @@ data class HealthWidgetState(
       due = today.totalCount,
       needsYou = today.needsYou.take(MAX_NEEDS).map { NeedsYou(it.name, it.health) },
       level = today.brain?.takeIf { it.xp > 0 }?.level?.level,
+      bonusDone = today.bonusDone,
     )
   }
 }

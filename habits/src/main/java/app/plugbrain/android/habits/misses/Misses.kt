@@ -10,8 +10,8 @@ import app.plugbrain.android.habits.tracker.Tracker
  * missed: it's marked not done, Loop's ✗, and costs its reward from the time bank, which can owe it.
  * Then:
  *
- * - **Ticked late**, it earns its reward again, so a late habit comes out even; the miss stays.
- * - **Done in time but ticked late**, once said so ([MissLedger] keeps it), the minutes come back.
+ * - **Ticked later**, it's taken as done in time and only ticked late: the minutes come back, and
+ *   the tick earns its reward as any other.
  * - **Skipped**, it's excused, and the minutes come back.
  * - **Unticked or unskipped** later, it's missed again.
  *
@@ -52,9 +52,9 @@ class Misses(private val endOf: (TimeWindow, Long) -> Long) {
       }
     }
 
-  // Done in time stays so only while it's ticked; neither that nor skipped, it's charged.
+  // Ticked, whenever, it was done in time; neither that nor skipped, it's charged.
   private fun recheck(timed: TimedDay, value: Int?): TimedDay {
-    val inTime = timed.inTime && Checkmark.isYes(value)
+    val inTime = Checkmark.isYes(value)
     return timed.copy(isCharged = !inTime && value != Checkmark.SKIP, inTime = inTime)
   }
 

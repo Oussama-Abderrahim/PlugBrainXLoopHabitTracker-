@@ -75,7 +75,8 @@ report (H4), the health widget (H7), XP and a Brain level (G1), and streaks, com
 | Decision | Why |
 | --- | --- |
 | ~~No stakes~~, revised below: the game takes nothing away, but a missed must with a time of day costs its minutes | "No stakes, but it'll show in the habit health & streaks", then the malus idea |
-| Habits are **musts or bonus**. Bonus habits earn XP and minutes, never need you, and stay out of the day's count, full rows and perfect days | "There are habits that are mandatory, others strictly a plus" |
+| Habits are **musts or bonus**. Bonus habits earn XP and minutes, and stay out of the day's count, full rows and perfect days | "There are habits that are mandatory, others strictly a plus" |
+| **Needs you** and the health widget include bonus habits (musts first when as far behind); the widget shows the bonuses done | "Include the bonus here too, not just musts" (2026-12-07) |
 | **No loot, no shop.** XP only levels up the Brain; it's never spent | "We won't [do] loots and shops" |
 | **At most 2 nudges a day** by default (1 to 5 in the sheet), quiet hours 23:00–07:00, and the evening check-in kept aside within that | "Let's do 2" |
 | **Weekly and monthly habits** ("3× a week", "2× a month") and set weekdays, besides Loop's "n in m days" | "We should add at least a weekly habit, or maybe even monthly" |
@@ -92,7 +93,7 @@ it blindly on top", and "ideally I'd start around level 10 now".
 | --- | --- |
 | **A must with a time of day, due day by day, not done when it ends, is marked not done and costs its reward**, below zero if need be | The malus, using Loop's own ✗ as the third state |
 | Weekly, monthly and bonus habits are **never missed this way** | Their day isn't fixed, or missing them is allowed |
-| **Done late earns the reward again**; **done in time** (ticked late) or **skipped** gives the minutes back; the miss stays in the report unless given back | A late habit comes out even, an honest late tick costs nothing, a day off is a day off |
+| **A miss ticked later is done in time**: the minutes come back and it earns its reward; **skipped** gives the minutes back too. No "done late" any more (2026-12-07) | "Always assume done in time, but forgot to tick" |
 | **Owed minutes carry over** the day start, and **the gate pays them back first** | A debt that vanished overnight, or an unlock the bank can't pay for, would make it toothless (the gate used to say "unlock" and fail silently) |
 | Only today and yesterday are settled, and **nothing before the first look** | No charging years of Loop history on install |
 | A miss is told in **one notification**, in place of the nudge, outside the day's cap, silent in quiet hours | It's news about the bank, not a nudge |
@@ -125,7 +126,7 @@ it's detected (or when I open the app, up to 2 times per day in the morning and 
 - **Limits** tab: the two cards, daily limits, and setup (blocked apps, day start, reminders,
   your data).
 - **Widgets**: a 1×1 habit tile (tap ticks or clears today, a dot for its health, a ✗ once missed), a 2×2 habit
-  health (today's musts done, the habits that need you, the Brain's level) and a 2×1 time bank,
+  health (today's musts and bonuses done, the habits that need you, the Brain's level) and a 2×1 time bank,
   plain RemoteViews.
 
 ## Open questions

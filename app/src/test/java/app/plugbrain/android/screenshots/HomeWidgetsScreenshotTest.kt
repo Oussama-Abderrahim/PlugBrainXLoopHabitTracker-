@@ -51,6 +51,7 @@ class HomeWidgetsScreenshotTest {
                     NeedsYou("Call family", HabitHealth.STEADY),
                 ),
             level = 12,
+            bonusDone = 2,
         )
     private val allDone = HealthWidgetState(done = 16, due = 16, needsYou = emptyList(), level = 12)
 

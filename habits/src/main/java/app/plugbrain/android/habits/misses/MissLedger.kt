@@ -2,8 +2,8 @@ package app.plugbrain.android.habits.misses
 
 /**
  * A must with a time of day, on one [day], once that time ended. [minutes] is its reward then,
- * what missing it costs. [isCharged] while those minutes are out of the time bank. [inTime] when it
- * was done by the end, or ticked later and said to be done in time.
+ * what missing it costs. [isCharged] while those minutes are out of the time bank. [inTime] while
+ * it's ticked: done by the end, or ticked later, which counts as done in time too.
  */
 data class TimedDay(
   val habitId: String,
@@ -25,10 +25,6 @@ data class MissLedger(
 
   /** The minutes missing [habitId] on [day] costs now, 0 when it costs nothing. */
   fun lost(habitId: String, day: Long): Int = of(habitId, day)?.takeIf { it.isCharged }?.minutes ?: 0
-
-  /** The ledger once [habitId]'s [day] is said to be done in time, ticked late: the next look gives its minutes back. */
-  fun doneInTime(habitId: String, day: Long): MissLedger =
-    copy(days = days.map { if (it.habitId == habitId && it.day == day) it.copy(inTime = true) else it })
 
   /** The minutes the musts missed on [day] cost now. */
   fun lostOn(day: Long): Int = days.filter { it.day == day && it.isCharged }.sumOf { it.minutes }

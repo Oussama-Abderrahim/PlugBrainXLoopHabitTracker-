@@ -109,12 +109,11 @@ class Reminders(
   }
 
   /**
-   * Done, from a reminder's button, on [day] or today; [inTime] from a miss's button, done in time
-   * but ticked late, gives the miss back. @return what the tick won in the game.
+   * Done, from a reminder's button, on [day] or today. A miss ticked this way counts as done in
+   * time, and its minutes come back. @return what the tick won in the game.
    */
-  suspend fun done(habitId: String, day: Long? = null, inTime: Boolean = false): List<GameEvent> {
-    val on = day ?: clock.today()
-    val won = if (inTime) ticks.doneInTime(habitId, on, JournalSource.NOTIFICATION) else ticks.done(habitId, on, JournalSource.NOTIFICATION)
+  suspend fun done(habitId: String, day: Long? = null): List<GameEvent> {
+    val won = ticks.done(habitId, day ?: clock.today(), JournalSource.NOTIFICATION)
     mutex.withLock { refreshShown() }
     return won
   }

@@ -21,8 +21,8 @@ import java.time.DayOfWeek
  * @param bonusDone the bonus habits done today, which don't count in the total.
  * @param earnedMinutes the rewards of the habits done today.
  * @param strength the habits' average score, from 0 to 1, as Loop works it out.
- * @param needsYou the musts still due today that are slipping or falling behind, or whose week or
- *   month needs every day left; the worst first.
+ * @param needsYou the habits still due today, musts and bonuses, that are slipping or falling
+ *   behind, or whose week or month needs every day left; the worst first, musts before bonuses.
  * @param brain the XP and level, from every habit done since the day the Brain counts from.
  * @param lostMinutes what the musts missed today, at the end of their time of day, cost.
  */
@@ -121,10 +121,11 @@ fun todayHabits(
   )
 }
 
-// The musts still due today that need a push: falling behind, then slipping, then the ones whose
-// week or month needs every day left. At most a row of them; none missed, too late for a push.
+// The habits still due today that need a push, bonuses too: falling behind, then slipping, then the
+// ones whose week or month needs every day left, musts before bonuses at each step. At most a row
+// of them; none missed, too late for a push.
 private fun needsYou(tiles: List<HabitTile>, dues: Map<String, Due>, tracker: Tracker): List<HabitTile> =
-  tiles.filter { !it.isBonus && it.due == DueState.DUE && !it.isMissed }
+  tiles.filter { it.due == DueState.DUE && !it.isMissed }
     .mapNotNull { tile ->
       val periodic = tracker.schedule(tile.id)?.kind !in DAY_BY_DAY
       when {
@@ -134,7 +135,7 @@ private fun needsYou(tiles: List<HabitTile>, dues: Map<String, Due>, tracker: Tr
         else -> null
       }?.let { rank -> rank to tile }
     }
-    .sortedBy { it.first }
+    .sortedWith(compareBy({ it.first }, { it.second.isBonus }))
     .map { it.second }
     .take(NEEDS_YOU_MAX)
 

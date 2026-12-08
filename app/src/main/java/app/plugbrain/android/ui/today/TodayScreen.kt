@@ -15,18 +15,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -66,8 +62,8 @@ private val TileGap = 8.dp
  * The first screen: the Brain's level, the day's stats, the habits that need you, then today's
  * habits in rows by tag, to tick with a tap, then the blocking status and time bank cards of the
  * Limits screen. When blocking needs the user (stopped, a permission, no app chosen), its card comes
- * first. A tap on a must missed at the end of its time of day asks how it went ([MissedDialog]),
- * through [onDoneMissed].
+ * first. A tap on a must missed at the end of its time of day ticks it as done in time, forgotten
+ * only: its minutes come back.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,12 +79,9 @@ fun TodayScreen(
   onBatteryOptimizationClick: () -> Unit,
   onBackgroundPopupsClick: () -> Unit,
   modifier: Modifier = Modifier,
-  onDoneMissed: (habitId: String, inTime: Boolean) -> Unit = { _, _ -> },
   date: LocalDate = LocalDate.now(),
 ) {
-  var asking by rememberSaveable { mutableStateOf<String?>(null) }
-  // A miss that cost minutes asks whether it was done in time; any other tile ticks at once.
-  val onTile: (HabitTile) -> Unit = { tile -> if (tile.isMissed && tile.lostMinutes > 0) asking = tile.id else onToggle(tile.id) }
+  val onTile: (HabitTile) -> Unit = { tile -> onToggle(tile.id) }
   val notice = state?.let {
     backgroundPopupsNotice(it.needsBackgroundPopups, onBackgroundPopupsClick) ?: batteryNotice(it.isBatteryOptimized, onBatteryOptimizationClick)
   }
@@ -154,41 +147,6 @@ fun TodayScreen(
       }
     }
   }
-  val missed = asking?.let { id -> habits?.groups?.flatMap { it.tiles }?.firstOrNull { it.id == id } }
-  if (missed != null) {
-    MissedDialog(
-      tile = missed,
-      onDone = { inTime ->
-        asking = null
-        onDoneMissed(missed.id, inTime)
-      },
-      onDismiss = { asking = null },
-    )
-  }
-}
-
-/**
- * Asked on a tap on a must missed at the end of its time of day: done in time but ticked only now,
- * which gives its minutes back, or done late, which earns its reward again. Dismissed, nothing changes.
- */
-@Composable
-internal fun MissedDialog(
-  tile: HabitTile,
-  onDone: (inTime: Boolean) -> Unit,
-  onDismiss: () -> Unit,
-) {
-  AlertDialog(
-    onDismissRequest = onDismiss,
-    title = { Text(text = stringResource(R.string.today_missed_title, tile.name)) },
-    text = { Text(text = pluralStringResource(R.plurals.today_missed_message, tile.lostMinutes, tile.lostMinutes)) },
-    confirmButton = {
-      TextButton(onClick = { onDone(true) }) { Text(text = stringResource(R.string.today_missed_in_time)) }
-    },
-    dismissButton = {
-      TextButton(onClick = { onDone(false) }) { Text(text = stringResource(R.string.today_missed_late)) }
-    },
-    containerColor = MaterialTheme.colorScheme.surface,
-  )
 }
 
 // "9/21 done today · +95 min earned today · 62% habit strength", and how to use the tiles. Only the

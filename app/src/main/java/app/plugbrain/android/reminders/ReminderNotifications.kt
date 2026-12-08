@@ -80,7 +80,7 @@ class ReminderNotifications(private val context: Context) {
     return builder
   }
 
-  // "Fajr missed: -10 min", with the two ways to tick it now: done in time, which gives them back, or late.
+  // "Fajr missed: -10 min", with Done: done but not ticked, which gives them back.
   private fun missed(reminder: Reminder.Missed): NotificationCompat.Builder {
     val habit = reminder.habit
     val text = resources.getQuantityString(R.plurals.reminder_missed_text, reminder.minutes, reminder.minutes)
@@ -88,12 +88,7 @@ class ReminderNotifications(private val context: Context) {
       .setContentTitle(resources.getString(R.string.reminder_missed, habit.name, reminder.minutes))
       .setContentText(text)
       .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-      .addAction(
-        0,
-        resources.getString(R.string.reminder_done_in_time),
-        action(ReminderActionsReceiver.doneInTime(context, habit.id, reminder.day), "in_time", habit.id),
-      )
-      .addAction(0, resources.getString(R.string.reminder_done_late), action(ReminderActionsReceiver.done(context, habit.id, reminder.day), "late", habit.id))
+      .addAction(0, resources.getString(R.string.reminder_done), action(ReminderActionsReceiver.done(context, habit.id, reminder.day), "done", habit.id))
   }
 
   private fun nudge(reminder: Reminder, title: String, text: String): NotificationCompat.Builder {

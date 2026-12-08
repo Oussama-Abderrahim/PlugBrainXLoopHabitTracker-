@@ -172,7 +172,6 @@ class MainActivity : ComponentActivity() {
       onTurnBackOn = onTurnBackOn,
       onBatteryOptimizationClick = { openBatteryOptimizationSettings() },
       onBackgroundPopupsClick = { openXiaomiPermissionSettings() },
-      onDoneMissed = habitsViewModel::doneMissed,
     )
   }
 

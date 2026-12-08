@@ -144,8 +144,9 @@ bank, for a must with a time of day ([Missed musts](#missed-musts)).
   (green; Loop strength 80%+ and not falling), **steady** (no dot), **slipping** (amber; down 10
   points in a week, or 2 of the last 3 due days or periods missed) or **falling behind** (red; under
   40% and falling, or not done for a week, longer for a habit due less often).
-- **Needs you**: a row at the top of Today with the musts still due today that are falling behind
-  or slipping, or whose week or month needs every day left. Bonus habits never need you.
+- **Needs you**: a row at the top of Today with the habits still due today, bonuses too, that are
+  falling behind or slipping, or whose week or month needs every day left. A must comes before a
+  bonus as far behind.
 - **Streaks** (`Streak`): a flame and a count on the tile from 2 in a row, in days, or in weeks or
   months for a habit counted in them. Days off and skipped days neither count nor break it. Every 7
   in a row earns a **shield** (2 at most), spent on the next miss instead of the streak.
@@ -171,8 +172,8 @@ view, modeled on a home screen of habit widgets:
 - **Habits as tiles**, five to a row (three with a large system font), each like its widget: the
   score ring in its color and a tick once done, faded when it rests today. A tap ticks or unticks today (with the reward going
   in or back out of the bank); holding a tile opens the habit's page. A missed must shows a red ✗
-  and what it cost ("Missed, −10 min"); a tap on it asks whether it was **done in time** (the
-  minutes come back) or **done late** (it earns its reward again, and stays missed). The earned
+  and what it cost ("Missed, −10 min"); a tap on it ticks it as done in time, only ticked late:
+  the minutes come back, and it earns its reward. The earned
   stat adds what misses cost today ("earned, −10 min missed").
 - **Rows by tag**: each tag is a titled row, in the order of its first habit in the list. Habits
   without a tag are grouped by Loop color. The tag is set in the editor (with the tags in use
@@ -240,8 +241,9 @@ tracker:
   says what each gate habit earns. If its habit disappears after an import, the widget asks for
   another one. A dot in its corner shows the habit's health, unless it's steady. A missed must shows
   a red ✗, and a tap ticks it late.
-- **Habit health** (2×2): today's musts done of the ones due as a ring ("7/16"), up to three habits
-  that need you with their health dots (as in Today's Needs you row), and the Brain's level. A tap
+- **Habit health** (2×2): today's musts done of the ones due as a ring ("7/16"), the bonus habits
+  done ("+2 bonus", by the Brain's level), and up to three habits that need you, bonuses too, with
+  their health dots (as in Today's Needs you row). A tap
   opens the app.
 - **Time bank** (2×1): today's banked minutes, which open the app, and a "+" that opens Earn time.
 
@@ -264,7 +266,7 @@ Off until turned on in **Limits tab → Reminders**, which asks for Android's pe
   done ("نافلة الضحى ends in 30 minutes"), with **Done** and **Mute for a week**. For a must it can
   miss, it says what missing it costs.
 - **When a must is missed**: as its time of day ends ("الفجر missed: −10 min"), in place of the
-  nudge, with **Done in time** and **Done late**. It doesn't count in the day's cap, and makes no
+  nudge, with **Done**: done but not ticked, its minutes come back. It doesn't count in the day's cap, and makes no
   sound in the quiet hours.
 - **When a habit slips**: once the quiet hours end, the habit falling behind or slipping the most,
   with the same buttons. One a day, and the same habit once a week at most unless it gets worse.
@@ -291,8 +293,7 @@ due a few times a week or month, are never missed this way: their time of day st
 
 | Then | The minutes | The day |
 | --- | --- | --- |
-| **Done late** (any tick: Today, a widget, the Habits tab, the notification) | Earns its reward again, so it comes out even | Done; the miss still counts in the report |
-| **Done in time, ticked late** (the ✗ tile on Today, or the notification) | The minutes come back | Done |
+| **Ticked later** (any tick: Today, a widget, the Habits tab, the notification) | Counts as done in time, forgotten only: the minutes come back, and it earns its reward | Done |
 | **Skipped** (a tap in the Habits tab) | The minutes come back | A day off: neither counts nor breaks the streak |
 | **Unticked or unskipped** again | Missed again | Not done |
 

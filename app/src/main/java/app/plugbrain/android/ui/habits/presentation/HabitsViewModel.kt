@@ -129,18 +129,6 @@ class HabitsViewModel(
     viewModelScope.launch { ticks.flip(habitId, clock.today(), JournalSource.TODAY).forEach { _won.emit(it) } }
   }
 
-  /**
-   * A tick, on the Today screen, of a must missed today as its time of day ended: done [inTime] but
-   * not ticked, which gives the miss back, or done late, which only earns its reward again.
-   */
-  fun doneMissed(habitId: String, inTime: Boolean) {
-    viewModelScope.launch {
-      val today = clock.today()
-      val won = if (inTime) ticks.doneInTime(habitId, today, JournalSource.TODAY) else ticks.done(habitId, today, JournalSource.TODAY)
-      won.forEach { _won.emit(it) }
-    }
-  }
-
   /** Settles the musts whose time of day ended, for a Today screen coming back into view. */
   fun settleMisses() {
     viewModelScope.launch { settleMisses.invoke() }

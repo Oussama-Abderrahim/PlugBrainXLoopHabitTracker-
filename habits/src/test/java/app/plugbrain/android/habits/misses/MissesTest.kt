@@ -92,15 +92,12 @@ class MissesTest {
     }
 
     @Test
-    fun `ticked late, the miss stays, said done in time, its minutes come back`() {
+    fun `ticked after its time ended, it counts as done in time, and its minutes come back`() {
         val missed = misses.settle(tracker, looked, TODAY, at(TODAY, "07:00")).ledger
         val ticked = tracker.marked(fajr, TODAY, Checkmark.YES_MANUAL)
 
-        val late = misses.settle(ticked, missed, TODAY, at(TODAY, "08:00"))
-        assertEquals(0, late.bankChange)
-        assertEquals(10, late.ledger.lost(fajr.id, TODAY))
+        val inTime = misses.settle(ticked, missed, TODAY, at(TODAY, "08:00"))
 
-        val inTime = misses.settle(ticked, late.ledger.doneInTime(fajr.id, TODAY), TODAY, at(TODAY, "08:01"))
         assertEquals(10, inTime.bankChange)
         assertEquals(
             listOf(MissChange.Excused(TimedDay(fajr.id, TODAY, 10, isCharged = false, inTime = true), isSkipped = false)),
@@ -110,13 +107,14 @@ class MissesTest {
     }
 
     @Test
-    fun `said done in time counts only while it's ticked`() {
+    fun `a miss ticked by mistake and unticked is missed again`() {
         val missed = misses.settle(tracker, looked, TODAY, at(TODAY, "07:00")).ledger
+        val ticked = misses.settle(tracker.marked(fajr, TODAY, Checkmark.YES_MANUAL), missed, TODAY, at(TODAY, "08:00")).ledger
 
-        val notTicked = misses.settle(tracker, missed.doneInTime(fajr.id, TODAY), TODAY, at(TODAY, "08:00"))
+        val unticked = misses.settle(tracker.marked(fajr, TODAY, Checkmark.NO), ticked, TODAY, at(TODAY, "08:01"))
 
-        assertEquals(0, notTicked.bankChange)
-        assertEquals(TimedDay(fajr.id, TODAY, 10, isCharged = true, inTime = false), notTicked.ledger.of(fajr.id, TODAY))
+        assertEquals(-10, unticked.bankChange)
+        assertEquals(TimedDay(fajr.id, TODAY, 10, isCharged = true, inTime = false), unticked.ledger.of(fajr.id, TODAY))
     }
 
     @Test

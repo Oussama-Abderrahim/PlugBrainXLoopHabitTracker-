@@ -10,7 +10,6 @@ import app.plugbrain.android.ui.main.presentation.DashboardStatus
 import app.plugbrain.android.ui.main.presentation.MainScreenState
 import app.plugbrain.android.ui.main.presentation.RequiredPermission
 import app.plugbrain.android.ui.theme.PlugBrainTheme
-import app.plugbrain.android.ui.today.MissedDialog
 import app.plugbrain.android.ui.today.TodayScreen
 import app.plugbrain.android.ui.today.presentation.HabitGroup
 import app.plugbrain.android.ui.today.presentation.HabitTile
@@ -163,23 +162,6 @@ class TodayScreenScreenshotTest {
     @Test
     fun todayScreenMissedDarkTest() {
         paparazzi.snapshot { today(active, darkTheme = true, habits = missedMorning) }
-    }
-
-    @Test
-    fun missedDialogTest() {
-        paparazzi.snapshotWithLargeFont { missedDialog() }
-    }
-
-    @Test
-    fun missedDialogDarkTest() {
-        paparazzi.snapshot { missedDialog(darkTheme = true) }
-    }
-
-    @Composable
-    private fun missedDialog(darkTheme: Boolean = false) {
-        PlugBrainTheme(dynamicColor = false, darkTheme = darkTheme) {
-            MissedDialog(tile = fajrMissed, onDone = {}, onDismiss = {})
-        }
     }
 
     @Composable

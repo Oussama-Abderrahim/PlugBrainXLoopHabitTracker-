@@ -41,8 +41,8 @@ internal fun habitWidgetViews(context: Context, state: HabitWidgetState?): Remot
 }
 
 /**
- * The health widget: today's musts done as a ring, up to three habits that need you with their
- * health, and the Brain's level. Null [state] before the tracker is read. Its tap is set by
+ * The health widget: today's musts done as a ring, the bonus habits done, up to three habits that
+ * need you with their health, and the Brain's level. Null [state] before the tracker is read. Its tap is set by
  * [HomeWidgets].
  */
 internal fun healthWidgetViews(context: Context, state: HealthWidgetState?): RemoteViews {
@@ -53,6 +53,8 @@ internal fun healthWidgetViews(context: Context, state: HealthWidgetState?): Rem
   views.setImageViewBitmap(R.id.widget_health_ring, checkRing(size, primary, current.progress, isDone = false, disc = false))
   views.setTextViewText(R.id.widget_health_count, context.getString(R.string.widget_health_count, current.done, current.due))
   views.setTextViewText(R.id.widget_health_level, current.level?.let { context.getString(R.string.widget_health_level, it) }.orEmpty())
+  views.setViewVisibility(R.id.widget_health_bonus, if (current.bonusDone > 0) View.VISIBLE else View.GONE)
+  views.setTextViewText(R.id.widget_health_bonus, context.resources.getQuantityString(R.plurals.widget_health_bonus, current.bonusDone, current.bonusDone))
   val needs = current.needsYou
   views.setTextViewText(
     R.id.widget_health_needs_label,
@@ -75,7 +77,8 @@ internal fun healthWidgetViews(context: Context, state: HealthWidgetState?): Rem
   } else {
     context.getString(R.string.widget_health_described_needs, current.done, current.due, needs.joinToString { it.name.trim() })
   }
-  views.setContentDescription(R.id.widget_health_root, description)
+  val bonus = current.bonusDone.takeIf { it > 0 }?.let { context.resources.getQuantityString(R.plurals.widget_health_described_bonus, it, it) }
+  views.setContentDescription(R.id.widget_health_root, listOfNotNull(description, bonus).joinToString(" "))
   return views
 }
 

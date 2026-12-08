@@ -51,7 +51,7 @@ class HabitWidgetStateTest {
     }
 
     @Test
-    fun `the health widget counts today's musts, names three that need you, and the level`() {
+    fun `the health widget counts today's musts and bonuses, names three that need you, and the level`() {
         val needs =
             (1..5).map {
                 HabitTile("loop:$it", " Habit $it ", "#00897B", 0.3f, isDone = false, rewardMinutes = 0, health = HabitHealth.SLIPPING)
@@ -65,6 +65,7 @@ class HabitWidgetStateTest {
                 strength = 0.5f,
                 needsYou = needs,
                 brain = Brain(xp = 600, perfectDays = 0),
+                bonusDone = 2,
             )
 
         val state = HealthWidgetState.of(today)
@@ -72,6 +73,7 @@ class HabitWidgetStateTest {
         assertEquals(7f / 16, state.progress)
         assertEquals(listOf(" Habit 1 ", " Habit 2 ", " Habit 3 "), state.needsYou.map { it.name })
         assertEquals(2, state.level)
+        assertEquals(2, state.bonusDone)
         assertNull(HealthWidgetState.of(today.copy(brain = Brain(0, 0))).level)
         assertEquals(0f, HealthWidgetState.of(today.copy(doneCount = 0, totalCount = 0)).progress)
     }

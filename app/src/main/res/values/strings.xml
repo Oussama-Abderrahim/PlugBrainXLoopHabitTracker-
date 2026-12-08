@@ -123,13 +123,6 @@
     <string name="today_state_missed">Missed</string>
     <string name="today_state_missed_lost">Missed, −%1$d min</string>
     <string name="today_earned_lost">earned, −%1$d min missed</string>
-    <string name="today_missed_title">%1$s was missed</string>
-    <plurals name="today_missed_message">
-        <item quantity="one">Its time ended before it was ticked, and %d minute went from the time bank. Done in time but ticked late? The minute comes back. Done late, it earns its reward again, and the miss stays.</item>
-        <item quantity="other">Its time ended before it was ticked, and %d minutes went from the time bank. Done in time but ticked late? The minutes come back. Done late, it earns its reward again, and the miss stays.</item>
-    </plurals>
-    <string name="today_missed_in_time">Done in time</string>
-    <string name="today_missed_late">Done late</string>
     <plurals name="today_done_bonus">
         <item quantity="one">done today, +%d bonus</item>
         <item quantity="other">done today, +%d bonus</item>
@@ -176,7 +169,7 @@
     <string name="habit_editor_weekly_description">On any days of the week. Weeks start on %s.</string>
     <string name="habit_editor_monthly_description">On any days of the month.</string>
     <string name="habit_editor_bonus">A bonus, not a must</string>
-    <string name="habit_editor_bonus_description">Doing it earns its reward and XP. Missing it costs nothing: it\'s not counted in the day\'s done, never needs you, and a perfect day doesn\'t wait for it.</string>
+    <string name="habit_editor_bonus_description">Doing it earns its reward and XP. Missing it costs nothing: it\'s not counted in the day\'s done, and a perfect day doesn\'t wait for it.</string>
     <string name="habit_editor_time">When</string>
     <string name="habit_editor_timed">Only at certain times</string>
     <string name="habit_editor_timed_description">A reminder of when to do it, and the gate only asks for a counter in this time. A must done every day or on set weekdays is marked missed when its time ends, and costs its reward from the time bank. A late tick earns the reward again.</string>
@@ -359,14 +352,22 @@
     <string name="widget_habit_not_done">%1$s, not done today. Tap to tick.</string>
     <string name="widget_habit_missed">%1$s, missed today. Tap to tick it late.</string>
     <string name="widget_health_name">Habit health</string>
-    <string name="widget_health_description">Today\'s musts done, the habits that need you, and the Brain\'s level.</string>
+    <string name="widget_health_description">Today\'s musts and bonuses done, the habits that need you, and the Brain\'s level.</string>
     <string name="widget_health_count">%1$d/%2$d</string>
     <string name="widget_health_count_preview" translatable="false">7/16</string>
     <string name="widget_health_level">🧠 Level %1$d</string>
+    <plurals name="widget_health_bonus">
+        <item quantity="one">+%d bonus</item>
+        <item quantity="other">+%d bonus</item>
+    </plurals>
     <string name="widget_health_all_done">Nothing needs you</string>
     <string name="widget_health_all_done_today">All done today</string>
     <string name="widget_health_described">Done today: %1$d/%2$d.</string>
     <string name="widget_health_described_needs">Done today: %1$d/%2$d. Needs you: %3$s.</string>
+    <plurals name="widget_health_described_bonus">
+        <item quantity="one">%d bonus habit done.</item>
+        <item quantity="other">%d bonus habits done.</item>
+    </plurals>
     <string name="widget_habit_described_health">%1$s %2$s.</string>
     <string name="widget_bank_description">Minutes banked today, and a button to earn more.</string>
     <string name="widget_bank_minutes">%d min</string>
@@ -406,11 +407,9 @@
     </plurals>
     <string name="reminder_missed">%1$s missed: −%2$d min</string>
     <plurals name="reminder_missed_text">
-        <item quantity="one">Its time ended before it was ticked, so %d minute went from the time bank. Done in time? Get it back.</item>
-        <item quantity="other">Its time ended before it was ticked, so %d minutes went from the time bank. Done in time? Get them back.</item>
+        <item quantity="one">Its time ended before it was ticked, so %d minute went from the time bank. Done but not ticked? Tick it to get it back.</item>
+        <item quantity="other">Its time ended before it was ticked, so %d minutes went from the time bank. Done but not ticked? Tick it to get them back.</item>
     </plurals>
-    <string name="reminder_done_in_time">Done in time</string>
-    <string name="reminder_done_late">Done late</string>
     <string name="reminder_slipping">%1$s is slipping</string>
     <string name="reminder_behind">%1$s is falling behind</string>
     <string name="reminder_slipping_text">Done today, it starts to climb back.</string>

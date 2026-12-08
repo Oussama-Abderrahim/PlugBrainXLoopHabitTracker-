@@ -5,12 +5,15 @@ import app.plugbrain.android.habits.misses.TimedDay
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
 import app.plugbrain.android.habits.tracker.withHabit
+import app.plugbrain.android.repository.HabitRepository
+import app.plugbrain.android.repository.HabitTicks
 import app.plugbrain.android.repository.MissedHabits
 import app.plugbrain.android.repository.TrackerRepository
 import app.plugbrain.android.testing.FakeTimeBank
 import app.plugbrain.android.testing.RecordingJournal
 import app.plugbrain.android.testing.ViewModelTestRule
 import app.plugbrain.android.util.Clock
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -77,18 +80,37 @@ class MissedHabitsTest {
     }
 
     @Test
-    fun `done in time but ticked late, the minutes come back`() {
+    fun `ticked after its time ended, it counts as done in time, and the minutes come back`() {
         runBlocking {
             fajrTracked()
             now = at(7, 5)
             misses.settle()
 
             tracker.update { it.withValue(fajr.id, day, Checkmark.YES_MANUAL) }
-            misses.doneInTime(fajr.id, day)
+            misses.settle()
 
             assertEquals(listOf(-10, 10), bank.forMisses)
             assertEquals(listOf("habit_missed", "miss_excused"), journal.events)
             assertEquals("in_time", journal.entries.last().detail)
+        }
+    }
+
+    @Test
+    fun `missed, then tapped on Today, it counts as done in time, and the miss and the reward both come back`() {
+        runBlocking {
+            fajrTracked()
+            now = at(7, 5)
+            misses.settle()
+            val ticks =
+                HabitTicks(tracker, HabitRepository { tracker.current().toHabits() }, rule.dataStore, bank, { now }, misses = misses)
+
+            now = at(9)
+            ticks.flip(fajr.id, day, "today")
+
+            assertEquals(Checkmark.YES_MANUAL, tracker.current().value(fajr.id, day))
+            assertEquals(listOf(-10, 10), bank.forMisses)
+            assertEquals(listOf(10), bank.deposits)
+            assertEquals(10, bank.balance().first())
         }
     }
 

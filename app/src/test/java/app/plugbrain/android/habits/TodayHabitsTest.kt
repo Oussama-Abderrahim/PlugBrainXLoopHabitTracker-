@@ -111,6 +111,21 @@ class TodayHabitsTest {
     }
 
     @Test
+    fun `a bonus falling behind needs you too, after the musts as far behind`() {
+        // The bonus comes first in the list, but a must as far behind goes before it.
+        val tracker =
+            Tracker(listOf(wird, fajr))
+                .withHabit(wird, HabitSetup(HabitTask.Confirm("Wird"), isBonus = true))
+                .withValue(wird.id, TODAY - 30, Checkmark.YES_MANUAL)
+                .withValue(fajr.id, TODAY - 30, Checkmark.YES_MANUAL)
+
+        val today = todayHabits(tracker, TODAY)
+
+        assertEquals(listOf(fajr.id, wird.id), today.needsYou.map { it.id })
+        assertTrue(today.needsYou.last().isBonus)
+    }
+
+    @Test
     fun `no habits, no rows`() {
         val today = todayHabits(Tracker(), TODAY)
 
