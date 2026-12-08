@@ -20,8 +20,6 @@ private val REMINDERS_ON_KEY = booleanPreferencesKey("reminders_on")
 private val CHECK_IN_KEY = intPreferencesKey("reminders_check_in")
 private val WINDOW_KEY = booleanPreferencesKey("reminders_window")
 private val SLIPPING_KEY = booleanPreferencesKey("reminders_slipping")
-private val QUIET_FROM_KEY = intPreferencesKey("reminders_quiet_from")
-private val QUIET_UNTIL_KEY = intPreferencesKey("reminders_quiet_until")
 private val PER_DAY_KEY = intPreferencesKey("reminders_per_day")
 private val MUTED_TAGS_KEY = stringSetPreferencesKey("reminders_muted_tags")
 private val LOG_DAY_KEY = longPreferencesKey("reminders_day")
@@ -48,8 +46,6 @@ fun DataStore<Preferences>.getReminderSettings(): Flow<ReminderSettings> =
       },
       beforeWindowEnds = prefs[WINDOW_KEY] ?: true,
       whenSlipping = prefs[SLIPPING_KEY] ?: true,
-      quietFrom = prefs[QUIET_FROM_KEY]?.let(::timeOf) ?: ReminderSettings.DEFAULT_QUIET_FROM,
-      quietUntil = prefs[QUIET_UNTIL_KEY]?.let(::timeOf) ?: ReminderSettings.DEFAULT_QUIET_UNTIL,
       perDay = prefs[PER_DAY_KEY] ?: ReminderSettings.DEFAULT_PER_DAY,
       mutedTags = prefs[MUTED_TAGS_KEY].orEmpty(),
     )
@@ -61,8 +57,6 @@ suspend fun DataStore<Preferences>.setReminderSettings(settings: ReminderSetting
     prefs[CHECK_IN_KEY] = settings.checkIn?.let(::minutesOf) ?: NO_CHECK_IN
     prefs[WINDOW_KEY] = settings.beforeWindowEnds
     prefs[SLIPPING_KEY] = settings.whenSlipping
-    prefs[QUIET_FROM_KEY] = minutesOf(settings.quietFrom)
-    prefs[QUIET_UNTIL_KEY] = minutesOf(settings.quietUntil)
     prefs[PER_DAY_KEY] = settings.perDay
     prefs[MUTED_TAGS_KEY] = settings.mutedTags
   }

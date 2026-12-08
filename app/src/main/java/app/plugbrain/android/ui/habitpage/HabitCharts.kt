@@ -17,7 +17,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -27,8 +26,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextMeasurer
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
@@ -46,9 +43,6 @@ private const val MISSED_ALPHA = 0.45f
 private const val REST_ALPHA = 0.16f
 private const val SKIPPED_ALPHA = 0.3f
 private const val UNTRACKED_ALPHA = 0.06f
-private const val GRID_ALPHA = 0.6f
-private const val HALF = 0.5f
-private const val DASH = 4f
 
 // A skipped day's slash, from a quarter in to a quarter from the far corner.
 private const val SLASH_START = 0.25f
@@ -57,7 +51,7 @@ private const val SLASH_END = 0.75f
 // A month's label only where there's room for it: three weeks to the next.
 private const val MONTH_LABEL_WEEKS = 3
 
-/** The strength, 0 to 100%, day by day, as a line in the habit's [color] over a faint fill. */
+/** The strength, 0 to 100%, day by day, as a short line in the habit's [color] over a faint fill. */
 @Composable
 internal fun StrengthChart(
   strengths: List<Float>,
@@ -65,34 +59,17 @@ internal fun StrengthChart(
   description: String,
   modifier: Modifier = Modifier,
 ) {
-  val grid = MaterialTheme.colorScheme.outlineVariant
-  val measurer = rememberTextMeasurer()
-  val labelStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
-  val full = stringResource(R.string.today_strength_value, PERCENT)
-  val half = stringResource(R.string.today_strength_value, PERCENT / 2)
   Canvas(
     modifier = modifier
       .fillMaxWidth()
-      .height(160.dp)
+      .height(56.dp)
       .semantics { contentDescription = description },
   ) {
+    if (strengths.size < 2) return@Canvas
     val line = 2.5.dp.toPx()
-    // Room above the top line for its label.
-    val top = measurer.measure(full, labelStyle).size.height + line
+    val top = line * 2
     val bottom = size.height - line
     fun y(strength: Float) = bottom - (bottom - top) * strength.coerceIn(0f, 1f)
-    listOf(0f, HALF, 1f).forEach { level ->
-      drawLine(
-        color = grid.copy(alpha = GRID_ALPHA),
-        start = Offset(0f, y(level)),
-        end = Offset(size.width, y(level)),
-        strokeWidth = 1.dp.toPx(),
-        pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH.dp.toPx(), DASH.dp.toPx())),
-      )
-    }
-    drawLabel(measurer, full, labelStyle, Offset(0f, y(1f)))
-    drawLabel(measurer, half, labelStyle, Offset(0f, y(HALF)))
-    if (strengths.size < 2) return@Canvas
     val step = size.width / (strengths.size - 1)
     val path = Path().apply {
       strengths.forEachIndexed { index, strength ->
@@ -107,14 +84,8 @@ internal fun StrengthChart(
     }
     drawPath(fill, color.copy(alpha = FILL_ALPHA))
     drawPath(path, color, style = Stroke(width = line, cap = StrokeCap.Round, join = StrokeJoin.Round))
-    drawCircle(color, radius = line * 2, center = Offset(size.width - line, y(strengths.last())))
+    drawCircle(color, radius = line * 2, center = Offset(size.width - line * 2, y(strengths.last())))
   }
-}
-
-// A label just above its grid line, on a background-free spot at the start.
-private fun DrawScope.drawLabel(measurer: TextMeasurer, text: String, style: TextStyle, at: Offset) {
-  val measured = measurer.measure(text, style)
-  drawText(measured, topLeft = Offset(at.x, (at.y - measured.size.height).coerceAtLeast(0f)))
 }
 
 /**

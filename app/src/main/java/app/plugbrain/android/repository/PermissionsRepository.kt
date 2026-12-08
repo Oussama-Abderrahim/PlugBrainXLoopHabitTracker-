@@ -11,6 +11,7 @@ import android.provider.Settings
 import android.provider.Settings.Secure
 import android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
 import android.view.accessibility.AccessibilityManager
+import app.plugbrain.android.reminders.notificationsAllowed
 import app.plugbrain.android.repository.model.PermissionsState
 import app.plugbrain.android.service.MathLockService
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +31,7 @@ class PermissionsRepository(private val context: Context) {
       isBatteryOptimizationExempted(),
       isSystemAlertWindow(),
       isBackgroundPopupAllowed(),
+      notificationsAllowed(context),
     )
     emit(state)
   }.flowOn(Dispatchers.IO)

@@ -99,6 +99,7 @@ app/
   ui/applimits, ui/daystart  settings sheets               widgets/       home-screen widgets
   ui/reminders               the Reminders sheet, and the permission to notify
   ui/habitpage               a habit's page, its charts  ui/report   the Brain report
+  ui/about                   About: whether the app runs as it should (AboutCheck), the credit
 ```
 
 ## Rules of thumb

@@ -343,8 +343,6 @@
     <string name="dashboard_battery_description">Stop Android from closing Brain Enforcer to save battery.</string>
     <string name="about_open">About Brain Enforcer</string>
     <string name="about_version">Version %s</string>
-    <string name="about_source_code_title">Source code</string>
-    <string name="about_source_code_description">Free and open source under GPLv3</string>
     <string name="widget_habit_name">Habit</string>
     <string name="widget_habit_description">Tick a habit from the home screen. Ticking one of the gate\'s habits adds its reward to your time bank.</string>
     <string name="widget_habit_missing">Pick a habit</string>
@@ -377,10 +375,31 @@
     <string name="widget_picker_description">The widget ticks this habit for today. A tick means it\'s done, the 100 counted or the prayer prayed.</string>
     <string name="widget_picker_reward">Earns %d min when ticked</string>
     <string name="widget_picker_empty">No habits yet. Bring in your habits from Loop in the Habits tab first.</string>
-    <string name="about_report_bug_title">Report a bug</string>
-    <string name="about_report_bug_description">Open an issue on GitHub</string>
     <string name="about_original_title" translatable="false">Based on PlugBrain</string>
-    <string name="about_original_description">By msbelaid and its contributors: the blocking, the levels and most of the app come from it</string>
+    <string name="about_original_description">By msbelaid and its contributors: the blocking and most of the app come from it</string>
+    <string name="about_health_ok">All good: blocking runs and nothing is missing.</string>
+    <plurals name="about_health_fix">
+        <item quantity="one">%d thing to fix: tap it to open its setting.</item>
+        <item quantity="other">%d things to fix: tap one to open its setting.</item>
+    </plurals>
+    <string name="about_blocking_title">Blocking service</string>
+    <string name="about_blocking_running">On and running.</string>
+    <string name="about_blocking_off">Off: no app is blocked.</string>
+    <string name="about_blocking_stopped">On, but Android stopped it: turn it off and on again.</string>
+    <string name="about_usage_title">Usage access</string>
+    <string name="about_usage_on">Allowed: limits count your time.</string>
+    <string name="about_usage_off">Not allowed: limits can\'t count your time.</string>
+    <string name="about_overlay_title">Display over other apps</string>
+    <string name="about_overlay_on">Allowed: the gate opens over the app.</string>
+    <string name="about_overlay_off">Not allowed: the gate can\'t open over the app.</string>
+    <string name="about_notifications_title">Notifications</string>
+    <string name="about_notifications_on">Allowed: reminders, misses and warnings reach you.</string>
+    <string name="about_notifications_off">Off: no reminders, no missed habits, no warning when blocking stops.</string>
+    <string name="about_battery_title">Battery</string>
+    <string name="about_battery_on">Unrestricted: Android leaves blocking running.</string>
+    <string name="about_battery_off">Optimized: Android may stop blocking in the background.</string>
+    <string name="about_popups_title">Background pop-ups</string>
+    <string name="about_popups_off">Not allowed on this Xiaomi: the gate can come late or not at all.</string>
     <!-- Reminders: the notifications -->
     <string name="reminder_channel_check_in">Evening check-in</string>
     <string name="reminder_channel_check_in_description">What\'s left today, at the time you picked.</string>
@@ -457,16 +476,9 @@
     </plurals>
     <string name="reminders_per_day_check_in_description">The check-in keeps one of them for the evening.</string>
     <string name="reminders_per_day_description">The first ones due get them.</string>
-    <string name="reminders_quiet">Quiet hours</string>
-    <string name="reminders_quiet_value">%1$s to %2$s</string>
-    <string name="reminders_quiet_from">From</string>
-    <string name="reminders_quiet_until">Until</string>
-    <string name="reminders_quiet_description">No reminder then but the check-in.</string>
+    <string name="reminders_quiet">Quiet from %1$s to %2$s: only the check-in comes then.</string>
     <string name="reminders_tags">Remind me about</string>
     <string name="reminders_tags_description">A tag turned off gets no reminder, not even in the check-in.</string>
-    <string name="reminders_muted">Muted from a reminder</string>
-    <string name="reminders_muted_until">Until %1$s</string>
-    <string name="reminders_unmute">Unmute</string>
     <!-- A page per habit -->
     <string name="habit_page_back">Back</string>
     <string name="habit_page_every_day">Every day</string>
@@ -491,24 +503,20 @@
     </plurals>
     <string name="habit_page_shields_hint">Every %1$d in a row earns a shield, up to %2$d. A shield keeps the streak through one miss.</string>
     <string name="habit_page_strength_title">Strength</string>
-    <string name="habit_page_strength_subtitle">The last 13 weeks, scored as Loop does</string>
     <string name="habit_page_strength_description">Strength over the last 13 weeks, from %1$d%% to %2$d%% today</string>
     <string name="habit_page_calendar_title">The last 13 weeks</string>
     <string name="habit_page_calendar_description">The last 13 weeks, day by day. Done: %1$d. Missed: %2$d.</string>
     <string name="habit_page_legend_done">Done</string>
     <string name="habit_page_legend_missed">Missed</string>
     <string name="habit_page_legend_rest">Not due or skipped</string>
-    <string name="habit_page_weekdays_title">By weekday</string>
     <string name="habit_page_slips_on">It slips most on %1$s.</string>
-    <string name="habit_page_no_slip">Kept on the days it was due. No day stands out.</string>
     <string name="habit_page_numbers_title">All in all</string>
-    <string name="habit_page_times_done">Times done</string>
-    <plurals name="habit_page_last_days">
-        <item quantity="one">Done in the last %d day</item>
-        <item quantity="other">Done in the last %d days</item>
-    </plurals>
     <string name="habit_page_minutes">Minutes it earned here</string>
-    <string name="habit_page_since">Tracked since</string>
+    <string name="habit_page_done_since">Done since %1$s</string>
+    <plurals name="habit_page_times">
+        <item quantity="one">%1$s time</item>
+        <item quantity="other">%1$s times</item>
+    </plurals>
     <string name="habit_page_never">Not yet</string>
 
     <!-- The Brain report -->
@@ -526,34 +534,21 @@
     <string name="report_next_month">Next month</string>
     <string name="report_musts_kept">musts kept</string>
     <string name="report_musts_kept_rate">musts kept, %1$d%%</string>
-    <string name="report_habits_done">habits done</string>
-    <plurals name="report_habits_done_bonus">
-        <item quantity="one">habits done, %d bonus</item>
-        <item quantity="other">habits done, %d bonus</item>
-    </plurals>
     <string name="report_strength_up">strength, up %1$d</string>
     <string name="report_strength_down">strength, down %1$d</string>
-    <string name="report_xp">XP earned</string>
-    <string name="report_game">The game</string>
+    <string name="report_highlights">In short</string>
     <string name="report_perfect_days">Perfect days</string>
-    <string name="report_full_rows">Full rows</string>
-    <string name="report_brain_from">The Brain\'s level counts from %1$s.</string>
-    <string name="report_time">Time</string>
-    <string name="report_time_subtitle">Time on the phone counts the days already over.</string>
     <string name="report_earned">Earned for the time bank</string>
-    <string name="report_spent">Spent from the time bank</string>
-    <string name="report_lost">Lost to missed musts</string>
     <string name="report_lost_value">−%1$d min</string>
+    <string name="minutes_earned_lost">%1$s, %2$s for misses</string>
     <string name="report_blocked_time">In the blocked apps</string>
-    <string name="report_screen_time">Screen time, a day on average</string>
-    <string name="report_gate">The gate</string>
-    <string name="report_gates_shown">Times it opened</string>
-    <string name="report_gates_left">Times you walked away</string>
-    <string name="report_gates_unlocked">Apps unlocked</string>
+    <string name="report_gates_left">Gates you walked away from</string>
+    <string name="report_gates_left_value">%1$d of %2$d</string>
     <string name="report_journal_since">Counted from %1$s, when the journal began.</string>
     <string name="report_stronger">Grew stronger</string>
     <string name="report_weaker">Grew weaker</string>
-    <string name="report_strength_change">%1$d%% → %2$d%%</string>
+    <string name="report_points_up" translatable="false">+%1$d</string>
+    <string name="report_points_down" translatable="false">−%1$d</string>
     <string name="brain_report_open">Open the Brain report</string>
     <string name="habit_page_open">Open</string>
 </resources>

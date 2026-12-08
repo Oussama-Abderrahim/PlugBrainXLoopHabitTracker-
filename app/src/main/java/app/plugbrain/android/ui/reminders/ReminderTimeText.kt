@@ -2,7 +2,6 @@ package app.plugbrain.android.ui.reminders
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
-import java.time.LocalDate
 import java.time.LocalTime
 import java.time.chrono.IsoChronology
 import java.time.format.DateTimeFormatter
@@ -28,10 +27,6 @@ internal fun hourFormat(): DateTimeFormatter {
   val pattern = DateTimeFormatterBuilder.getLocalizedDateTimePattern(null, FormatStyle.SHORT, IsoChronology.INSTANCE, locale)
   return DateTimeFormatter.ofPattern(if ('a' in pattern) "h a" else "H", locale)
 }
-
-@Composable
-internal fun dateText(epochDay: Long): String =
-  LocalDate.ofEpochDay(epochDay).format(DateTimeFormatter.ofPattern("EEE d MMM", LocalConfiguration.current.locales[0]))
 
 // The quarter hour of [time] on a slider over [quarters]; past midnight counts on from the evening.
 internal fun quarterOf(time: LocalTime, quarters: List<Int>): Int {

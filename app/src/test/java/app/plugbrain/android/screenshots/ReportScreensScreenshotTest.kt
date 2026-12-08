@@ -99,7 +99,6 @@ internal object ReportSamples {
         BrainReport.of(tracker, span, day, today, journal, setOf("com.video"))!!,
         hasPrevious = true,
         hasNext = hasNext,
-        brainFrom = today - 100,
     )
 }
 

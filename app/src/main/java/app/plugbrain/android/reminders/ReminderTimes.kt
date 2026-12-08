@@ -23,7 +23,7 @@ class ReminderTimes(
   private val dayStart: LocalTime,
   private val zone: ZoneId = ZoneId.systemDefault(),
 ) {
-  private val quiet: TimeWindow? = settings.quietFrom.takeIf { it != settings.quietUntil }?.let { TimeWindow(it, settings.quietUntil) }
+  private val quiet = TimeWindow(ReminderSettings.QUIET_FROM, ReminderSettings.QUIET_UNTIL)
 
   fun startOf(day: Long): Long = at(day, dayStart)
 
@@ -31,7 +31,7 @@ class ReminderTimes(
   fun checkIn(day: Long): Long? = settings.checkIn?.let { at(day, it) }
 
   /** The morning alert's time on [day]: when the day starts, or when quiet hours end if it starts in them. */
-  fun slipping(day: Long): Long = if (quiet != null && dayStart in quiet) at(day, settings.quietUntil) else startOf(day)
+  fun slipping(day: Long): Long = if (dayStart in quiet) at(day, ReminderSettings.QUIET_UNTIL) else startOf(day)
 
   /**
    * The reminders due on [day] before [window] ends: [WINDOW_LEAD] before its end, or at its start
@@ -50,7 +50,7 @@ class ReminderTimes(
   }
 
   /** Whether [millis] is in the quiet hours, when no reminder but the check-in comes. */
-  fun isQuiet(millis: Long): Boolean = quiet?.contains(Instant.ofEpochMilli(millis).atZone(zone).toLocalTime()) == true
+  fun isQuiet(millis: Long): Boolean = quiet.contains(Instant.ofEpochMilli(millis).atZone(zone).toLocalTime())
 
   private fun at(day: Long, time: LocalTime): Long {
     val date = LocalDate.ofEpochDay(day).let { if (time < dayStart) it.plusDays(1) else it }

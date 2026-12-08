@@ -57,7 +57,7 @@ data class WeekdayRecord(
  * @param calendar the last [WEEKS] whole weeks from [calendarStart], a first day of the week, the
  *   days after today included.
  * @param weekdays how each weekday went over the same weeks, today left out, in the week's order.
- * @param timesDone the days it was done, all its history; [doneLastMonth] the last 30 days.
+ * @param timesDone the days it was done, all its history.
  * @param minutesEarned what its ticks put in the time bank, from the journal, ticks taken back
  *   taken off.
  * @param since its first check mark, or null for a habit never marked.
@@ -77,7 +77,6 @@ data class HabitReport(
   val calendar: List<DayMark>,
   val weekdays: List<WeekdayRecord>,
   val timesDone: Int,
-  val doneLastMonth: Int,
   val minutesEarned: Long,
   val since: Long?,
   val minutesLost: Long = 0,
@@ -99,7 +98,6 @@ data class HabitReport(
   companion object {
     const val WEEKS = 13
     const val DAYS = WEEKS * HabitSchedule.WEEK
-    const val MONTH_DAYS = 30
     const val SLIP_MARGIN = 0.15f
     const val MIN_SLIPS = 2
     private const val MIN_WEEKDAY_DUE = 3
@@ -131,7 +129,6 @@ data class HabitReport(
         calendar = calendar,
         weekdays = weekdaysOf(calendarStart, calendar, today, firstDayOfWeek),
         timesDone = tracker.entries[habitId].orEmpty().count { it.value == Checkmark.YES_MANUAL },
-        doneLastMonth = (today - MONTH_DAYS + 1..today).count(history::isDone),
         minutesEarned = journal.filter { it.habit == habitId }.sumOf(::minutesOf),
         since = history.start,
         minutesLost = journal.filter { it.habit == habitId }.sumOf(::lostOf),

@@ -43,7 +43,7 @@ val viewModelModule = module {
   viewModel { DataViewModel(get(), get(), get(), get()) }
   viewModel {
     val reminders = get<Reminders>()
-    RemindersViewModel(get(), get(), get(), get(), canNotify = reminders::canNotify, check = reminders::check)
+    RemindersViewModel(get(), get(), get(), canNotify = reminders::canNotify, check = reminders::check)
   }
   viewModel {
     val journal = get<JournalRepository>()
@@ -52,6 +52,6 @@ val viewModelModule = module {
   viewModel {
     val journal = get<JournalRepository>()
     val blockedApps = get<DataStore<Preferences>>().getUserSettings().map { it.distractiveApps }.distinctUntilChanged()
-    BrainReportViewModel(get(), journal::entries, blockedApps, get(), brainFrom = get<DataStore<Preferences>>().getBrainCountsFrom())
+    BrainReportViewModel(get(), journal::entries, blockedApps, get())
   }
 }

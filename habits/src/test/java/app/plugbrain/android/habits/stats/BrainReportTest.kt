@@ -2,7 +2,6 @@ package app.plugbrain.android.habits.stats
 
 import app.plugbrain.android.habits.HabitSetup
 import app.plugbrain.android.habits.HabitTask
-import app.plugbrain.android.habits.game.BrainGame
 import app.plugbrain.android.habits.game.TODAY
 import app.plugbrain.android.habits.game.done
 import app.plugbrain.android.habits.game.yesNo
@@ -52,15 +51,11 @@ class BrainReportTest {
 
         assertTrue(report.isCurrent)
         assertEquals(monday..TODAY, report.counted)
-        assertEquals(3 + 1 + 2, report.habitsDone)
         // Fajr 3 days, Dhuhr Monday; Dhuhr's Tuesday missed, today not over.
         assertEquals(4, report.mustsKept)
         assertEquals(1, report.mustsMissed)
         assertEquals(0.8f, report.mustRate)
-        assertEquals(2, report.bonusDone)
         assertEquals(1, report.perfectDays)
-        val game = BrainGame(tracker)
-        assertEquals((monday..TODAY).sumOf { game.day(it).xp.toLong() }, report.xp)
     }
 
     @Test
@@ -94,13 +89,9 @@ class BrainReportTest {
         val report = BrainReport.of(habits, ReportSpan.WEEK, TODAY, TODAY, journal, blockedApps = setOf("com.video"))!!
 
         assertEquals(20, report.minutesEarned)
-        assertEquals(15, report.minutesSpent)
         assertEquals(2, report.gatesShown)
         assertEquals(1, report.gatesLeft)
-        assertEquals(1, report.gatesUnlocked)
         assertEquals(600, report.blockedSeconds)
-        assertEquals(10_800, report.screenSeconds)
-        assertEquals(2, report.screenDays)
         assertNull(report.journalSince)
     }
 

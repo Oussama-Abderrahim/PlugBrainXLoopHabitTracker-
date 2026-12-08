@@ -2,11 +2,13 @@ package app.plugbrain.android.ui.today
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -81,17 +83,27 @@ internal fun StatRow(
   modifier: Modifier = Modifier,
   valueColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
-  Row(
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
-    verticalAlignment = Alignment.CenterVertically,
-    modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-  ) {
-    Text(
-      text = label,
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.weight(1f),
-    )
-    Text(text = value, style = MaterialTheme.typography.titleSmall, color = valueColor, textAlign = TextAlign.End)
+  BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+    // The value takes at most half the row, wrapping when longer, so it never squeezes its label.
+    val maxValueWidth = maxWidth / 2
+    Row(
+      horizontalArrangement = Arrangement.spacedBy(12.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+    ) {
+      Text(
+        text = label,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.weight(1f),
+      )
+      Text(
+        text = value,
+        style = MaterialTheme.typography.titleSmall,
+        color = valueColor,
+        textAlign = TextAlign.End,
+        modifier = Modifier.widthIn(max = maxValueWidth),
+      )
+    }
   }
 }

@@ -23,9 +23,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import app.plugbrain.android.BuildConfig
 import app.plugbrain.android.R
 import app.plugbrain.android.reminders.logReminderOpened
+import app.plugbrain.android.repository.model.PermissionsState
 import app.plugbrain.android.stats.Journal
-import app.plugbrain.android.ui.about.AboutLink
 import app.plugbrain.android.ui.about.AboutSheet
+import app.plugbrain.android.ui.about.openSettingsFor
 import app.plugbrain.android.ui.applimits.AppLimitSheet
 import app.plugbrain.android.ui.challenges.ChallengeActivity
 import app.plugbrain.android.ui.data.DataSheet
@@ -254,7 +255,9 @@ class MainActivity : ComponentActivity() {
     if (isShowingAbout) {
       AboutSheet(
         versionName = BuildConfig.VERSION_NAME,
-        onLinkClick = { openLink(it) },
+        permissions = state?.permissions ?: PermissionsState(),
+        onCheckClick = { openSettingsFor(it) },
+        onOriginalClick = { openLink(ORIGINAL_URL) },
         onDismiss = { isShowingAbout = false },
       )
     }
@@ -309,14 +312,17 @@ class MainActivity : ComponentActivity() {
   }
 
   // Some devices, like kiosk or work profiles, have no browser to open the link in.
-  private fun openLink(link: AboutLink) {
+  private fun openLink(url: String) {
     try {
-      startActivity(Intent(Intent.ACTION_VIEW, link.url.toUri()))
+      startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
     } catch (e: ActivityNotFoundException) {
-      Timber.w(e, "No app to open %s", link.url)
+      Timber.w(e, "No app to open %s", url)
     }
   }
 }
+
+/** PlugBrain, by msbelaid: the app this one is built on. */
+private const val ORIGINAL_URL = "https://github.com/msbelaid/PlugBrain"
 
 // Loop's export is a zip; some file managers only know it as plain bytes.
 private val ZIP_TYPES = arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")

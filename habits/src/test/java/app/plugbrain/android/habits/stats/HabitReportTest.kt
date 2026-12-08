@@ -112,7 +112,6 @@ class HabitReportTest {
 
         assertEquals(41, report.streak.current)
         assertEquals(41, report.timesDone)
-        assertEquals(30, report.doneLastMonth)
         assertEquals(20, report.minutesEarned)
         assertEquals(TODAY - 40, report.since)
         assertEquals("Wird", report.name)

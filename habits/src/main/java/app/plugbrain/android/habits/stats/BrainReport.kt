@@ -26,15 +26,14 @@ fun reportPeriod(span: ReportSpan, day: Long, firstDayOfWeek: DayOfWeek = DayOfW
 private const val DAYS_IN_WEEK = 7
 
 /**
- * One habit over a report's days: the days it was [done], its days (or weeks, or months) [kept] and
- * [missed], and its strength at the end and just before.
+ * One habit over a report's days: its days (or weeks, or months) [kept] and [missed], and its
+ * strength at the end and just before.
  */
 data class HabitPeriod(
   val habitId: String,
   val name: String,
   val color: String,
   val isBonus: Boolean,
-  val done: Int,
   val kept: Int,
   val missed: Int,
   val strength: Float,
@@ -46,14 +45,11 @@ data class HabitPeriod(
 /**
  * A week or a month of the Brain, from the check marks and the journal:
  *
- * - The habits: [habitsDone] ticks, the musts' days (or weeks, or months) [mustsKept] of
- *   [mustsKept] + [mustsMissed], [bonusDone] bonus ticks, the mean strength at the end and before.
- * - The game: the [xp] earned, [perfectDays], [fullRows].
- * - The time bank and the gate, from the journal: minutes [earned][minutesEarned],
- *   [spent][minutesSpent] and [lost][minutesLost] to musts missed, gates [shown][gatesShown],
- *   [left][gatesLeft] and [unlocked][gatesUnlocked].
- * - Time on the phone, from the days closed in the journal: [blockedSeconds] in the blocked apps,
- *   [screenSeconds] on the screen over [screenDays] days.
+ * - The habits: the musts' days (or weeks, or months) [mustsKept] of [mustsKept] + [mustsMissed],
+ *   the mean strength at the end and before, and the [perfectDays].
+ * - The time bank and the gate, from the journal: minutes [earned][minutesEarned] and
+ *   [lost][minutesLost] to musts missed, gates [shown][gatesShown] and [left][gatesLeft].
+ * - [blockedSeconds] in the blocked apps, from the days closed in the journal.
  *
  * Only the days up to today count: [counted] is [days] cut at today. [journalSince] is the journal's
  * first day, when it began after [days] did, so its numbers cover less.
@@ -62,23 +58,15 @@ data class BrainReport(
   val span: ReportSpan,
   val days: LongRange,
   val today: Long,
-  val habitsDone: Int,
   val mustsKept: Int,
   val mustsMissed: Int,
-  val bonusDone: Int,
   val strength: Float,
   val strengthBefore: Float,
-  val xp: Long,
   val perfectDays: Int,
-  val fullRows: Int,
   val minutesEarned: Long,
-  val minutesSpent: Long,
   val gatesShown: Int,
   val gatesLeft: Int,
-  val gatesUnlocked: Int,
   val blockedSeconds: Long,
-  val screenSeconds: Long,
-  val screenDays: Int,
   val journalSince: Long?,
   val habits: List<HabitPeriod>,
   val minutesLost: Long = 0,
@@ -123,31 +111,22 @@ data class BrainReport(
       }
       val musts = habits.filterNot { it.isBonus }
       val game = BrainGame(tracker, firstDayOfWeek)
-      val gameDays = counted.map(game::day)
       val entries = journal.filter { it.day in counted }
       val journalSince = journal.firstOrNull()?.day?.takeIf { it > days.first }
       return BrainReport(
         span = span,
         days = days,
         today = today,
-        habitsDone = habits.sumOf { it.done },
         mustsKept = musts.sumOf { it.kept },
         mustsMissed = musts.sumOf { it.missed },
-        bonusDone = habits.filter { it.isBonus }.sumOf { it.done },
         strength = habits.map { it.strength }.average().toFloatOrZero(),
         strengthBefore = habits.map { it.strengthBefore }.average().toFloatOrZero(),
-        xp = gameDays.sumOf { it.xp.toLong() },
-        perfectDays = gameDays.count { it.isPerfect },
-        fullRows = gameDays.sumOf { it.fullRows.size },
+        perfectDays = counted.count { game.day(it).isPerfect },
         minutesEarned = entries.sum(JournalEvent.BANK_DEPOSIT) - entries.sum(JournalEvent.BANK_TAKE_BACK),
-        minutesSpent = entries.sum(JournalEvent.BANK_SPENT),
         minutesLost = entries.sum(JournalEvent.HABIT_MISSED) - entries.sum(JournalEvent.MISS_EXCUSED),
         gatesShown = entries.count(JournalEvent.GATE_SHOWN),
         gatesLeft = entries.count(JournalEvent.GATE_LEFT),
-        gatesUnlocked = entries.count(JournalEvent.GATE_UNLOCKED),
         blockedSeconds = entries.filter { it.app in blockedApps }.sum(JournalEvent.APP_TIME),
-        screenSeconds = entries.sum(JournalEvent.SCREEN_TIME),
-        screenDays = entries.filter { it.event == JournalEvent.SCREEN_TIME.code }.map { it.day }.distinct().size,
         journalSince = journalSince,
         habits = habits,
       )
@@ -162,7 +141,6 @@ data class BrainReport(
         name = habit.name.trim(),
         color = habit.color,
         isBonus = tracker.setup(habit.id)?.isBonus == true,
-        done = counted.count(history::isDone),
         kept = outcomes.count { it.outcome == Outcome.KEPT },
         missed = outcomes.count { it.outcome == Outcome.MISSED },
         strength = tracker.score(habit.id, counted.last).toFloat(),

@@ -186,8 +186,8 @@ view, modeled on a home screen of habit widgets:
 ### Habits tab: the tracker, with add, edit and delete
 
 The **Habits** tab is the tracker, like Loop's main list, for the last few days. Each habit shows in its Loop color with its score ring, how it's done, what it earns and when
-("×100 · +10 min · until 12:00 · 3× a week · bonus"), and its last 4 days; a tap cycles a day through done, skipped,
-not done and unknown, as in Loop with skips on. Skipping a missed must excuses it.
+("×100 · +10 min · until 12:00 · 3× a week · bonus"), and its last 4 days; a tap cycles a day through done, skipped
+and not done (a no from Loop counts as not done). Skipping a missed must excuses it.
 
 - A tap on a habit's name opens its page, with **Edit** at the top.
 - **New habit** (the button at the bottom) and Edit open the editor: name, Loop
@@ -216,19 +216,19 @@ Both are worked out from the check marks and the journal each time they open (`h
 
 - **A habit's page** (`HabitReport`, `ui/habitpage`), from a held Today tile or a habit's name in
   the Habits tab: its health, schedule and whether it's a must; its strength, current and best
-  streak, and shields; its strength day by day over the last 13 weeks; those weeks as a calendar
-  (done, missed, not due or skipped, and today until it's done; a week or month still running isn't
-  missed yet); how often it was kept on each weekday, naming the day it slips on when one stands out
-  (kept 15 points less than the habit overall, with 2 misses or more; day-by-day habits only); and
-  its times done, done in the last 30 days, minutes earned in the app and first check mark.
+  streak, and shields; its strength over the last 13 weeks as a small line; those weeks as a
+  calendar (done, missed, not due or skipped, and today until it's done; a week or month still
+  running isn't missed yet), with a line under it naming the weekday it slips on when one stands
+  out (kept 15 points less than the habit overall, with 2 misses or more; day-by-day habits only);
+  and two rows: how many times it was done since its first check mark, and the minutes it earned
+  (and lost to misses).
 - **The Brain report** (`BrainReport`, `ui/report`), from the Brain card: a week or a month, back to
-  the first check mark. The musts kept of the ones due (in weeks or months for a habit counted in
-  them, in the period where its week or month ends), the habits done and the bonus ones, the mean
-  strength and its change, the XP earned, perfect days and full rows; then from the journal the
-  minutes earned and spent, the time in the blocked apps and the screen time a day (the days
-  already over), and how often the gate opened, was walked away from and unlocked; then the habits
-  that grew stronger and weaker the most. When the journal began during the period, it says from
-  when.
+  the first check mark. Two tiles: the musts kept of the ones due (in weeks or months for a habit
+  counted in them, in the period where its week or month ends), and the mean strength with its
+  change. Then four rows: perfect days, the minutes earned (and lost to misses), the time in the
+  blocked apps (the days already over) and the gates walked away from of the ones shown. Then the
+  habits that grew stronger and weaker the most (up to 3 each), each with the points it gained or
+  lost. When the journal began during the period, it says from when.
 
 ### Home-screen widgets
 
@@ -263,7 +263,8 @@ Off until turned on in **Limits tab → Reminders**, which asks for Android's pe
   keep it tonight". It comes at its time even in the quiet hours, once a day, and not at all when
   nothing is left.
 - **Before a time of day ends**: half an hour before a habit's time of day closes, if it's not
-  done ("نافلة الضحى ends in 30 minutes"), with **Done** and **Mute for a week**. For a must it can
+  done ("نافلة الضحى ends in 30 minutes"), with **Done** and **Mute for a week** (the mute ends on
+  its own; the sheet doesn't list them). For a must it can
   miss, it says what missing it costs.
 - **When a must is missed**: as its time of day ends ("الفجر missed: −10 min"), in place of the
   nudge, with **Done**: done but not ticked, its minutes come back. It doesn't count in the day's cap, and makes no
@@ -271,7 +272,8 @@ Off until turned on in **Limits tab → Reminders**, which asks for Android's pe
 - **When a habit slips**: once the quiet hours end, the habit falling behind or slipping the most,
   with the same buttons. One a day, and the same habit once a week at most unless it gets worse.
 - **At most 2 a day** (1 to 5; the user picked 2), one kept for the check-in until it has come,
-  and **quiet hours** (23:00 to 07:00 by default) with nothing but the check-in.
+  and **quiet hours**, fixed from 23:00 to 07:00, with nothing but the check-in (the sheet says so
+  in a line; there's nothing to set).
 - **Left today** means a must due and not done: every day for a daily habit, and only when its
   week or month needs every day left for a weekly or monthly one. Bonus habits never come up, nor
   muted ones: a habit for a week from its reminder, a whole tag from the sheet ("Remind me about").
@@ -281,7 +283,7 @@ and the tick is written down with the source `notification`. The check-in loses 
 it's done anywhere, and a nudge goes once its habit is done. Reminders come on an inexact alarm,
 which needs no permission: one can come a few minutes late, and counts the minutes really left.
 The journal writes each one shown (`reminder_sent`), held back by the cap or the quiet hours
-(`reminder_held`), tapped (`reminder_opened`), muted and unmuted, and every change of the settings
+(`reminder_held`), tapped (`reminder_opened`), muted, and every change of the settings
 (`reminders_set`).
 
 ### Missed musts
@@ -383,6 +385,10 @@ day, so the data outlives an uninstall.
   writes each notice (`blocking_stopped`) and each start of the service (`service_started`), to
   see how often Android stops it. A process force-stopped runs nothing, no alarm included, until
   it's opened: Autostart is what keeps that from happening.
+- **About** (Limits tab) says whether the app runs as it should: a row each for the blocking
+  service (on and running, off, or on but stopped by Android), usage access, display over other
+  apps, notifications, the battery exemption and, on a Xiaomi that blocks it, background pop-ups.
+  What's missing stands out and opens its setting; then the version and the credit to PlugBrain.
 - **Prevent it on Xiaomi**: Autostart on, battery "No restrictions", and PlugBrain locked in recent
   apps (long-press its card), so "clear all" doesn't close it.
 - **Confirm a crash**: `adb logcat -b crash -d` (crashes since the last reboot) and

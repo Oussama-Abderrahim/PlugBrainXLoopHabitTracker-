@@ -90,8 +90,4 @@
     <string name="dashboard_battery_description">Verhindert, dass Android Brain Enforcer zum Akkusparen beendet.</string>
     <string name="about_open">Über Brain Enforcer</string>
     <string name="about_version">Version %s</string>
-    <string name="about_source_code_title">Quellcode</string>
-    <string name="about_source_code_description">Freie Open-Source-Software unter der GPLv3</string>
-    <string name="about_report_bug_title">Fehler melden</string>
-    <string name="about_report_bug_description">Erstell ein Issue auf GitHub</string>
 </resources>

@@ -18,20 +18,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
-/**
- * A report, and whether there's one before it (from the first check mark) and after it (up to
- * today's); [brainFrom] is the day the Brain's level counts from.
- */
+/** A report, and whether there's one before it (from the first check mark) and after it (up to today's). */
 data class ReportState(
   val report: BrainReport,
   val hasPrevious: Boolean,
   val hasNext: Boolean,
-  val brainFrom: Long? = null,
 )
 
 /** The Brain report: this week or month, or one before it. */
@@ -41,15 +36,14 @@ class BrainReportViewModel(
   blockedApps: Flow<Set<String>>,
   private val clock: Clock,
   private val compute: CoroutineDispatcher = Dispatchers.Default,
-  brainFrom: Flow<Long?> = flowOf(null),
 ) : ViewModel() {
   private val span = MutableStateFlow(ReportSpan.WEEK)
 
   // A day in the period shown.
   private val day = MutableStateFlow(clock.today())
 
-  val state: StateFlow<ReportState?> = combine(tracker.tracker, span, day, blockedApps, brainFrom) { checks, span, day, blocked, from ->
-    stateOf(checks, span, day, blocked)?.copy(brainFrom = from)
+  val state: StateFlow<ReportState?> = combine(tracker.tracker, span, day, blockedApps) { checks, span, day, blocked ->
+    stateOf(checks, span, day, blocked)
   }
     .flowOn(compute)
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

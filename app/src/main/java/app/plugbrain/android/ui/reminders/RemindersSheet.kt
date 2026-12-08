@@ -1,10 +1,8 @@
 package app.plugbrain.android.ui.reminders
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -20,7 +18,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -30,39 +27,33 @@ import app.plugbrain.android.R
 import app.plugbrain.android.datastore.model.ReminderSettings
 import app.plugbrain.android.habits.game.HabitHealth
 import app.plugbrain.android.ui.designsystem.components.button.PlugButtonSecondary
-import app.plugbrain.android.ui.designsystem.components.button.PlugButtonTertiary
 import app.plugbrain.android.ui.designsystem.components.sheetdrawer.PlugBottomSheetDrawer
-import app.plugbrain.android.ui.designsystem.components.slider.PlugSnapSlider
 import app.plugbrain.android.ui.habits.editor.SectionTitle
 import app.plugbrain.android.ui.habits.editor.SnapSection
 import app.plugbrain.android.ui.habits.editor.SwitchRow
 import app.plugbrain.android.ui.today.healthColor
-import java.time.LocalTime
 
 // The times to pick, as quarter hours after midnight: the slider goes in quarters between the hours.
 private val CheckInQuarters = (17..23).map { it * QUARTERS_PER_HOUR }
-private val QuietFromQuarters = (20..25).map { it * QUARTERS_PER_HOUR }
-private val QuietUntilQuarters = (4..10).map { it * QUARTERS_PER_HOUR }
 private val PerDayValues = (1..5).toList()
 private const val CHIP_ALPHA = 0.16f
 
 /**
- * The reminders: on or off, which ones, the evening check-in's time, the most a day, the quiet hours,
- * the tags to remind about, and the habits muted from a reminder. Nothing is saved until [onSave],
- * with the habits unmuted. [onAllow] asks Android to let the app notify.
+ * The reminders: on or off, which ones, the evening check-in's time, the most a day and the tags to
+ * remind about, with the fixed quiet hours in a line. Nothing is saved until [onSave]. [onAllow]
+ * asks Android to let the app notify.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RemindersSheet(
   state: RemindersState,
-  onSave: (ReminderSettings, Set<String>) -> Unit,
+  onSave: (ReminderSettings) -> Unit,
   onAllow: () -> Unit,
   onDismiss: () -> Unit,
   modifier: Modifier = Modifier,
   sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
 ) {
   var settings by remember { mutableStateOf(state.settings) }
-  var unmuted by remember { mutableStateOf(emptySet<String>()) }
   PlugBottomSheetDrawer(
     title = {
       Text(
@@ -72,7 +63,7 @@ fun RemindersSheet(
       )
     },
     primaryCtaText = stringResource(R.string.app_limit_sheet_save),
-    primaryCtaAction = { onSave(settings, unmuted) },
+    primaryCtaAction = { onSave(settings) },
     secondaryCtaText = null,
     onDismiss = onDismiss,
     sheetState = sheetState,
@@ -94,10 +85,12 @@ fun RemindersSheet(
       if (settings.isOn) {
         KindsSection(settings) { settings = it }
         PerDaySection(settings) { settings = it }
-        QuietSection(settings) { settings = it }
         if (state.tags.isNotEmpty()) TagsSection(state.tags, settings) { settings = it }
-        val muted = state.muted.filterNot { it.id in unmuted }
-        if (muted.isNotEmpty()) MutedSection(muted) { unmuted = unmuted + it }
+        Text(
+          text = stringResource(R.string.reminders_quiet, timeText(ReminderSettings.QUIET_FROM), timeText(ReminderSettings.QUIET_UNTIL)),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
       }
     }
   }
@@ -189,50 +182,6 @@ private fun PerDaySection(
   )
 }
 
-// From and until, each on its slider: the start in the evening or the night, the end in the morning.
-@Composable
-private fun QuietSection(
-  settings: ReminderSettings,
-  onChange: (ReminderSettings) -> Unit,
-) {
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-    SectionTitle(stringResource(R.string.reminders_quiet))
-    Text(
-      text = stringResource(R.string.reminders_quiet_value, timeText(settings.quietFrom), timeText(settings.quietUntil)),
-      style = MaterialTheme.typography.headlineSmall,
-      color = MaterialTheme.colorScheme.primary,
-    )
-    QuietSlider(R.string.reminders_quiet_from, settings.quietFrom, QuietFromQuarters) { onChange(settings.copy(quietFrom = it)) }
-    QuietSlider(R.string.reminders_quiet_until, settings.quietUntil, QuietUntilQuarters) { onChange(settings.copy(quietUntil = it)) }
-    Text(
-      text = stringResource(R.string.reminders_quiet_description),
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-  }
-}
-
-@Composable
-private fun QuietSlider(
-  @StringRes title: Int,
-  time: LocalTime,
-  quarters: List<Int>,
-  onChange: (LocalTime) -> Unit,
-) {
-  val format = timeFormat()
-  val hours = hourFormat()
-  Column {
-    Text(text = stringResource(title), style = MaterialTheme.typography.bodyMedium)
-    PlugSnapSlider(
-      value = quarterOf(time, quarters),
-      snapValues = quarters,
-      onValueChange = { onChange(timeOf(it)) },
-      valueDescription = { timeOf(it).format(format) },
-      label = { timeOf(it).format(hours) },
-    )
-  }
-}
-
 // A chip per tag, on while it's reminded about.
 @Composable
 private fun TagsSection(
@@ -262,28 +211,5 @@ private fun TagsSection(
       style = MaterialTheme.typography.bodySmall,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-  }
-}
-
-@Composable
-private fun MutedSection(
-  muted: List<MutedHabit>,
-  onUnmute: (String) -> Unit,
-) {
-  Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-    SectionTitle(stringResource(R.string.reminders_muted))
-    muted.forEach { habit ->
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f)) {
-          Text(text = habit.name, style = MaterialTheme.typography.bodyLarge)
-          Text(
-            text = stringResource(R.string.reminders_muted_until, dateText(habit.until)),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
-        PlugButtonTertiary(text = stringResource(R.string.reminders_unmute), onClick = { onUnmute(habit.id) })
-      }
-    }
   }
 }

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -22,7 +21,6 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -50,7 +48,6 @@ import app.plugbrain.android.ui.today.StatTile
 import app.plugbrain.android.ui.today.flameColor
 import app.plugbrain.android.ui.today.healthColor
 import app.plugbrain.android.ui.today.healthText
-import app.plugbrain.android.ui.today.missedColor
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -59,11 +56,10 @@ import java.time.format.TextStyle
 import kotlin.math.roundToInt
 
 internal const val PERCENT = 100
-private const val TRACK_ALPHA = 0.2f
 
 /**
  * One habit: how it's doing and its streak, its strength over the last 13 weeks, those weeks day by
- * day, the weekday it slips on, and its numbers. Null [report] while it loads.
+ * day with the weekday it slips on, and how often it was done. Null [report] while it loads.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -113,9 +109,6 @@ fun HabitPageScreen(
         item(key = "summary") { Summary(report) }
         item(key = "strength") { StrengthCard(report, color) }
         item(key = "calendar") { CalendarCard(report, color) }
-        if (report.schedule.kind == HabitSchedule.Kind.DAILY || report.schedule.kind == HabitSchedule.Kind.WEEKDAYS) {
-          item(key = "weekdays") { WeekdaysCard(report) }
-        }
         item(key = "numbers") { NumbersCard(report) }
       }
     }
@@ -185,7 +178,7 @@ private fun Summary(report: HabitReport) {
 @Composable
 private fun StrengthCard(report: HabitReport, color: Color) {
   val first = report.strengths.firstOrNull() ?: 0f
-  SectionCard(title = stringResource(R.string.habit_page_strength_title), subtitle = stringResource(R.string.habit_page_strength_subtitle)) {
+  SectionCard(title = stringResource(R.string.habit_page_strength_title)) {
     StrengthChart(
       strengths = report.strengths,
       color = color,
@@ -198,77 +191,51 @@ private fun StrengthCard(report: HabitReport, color: Color) {
   }
 }
 
+// The weekday it slips on, as a line under the calendar, for habits due on set days.
 @Composable
 private fun CalendarCard(report: HabitReport, color: Color) {
+  val locale = LocalConfiguration.current.locales[0]
+  val hasWeekdays = report.schedule.kind == HabitSchedule.Kind.DAILY || report.schedule.kind == HabitSchedule.Kind.WEEKDAYS
+  val slipsOn = report.slipsOn?.takeIf { hasWeekdays }
   SectionCard(title = stringResource(R.string.habit_page_calendar_title)) {
     HabitCalendar(report = report, color = color)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
       calendarLegend(color).forEach { (swatch, label) -> LegendItem(swatch, label) }
     }
-  }
-}
-
-@Composable
-private fun WeekdaysCard(report: HabitReport) {
-  val locale = LocalConfiguration.current.locales[0]
-  val slipsOn = report.slipsOn
-  val slipping = healthColor(HabitHealth.SLIPPING) ?: MaterialTheme.colorScheme.error
-  SectionCard(
-    title = stringResource(R.string.habit_page_weekdays_title),
-    subtitle = slipsOn?.let { stringResource(R.string.habit_page_slips_on, it.getDisplayName(TextStyle.FULL, locale)) }
-      ?: stringResource(R.string.habit_page_no_slip),
-  ) {
-    report.weekdays.forEach { record ->
-      val rate = record.keptRate
-      val barColor = if (record.day == slipsOn) slipping else MaterialTheme.colorScheme.primary
-      Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Text(
-          text = record.day.getDisplayName(TextStyle.SHORT, locale),
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.widthIn(min = 40.dp),
-        )
-        LinearProgressIndicator(
-          progress = { rate ?: 0f },
-          color = barColor,
-          trackColor = barColor.copy(alpha = TRACK_ALPHA),
-          gapSize = 0.dp,
-          drawStopIndicator = {},
-          modifier = Modifier.weight(1f).height(8.dp),
-        )
-        Text(
-          text = rate?.let { stringResource(R.string.today_strength_value, (it * PERCENT).roundToInt()) } ?: "–",
-          style = MaterialTheme.typography.labelLarge,
-          color = MaterialTheme.colorScheme.onSurface,
-          modifier = Modifier.widthIn(min = 40.dp),
-        )
-      }
+    if (slipsOn != null) {
+      Text(
+        text = stringResource(R.string.habit_page_slips_on, slipsOn.getDisplayName(TextStyle.FULL, locale)),
+        style = MaterialTheme.typography.bodyMedium,
+        color = healthColor(HabitHealth.SLIPPING) ?: MaterialTheme.colorScheme.error,
+      )
     }
   }
 }
 
+// Two rows: how often since it's tracked, and the minutes it earned and lost.
 @Composable
 private fun NumbersCard(report: HabitReport) {
   val locale = LocalConfiguration.current.locales[0]
   val numbers = NumberFormat.getIntegerInstance(locale)
+  val earned = stringResource(R.string.habits_row_reward, report.minutesEarned.toInt())
   SectionCard(title = stringResource(R.string.habit_page_numbers_title)) {
-    StatRow(label = stringResource(R.string.habit_page_times_done), value = numbers.format(report.timesDone))
-    StatRow(label = pluralStringResource(R.plurals.habit_page_last_days, HabitReport.MONTH_DAYS, HabitReport.MONTH_DAYS), value = numbers.format(report.doneLastMonth))
-    StatRow(label = stringResource(R.string.habit_page_minutes), value = stringResource(R.string.habits_row_reward, report.minutesEarned.toInt()))
-    if (report.minutesLost > 0) {
-      StatRow(
-        label = stringResource(R.string.report_lost),
-        value = stringResource(R.string.report_lost_value, report.minutesLost.toInt()),
-        valueColor = missedColor(),
-      )
-    }
+    // "Done since Aug 11, 2026   110 times", or "Done   Not yet".
+    val since = report.since?.let { LocalDate.ofEpochDay(it).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)) }
     StatRow(
-      label = stringResource(R.string.habit_page_since),
-      value = report.since?.let { LocalDate.ofEpochDay(it).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)) }
-        ?: stringResource(R.string.habit_page_never),
+      label = since?.let { stringResource(R.string.habit_page_done_since, it) } ?: stringResource(R.string.habit_page_legend_done),
+      value = if (since != null) {
+        pluralStringResource(R.plurals.habit_page_times, report.timesDone, numbers.format(report.timesDone))
+      } else {
+        stringResource(R.string.habit_page_never)
+      },
+    )
+    StatRow(
+      label = stringResource(R.string.habit_page_minutes),
+      value = if (report.minutesLost > 0) {
+        stringResource(R.string.minutes_earned_lost, earned, stringResource(R.string.report_lost_value, report.minutesLost.toInt()))
+      } else {
+        earned
+      },
     )
   }
 }

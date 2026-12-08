@@ -78,7 +78,7 @@ report (H4), the health widget (H7), XP and a Brain level (G1), and streaks, com
 | Habits are **musts or bonus**. Bonus habits earn XP and minutes, and stay out of the day's count, full rows and perfect days | "There are habits that are mandatory, others strictly a plus" |
 | **Needs you** and the health widget include bonus habits (musts first when as far behind); the widget shows the bonuses done | "Include the bonus here too, not just musts" (2026-12-07) |
 | **No loot, no shop.** XP only levels up the Brain; it's never spent | "We won't [do] loots and shops" |
-| **At most 2 nudges a day** by default (1 to 5 in the sheet), quiet hours 23:00–07:00, and the evening check-in kept aside within that | "Let's do 2" |
+| **At most 2 nudges a day** by default (1 to 5 in the sheet), quiet hours **fixed** at 23:00–07:00, and the evening check-in kept aside within that | "Let's do 2"; the quiet hours' sliders were dropped in the cleanup (2026-12-07) |
 | **Weekly and monthly habits** ("3× a week", "2× a month") and set weekdays, besides Loop's "n in m days" | "We should add at least a weekly habit, or maybe even monthly" |
 | The game is **worked out from the check marks** each time, never stored | An untick takes back what its tick gave, and a Loop import counts from its first day |
 | **Collect every stat we can, and export it**: a journal that only grows, an app's time and the screen's each day, a zip export and a daily backup | "Make sure we collect all the stats we can and save them (or even export) for later tasks, as I'm using the app already actively" |
@@ -98,7 +98,7 @@ it blindly on top", and "ideally I'd start around level 10 now".
 | Only today and yesterday are settled, and **nothing before the first look** | No charging years of Loop history on install |
 | A miss is told in **one notification**, in place of the nudge, outside the day's cap, silent in quiet hours | It's news about the bank, not a nudge |
 | Unticking on Today or a widget **clears** the day instead of marking it not done | Not done now means missed |
-| The Habits tab's tap **cycles through skipped** too | The way to excuse a day, as in Loop |
+| The Habits tab's tap cycles **done → skipped → not done**, three steps; Loop's no counts as not done | Skipping is the way to excuse a day; a separate no added a fourth tap for nothing |
 | The Brain **counts from a start day** that puts it at **level 10** when first worked out, never before 2026 | Level 37 from years of Loop history said nothing |
 | **Battery**: the blocking service drops its usage-check timer as soon as a non-limited app is in front | It used to wake every 10 s until the next check, up to an hour after leaving a limited app |
 | Kept: the slipping nudges, the combos and the report | Each still earns its place; the misses lean on the same reminders and report rather than adding screens |
@@ -114,6 +114,18 @@ it's detected (or when I open the app, up to 2 times per day in the morning and 
 | It looks when the app is opened, at **09:00 and 15:00**, with the reminders' alarm, and **two minutes after** the service lets go or the phone or app restarts | Soon after it happens, without a timer of its own beyond two alarms a day |
 | **Once in the morning, once in the afternoon** at most, never in the quiet hours, reminders on or not | "Up to 2 times per day in the morning and afternoon" |
 | A boot receiver | After a restart, Xiaomi often leaves the service stopped, and the alarms are gone until the app runs |
+
+## Cleanup
+
+Picked on 2026-12-07 from a list of every feature, each kept, simplified or removed: "The app is
+getting a bit heavy now".
+
+| Decision | Why |
+| --- | --- |
+| **About** checks that the app runs: the blocking service, usage access, display over apps, notifications, battery, Xiaomi pop-ups; then the version and the credit to msbelaid's PlugBrain. No source-code or bug links | "Keep reference to msbelaid as credit. But this is a personal app so remove unnecessary stuff, add info like if the app is running correctly" |
+| A habit's page: a **small strength line**, the weekday it slips on as **one line** under the calendar, and **two rows** of numbers | Simplified; the calendar already shows the last 30 days |
+| The Brain report: **two tiles and four rows** (musts kept, strength; perfect days, minutes earned, time in the blocked apps, gates walked away from), then stronger and weaker with **one number each**. No XP, full rows, screen time or minutes spent | "Too many numbers" |
+| The Reminders sheet lists no muted habits: a mute from a reminder ends on its own after a week | Simplified, with the fixed quiet hours |
 
 ## Screens
 

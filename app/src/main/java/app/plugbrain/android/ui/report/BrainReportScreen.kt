@@ -35,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,20 +52,19 @@ import app.plugbrain.android.ui.today.StatRow
 import app.plugbrain.android.ui.today.StatTile
 import app.plugbrain.android.ui.today.flameColor
 import app.plugbrain.android.ui.today.missedColor
-import app.plugbrain.android.ui.today.xpColor
-import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private const val SECONDS_PER_MINUTE = 60
 private const val SELECTED_ALPHA = 0.14f
 
 /**
- * The Brain report: a week or a month of habits, the game, the time bank, the gate and time on the
- * phone, with the habits that grew stronger and weaker. Null [state] while it loads.
+ * The Brain report: a week or a month in two tiles (the musts kept, the strength) and four rows
+ * (perfect days, time earned, time in the blocked apps, gates walked away from), then the habits
+ * that grew stronger and weaker. Null [state] while it loads.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -102,15 +100,13 @@ fun BrainReportScreen(
       ) {
         item(key = "span") { SpanPicker(selected = report.span, onSpan = onSpan) }
         item(key = "period") { PeriodNavigator(state, onPrevious, onNext) }
-        item(key = "habits") { HabitsSummary(report) }
-        item(key = "game") { GameCard(report, state.brainFrom) }
-        item(key = "time") { TimeCard(report) }
-        item(key = "gate") { GateCard(report) }
+        item(key = "tiles") { Tiles(report) }
+        item(key = "highlights") { Highlights(report) }
         if (report.stronger.isNotEmpty()) {
-          item(key = "stronger") { ChangesCard(stringResource(R.string.report_stronger), report.stronger) }
+          item(key = "stronger") { ChangesCard(stringResource(R.string.report_stronger), report.stronger, isUp = true) }
         }
         if (report.weaker.isNotEmpty()) {
-          item(key = "weaker") { ChangesCard(stringResource(R.string.report_weaker), report.weaker) }
+          item(key = "weaker") { ChangesCard(stringResource(R.string.report_weaker), report.weaker, isUp = false) }
         }
       }
     }
@@ -196,87 +192,46 @@ private fun periodDates(report: BrainReport, locale: Locale): String {
 }
 
 @Composable
-private fun HabitsSummary(report: BrainReport) {
-  val numbers = NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0])
+private fun Tiles(report: BrainReport) {
   val strength = (report.strength * PERCENT).roundToInt()
   val change = strength - (report.strengthBefore * PERCENT).roundToInt()
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
-      StatTile(
-        value = if (report.mustsDue > 0) stringResource(R.string.today_done_value, report.mustsKept, report.mustsDue) else "–",
-        label = report.mustRate?.let { stringResource(R.string.report_musts_kept_rate, (it * PERCENT).roundToInt()) }
-          ?: stringResource(R.string.report_musts_kept),
-        modifier = Modifier.weight(1f).fillMaxHeight(),
-      )
-      StatTile(
-        value = numbers.format(report.habitsDone),
-        label = if (report.bonusDone > 0) {
-          pluralStringResource(R.plurals.report_habits_done_bonus, report.bonusDone, report.bonusDone)
-        } else {
-          stringResource(R.string.report_habits_done)
-        },
-        modifier = Modifier.weight(1f).fillMaxHeight(),
-      )
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
-      StatTile(
-        value = stringResource(R.string.today_strength_value, strength),
-        label = when {
-          change > 0 -> stringResource(R.string.report_strength_up, change)
-          change < 0 -> stringResource(R.string.report_strength_down, -change)
-          else -> stringResource(R.string.today_strength)
-        },
-        modifier = Modifier.weight(1f).fillMaxHeight(),
-      )
-      StatTile(
-        value = numbers.format(report.xp),
-        label = stringResource(R.string.report_xp),
-        valueColor = xpColor(),
-        modifier = Modifier.weight(1f).fillMaxHeight(),
-      )
-    }
+  Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
+    StatTile(
+      value = if (report.mustsDue > 0) stringResource(R.string.today_done_value, report.mustsKept, report.mustsDue) else "–",
+      label = report.mustRate?.let { stringResource(R.string.report_musts_kept_rate, (it * PERCENT).roundToInt()) }
+        ?: stringResource(R.string.report_musts_kept),
+      modifier = Modifier.weight(1f).fillMaxHeight(),
+    )
+    StatTile(
+      value = stringResource(R.string.today_strength_value, strength),
+      label = when {
+        change > 0 -> stringResource(R.string.report_strength_up, change)
+        change < 0 -> stringResource(R.string.report_strength_down, -change)
+        else -> stringResource(R.string.today_strength)
+      },
+      modifier = Modifier.weight(1f).fillMaxHeight(),
+    )
   }
 }
 
-// The perfect days and full rows, and the day the Brain's level counts from.
 @Composable
-private fun GameCard(report: BrainReport, brainFrom: Long?) {
-  val locale = LocalConfiguration.current.locales[0]
-  val from = brainFrom?.let { LocalDate.ofEpochDay(it).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)) }
-  SectionCard(title = stringResource(R.string.report_game), subtitle = from?.let { stringResource(R.string.report_brain_from, it) }) {
+private fun Highlights(report: BrainReport) {
+  val earned = stringResource(R.string.habits_row_reward, report.minutesEarned.toInt())
+  SectionCard(title = stringResource(R.string.report_highlights), subtitle = journalNote(report)) {
     StatRow(label = stringResource(R.string.report_perfect_days), value = report.perfectDays.toString(), valueColor = flameColor())
-    StatRow(label = stringResource(R.string.report_full_rows), value = report.fullRows.toString())
-  }
-}
-
-@Composable
-private fun TimeCard(report: BrainReport) {
-  SectionCard(title = stringResource(R.string.report_time), subtitle = journalNote(report) ?: stringResource(R.string.report_time_subtitle)) {
-    StatRow(label = stringResource(R.string.report_earned), value = stringResource(R.string.habits_row_reward, report.minutesEarned.toInt()))
-    StatRow(label = stringResource(R.string.report_spent), value = shortDuration(report.minutesSpent))
-    if (report.minutesLost > 0) {
-      StatRow(
-        label = stringResource(R.string.report_lost),
-        value = stringResource(R.string.report_lost_value, report.minutesLost.toInt()),
-        valueColor = missedColor(),
-      )
-    }
+    StatRow(
+      label = stringResource(R.string.report_earned),
+      value = if (report.minutesLost > 0) {
+        stringResource(R.string.minutes_earned_lost, earned, stringResource(R.string.report_lost_value, report.minutesLost.toInt()))
+      } else {
+        earned
+      },
+    )
     StatRow(label = stringResource(R.string.report_blocked_time), value = shortDuration(report.blockedSeconds / SECONDS_PER_MINUTE))
-    if (report.screenDays > 0) {
-      StatRow(
-        label = stringResource(R.string.report_screen_time),
-        value = shortDuration(report.screenSeconds / SECONDS_PER_MINUTE / report.screenDays),
-      )
-    }
-  }
-}
-
-@Composable
-private fun GateCard(report: BrainReport) {
-  SectionCard(title = stringResource(R.string.report_gate), subtitle = journalNote(report)) {
-    StatRow(label = stringResource(R.string.report_gates_shown), value = report.gatesShown.toString())
-    StatRow(label = stringResource(R.string.report_gates_left), value = report.gatesLeft.toString())
-    StatRow(label = stringResource(R.string.report_gates_unlocked), value = report.gatesUnlocked.toString())
+    StatRow(
+      label = stringResource(R.string.report_gates_left),
+      value = stringResource(R.string.report_gates_left_value, report.gatesLeft, report.gatesShown),
+    )
   }
 }
 
@@ -286,11 +241,12 @@ private fun journalNote(report: BrainReport): String? = report.journalSince?.let
   stringResource(R.string.report_journal_since, LocalDate.ofEpochDay(it).format(dayFormat(LocalConfiguration.current.locales[0])))
 }
 
-// "● Fajr   48% → 62%"
+// "● Fajr   +14", the points of strength it gained or lost.
 @Composable
-private fun ChangesCard(title: String, habits: List<HabitPeriod>) {
+private fun ChangesCard(title: String, habits: List<HabitPeriod>, isUp: Boolean) {
   SectionCard(title = title) {
     habits.forEach { habit ->
+      val points = ((habit.strength - habit.strengthBefore) * PERCENT).roundToInt()
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(modifier = Modifier.size(10.dp).background(loopColor(habit.color) ?: Color.Gray, CircleShape))
         Text(
@@ -302,13 +258,9 @@ private fun ChangesCard(title: String, habits: List<HabitPeriod>) {
           modifier = Modifier.weight(1f),
         )
         Text(
-          text = stringResource(
-            R.string.report_strength_change,
-            (habit.strengthBefore * PERCENT).roundToInt(),
-            (habit.strength * PERCENT).roundToInt(),
-          ),
+          text = stringResource(if (isUp) R.string.report_points_up else R.string.report_points_down, abs(points)),
           style = MaterialTheme.typography.labelLarge,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          color = if (isUp) MaterialTheme.colorScheme.primary else missedColor(),
         )
       }
     }

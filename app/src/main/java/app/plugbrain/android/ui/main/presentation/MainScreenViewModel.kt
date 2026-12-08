@@ -119,6 +119,7 @@ class MainScreenViewModel(
           bankedMinutes = bank?.balance(today) ?: 0,
           dayStart = day.dayStart.on(today),
           nextDayStart = day.dayStart.pending(today),
+          permissions = permissions,
         )
       }.collect {
         _mainScreenState.value = it

@@ -91,8 +91,4 @@
     <string name="dashboard_battery_description">نگذار Android برای صرفه‌جویی در باتری، Brain Enforcer را ببندد.</string>
     <string name="about_open">درباره Brain Enforcer</string>
     <string name="about_version">نسخهٔ %s</string>
-    <string name="about_source_code_title">کد منبع</string>
-    <string name="about_source_code_description">نرم‌افزار آزاد و متن‌باز با مجوز GPLv3</string>
-    <string name="about_report_bug_title">گزارش ایراد</string>
-    <string name="about_report_bug_description">ایراد را در GitHub ثبت کن</string>
 </resources>

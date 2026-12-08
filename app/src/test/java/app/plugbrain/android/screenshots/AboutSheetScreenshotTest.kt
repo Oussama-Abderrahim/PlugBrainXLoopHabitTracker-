@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import app.plugbrain.android.repository.model.PermissionsState
 import app.plugbrain.android.ui.about.AboutSheet
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 import org.junit.Rule
@@ -33,9 +34,27 @@ class AboutSheetScreenshotTest {
         }
     }
 
+    // Android stopped the service, notifications are off and this Xiaomi blocks the gate.
+    @Test
+    fun aboutSheetToFixTest() {
+        paparazzi.snapshotWithLargeFont {
+            aboutSheet(permissions = TO_FIX)
+        }
+    }
+
+    @Test
+    fun aboutSheetToFixDarkTest() {
+        paparazzi.snapshot {
+            aboutSheet(permissions = TO_FIX, darkTheme = true)
+        }
+    }
+
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    private fun aboutSheet(darkTheme: Boolean = false) {
+    private fun aboutSheet(
+        permissions: PermissionsState = ALL_FINE,
+        darkTheme: Boolean = false,
+    ) {
         PlugBrainTheme(dynamicColor = false, darkTheme = darkTheme) {
             // The sheet animates in, so a snapshot of its first frame is blank unless it's expanded first.
             val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -43,10 +62,23 @@ class AboutSheetScreenshotTest {
             // A fixed version, so the snapshot doesn't change with every release.
             AboutSheet(
                 versionName = "1.6.0",
-                onLinkClick = {},
+                permissions = permissions,
+                onCheckClick = {},
+                onOriginalClick = {},
                 onDismiss = {},
                 sheetState = sheetState,
             )
         }
+    }
+
+    private companion object {
+        val ALL_FINE =
+            PermissionsState(
+                accessibilityPermission = true,
+                usageStatsPermission = true,
+                batteryOptimizationExemption = true,
+                systemAlertWindow = true,
+            )
+        val TO_FIX = ALL_FINE.copy(accessibilityRunning = false, notifications = false, backgroundPopups = false)
     }
 }

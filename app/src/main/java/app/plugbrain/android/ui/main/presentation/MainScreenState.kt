@@ -20,6 +20,8 @@ data class MainScreenState(
   val dayStart: LocalTime = LocalTime.MIDNIGHT,
   /** The day start chosen today, which applies from tomorrow; null when it wasn't changed. */
   val nextDayStart: LocalTime? = null,
+  /** Everything the app was allowed, for the About sheet's checks. */
+  val permissions: PermissionsState = PermissionsState(),
 )
 
 /**

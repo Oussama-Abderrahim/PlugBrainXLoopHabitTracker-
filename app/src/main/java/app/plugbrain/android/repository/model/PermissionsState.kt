@@ -15,6 +15,8 @@ data class PermissionsState(
    * background, which shows as a gate that comes late or never. True everywhere else.
    */
   val backgroundPopups: Boolean = true,
+  /** Reminders, missed habits and the blocking-stopped notice; nothing else stops working without them. */
+  val notifications: Boolean = true,
 ) {
   fun areAllPermissionsGranted(): Boolean =
     accessibilityPermission &&

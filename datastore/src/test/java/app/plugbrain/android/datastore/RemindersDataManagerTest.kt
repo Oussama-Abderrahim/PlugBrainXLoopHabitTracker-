@@ -21,7 +21,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
-import java.time.LocalTime
 
 class RemindersDataManagerTest {
     @get:Rule
@@ -59,8 +58,6 @@ class RemindersDataManagerTest {
                     checkIn = null,
                     beforeWindowEnds = false,
                     whenSlipping = true,
-                    quietFrom = LocalTime.of(0, 30),
-                    quietUntil = LocalTime.of(6, 0),
                     perDay = 3,
                     mutedTags = setOf("Prayers"),
                 )

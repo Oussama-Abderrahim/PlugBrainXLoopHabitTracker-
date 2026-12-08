@@ -90,8 +90,10 @@ with a time of day.
   more. With a long history, the Brain starts at level 10, counted from the day that puts it there.
 - **A page per habit.** Its strength over 13 weeks, those weeks day by day, and the weekday it slips
   on.
-- **The Brain report.** A week or a month: musts kept, XP, time earned and spent, time in the
-  blocked apps, and the habits that grew stronger or weaker.
+- **The Brain report.** A week or a month: musts kept, strength, perfect days, time earned, time in
+  the blocked apps, gates walked away from, and the habits that grew stronger or weaker.
+- **Is it running?** About lists what the app needs (the blocking service, usage access, display
+  over apps, notifications, battery) and opens whatever is missing.
 - **A journal of everything.** Ticks, gates, the time bank and each day's app and screen time are
   written down, and can be exported as a zip or backed up daily to a folder.
 

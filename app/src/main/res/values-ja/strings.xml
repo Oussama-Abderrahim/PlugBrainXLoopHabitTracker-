@@ -86,8 +86,4 @@
     <string name="dashboard_battery_description">電池を節約するために Android が Brain Enforcer を終了しないようにします。</string>
     <string name="about_open">Brain Enforcerについて</string>
     <string name="about_version">バージョン %s</string>
-    <string name="about_source_code_title">ソースコード</string>
-    <string name="about_source_code_description">GPLv3 で公開している自由なオープンソースソフトウェア</string>
-    <string name="about_report_bug_title">不具合を報告</string>
-    <string name="about_report_bug_description">GitHub で issue を作成</string>
 </resources>

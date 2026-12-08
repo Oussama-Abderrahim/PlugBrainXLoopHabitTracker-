@@ -39,8 +39,8 @@ fun RemindersHost(
   if (isShowing && current != null) {
     RemindersSheet(
       state = current,
-      onSave = { settings, unmuted ->
-        viewModel.save(settings, unmuted)
+      onSave = { settings ->
+        viewModel.save(settings)
         if (settings.isOn && !current.canNotify) askToNotify()
         onDismiss()
       },

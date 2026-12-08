@@ -105,8 +105,4 @@
     <string name="dashboard_battery_description">Impede que o Android feche o Brain Enforcer para economizar bateria.</string>
     <string name="about_open">Sobre o Brain Enforcer</string>
     <string name="about_version">Versão %s</string>
-    <string name="about_source_code_title">Código-fonte</string>
-    <string name="about_source_code_description">Livre e de código aberto, sob a GPLv3</string>
-    <string name="about_report_bug_title">Relatar um erro</string>
-    <string name="about_report_bug_description">Abra uma issue no GitHub</string>
 </resources>

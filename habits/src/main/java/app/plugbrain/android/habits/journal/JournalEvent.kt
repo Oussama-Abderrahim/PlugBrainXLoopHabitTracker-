@@ -10,7 +10,7 @@ enum class JournalEvent(val code: String, val meaning: String) {
   // Habits
   TICK("tick", "A habit marked done on [day]. value: minutes it added to the time bank, 0 for another day. source: where."),
   UNTICK("untick", "A habit's done mark taken off. value: minutes taken back from the time bank."),
-  MARK("mark", "Another change to a habit's day in the Habits tab. detail: not_done, skipped or cleared."),
+  MARK("mark", "Another change to a habit's day in the Habits tab. detail: cleared (not_done or skipped in older journals)."),
   HABIT_MISSED(
     "habit_missed",
     "A must with a time of day not done when it ended, on [day]. value: minutes it took from the time bank. " +
@@ -36,7 +36,7 @@ enum class JournalEvent(val code: String, val meaning: String) {
   REMINDER_HELD("reminder_held", "A reminder due but not shown. detail: its kind, then cap (the most a day reached) or quiet (quiet hours)."),
   REMINDER_OPENED("reminder_opened", "A reminder tapped, which opened the app. detail: its kind."),
   REMINDER_MUTED("reminder_muted", "A habit's reminders muted from a reminder. value: days."),
-  REMINDER_UNMUTED("reminder_unmuted", "A habit's reminders unmuted in the Reminders sheet."),
+  REMINDER_UNMUTED("reminder_unmuted", "A habit's reminders unmuted in the Reminders sheet, in older journals: mutes now end on their own."),
 
   // The blocking service
   SERVICE_STARTED("service_started", "The blocking service started: turned on, or brought back by Android after it stopped."),

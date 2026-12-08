@@ -96,8 +96,4 @@
     <string name="dashboard_battery_description">Hindre Android i å lukke Brain Enforcer for å spare batteri.</string>
     <string name="about_open">Om Brain Enforcer</string>
     <string name="about_version">Versjon %s</string>
-    <string name="about_source_code_title">Kildekode</string>
-    <string name="about_source_code_description">Fri og åpen kildekode under GPLv3</string>
-    <string name="about_report_bug_title">Rapporter en feil</string>
-    <string name="about_report_bug_description">Opprett en sak på GitHub</string>
 </resources>
