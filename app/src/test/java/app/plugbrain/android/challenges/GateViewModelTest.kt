@@ -228,6 +228,39 @@ class GateViewModelTest {
     }
 
     @Test
+    fun useTheGateDidNotStopIsChargedFirstAndTheHabitPaysItBack() {
+        runBlocking {
+            habits = listOf(counter("tasbih", target = 1))
+            bank.deposit(10)
+            bank.overdue[VIDEO] = 18
+            showChallenge(gating = VIDEO)
+
+            assertEquals(18, withTimeout(TIMEOUT) { viewModel.overdueCharged.first() })
+            assertEquals(-8, bank.balance().first())
+            viewModel.stepHabit()
+            val banked = withTimeout(TIMEOUT) { viewModel.banked.first { it != null } }
+            val unlocked = CompletableDeferred<Unit>()
+            viewModel.unblockApps { unlocked.complete(Unit) }
+
+            withTimeout(TIMEOUT) { unlocked.await() }
+            assertEquals(Banked(Habit.DEFAULT_REWARD_MINUTES, paidBack = 8), banked)
+            assertEquals(listOf(VIDEO to Habit.DEFAULT_REWARD_MINUTES - 8), bank.spent)
+        }
+    }
+
+    @Test
+    fun earningAheadChargesNoApp() {
+        runBlocking {
+            habits = listOf(counter("tasbih"))
+            bank.overdue[VIDEO] = 18
+
+            showChallenge()
+
+            assertEquals(emptyList<Pair<String, Int>>(), bank.charged)
+        }
+    }
+
+    @Test
     fun bankedTimeUnlocksTheGatedAppWithoutAHabit() {
         runBlocking {
             habits = listOf(counter("tasbih"))

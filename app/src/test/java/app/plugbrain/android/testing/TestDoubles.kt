@@ -8,6 +8,7 @@ import app.plugbrain.android.repository.TimeBankAccess
 import app.plugbrain.android.stats.Journal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
 /** Returns fixed usage and remembers what was asked, to check the time window and the apps. */
@@ -64,6 +65,10 @@ class FakeTimeBank(minutes: Int = 0) : TimeBankAccess {
     val takenBack: MutableList<Int> = CopyOnWriteArrayList()
     val forMisses: MutableList<Int> = CopyOnWriteArrayList()
 
+    /** Minutes each app went past its allowance, charged by [chargeOverdue] once. */
+    val overdue: MutableMap<String, Int> = ConcurrentHashMap()
+    val charged: MutableList<Pair<String, Int>> = CopyOnWriteArrayList()
+
     override fun balance(): Flow<Int> = balance
 
     override suspend fun deposit(minutes: Int) {
@@ -89,6 +94,13 @@ class FakeTimeBank(minutes: Int = 0) : TimeBankAccess {
         balance.value -= minutes
         spent += packageName to minutes
         return true
+    }
+
+    override suspend fun chargeOverdue(packageName: String): Int {
+        val minutes = overdue.remove(packageName) ?: return 0
+        balance.value -= minutes
+        charged += packageName to minutes
+        return minutes
     }
 }
 

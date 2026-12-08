@@ -38,6 +38,27 @@ object LimitRules {
     allowedMinutes = maxOf(allowedMinutes(limit, unlocks, today), usedMinutes) + minutes,
   )
 
+  /**
+   * Minutes [usedMinutes] went past what was allowed on [today]: use the gate didn't stop, as when
+   * Android held the service back. A minute past is only the gate coming up a moment late, and
+   * isn't counted ([OVERDUE_GRACE_MINUTES]).
+   */
+  fun overdueMinutes(limit: AppLimit, unlocks: Unlocks?, today: Long, usedMinutes: Long): Long =
+    (usedMinutes - allowedMinutes(limit, unlocks, today)).takeIf { it > OVERDUE_GRACE_MINUTES } ?: 0L
+
+  /**
+   * Today's unlocks once the [overdueMinutes] are paid for: the allowance goes up to [usedMinutes],
+   * so the same minutes aren't charged twice. It isn't an unlock, so the count stays.
+   */
+  fun overduePaid(limit: AppLimit, unlocks: Unlocks?, today: Long, usedMinutes: Long): Unlocks = Unlocks(
+    day = today,
+    count = unlocks.of(today)?.count ?: 0,
+    allowedMinutes = maxOf(allowedMinutes(limit, unlocks, today), usedMinutes),
+  )
+
+  /** Minutes past the allowance that aren't charged: the gate comes up a moment after the limit. */
+  const val OVERDUE_GRACE_MINUTES = 1L
+
   // Unlocks from another day don't count: every day starts over at the daily limit.
   private fun Unlocks?.of(today: Long): Unlocks? = this?.takeIf { it.day == today }
 }

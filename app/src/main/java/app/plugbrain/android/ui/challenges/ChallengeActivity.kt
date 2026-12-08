@@ -3,6 +3,7 @@ package app.plugbrain.android.ui.challenges
 import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
@@ -11,12 +12,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.lifecycleScope
 import app.plugbrain.android.ui.challenges.compose.HabitChallengeScreen
 import app.plugbrain.android.ui.challenges.compose.NoHabitScreen
 import app.plugbrain.android.ui.challenges.presentation.GateViewModel
 import app.plugbrain.android.ui.theme.PlugBrainTheme
+import app.plugbrain.android.watch.overdueChargedText
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class ChallengeActivity : ComponentActivity() {
@@ -53,7 +57,9 @@ class ChallengeActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     // Without an app, the screen was opened from the dashboard to earn time ahead.
-    challengeViewModel.start(intent.getStringExtra(EXTRA_PACKAGE))
+    val gatedApp = intent.getStringExtra(EXTRA_PACKAGE)
+    challengeViewModel.start(gatedApp)
+    if (gatedApp != null) tellOverdueCharged(gatedApp)
     handleBackButton()
     // resizeableActivity="false" doesn't stop this on tablets, foldables or Samsung's
     // "multi window for all apps", so close and let MathLockService reopen it full screen.
@@ -117,6 +123,15 @@ class ChallengeActivity : ComponentActivity() {
       return true
     }
     return super.onKeyDown(keyCode, event)
+  }
+
+  // Use past the allowance the gate came too late to stop is charged to the bank as it comes up: says so, once.
+  private fun tellOverdueCharged(packageName: String) {
+    lifecycleScope.launch {
+      challengeViewModel.overdueCharged.collect { minutes ->
+        Toast.makeText(this@ChallengeActivity, overdueChargedText(packageName, minutes), Toast.LENGTH_LONG).show()
+      }
+    }
   }
 
   private fun leaveSplitScreen() {

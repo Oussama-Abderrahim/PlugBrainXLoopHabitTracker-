@@ -42,6 +42,34 @@ class LimitRulesTest {
     }
 
     @Test
+    fun `use past the allowance is overdue, a minute past is the gate's delay`() {
+        val unlocked = Unlocks(TODAY, count = 1, allowedMinutes = 40)
+
+        assertEquals(18L, LimitRules.overdueMinutes(limit, null, TODAY, usedMinutes = 48))
+        assertEquals(5L, LimitRules.overdueMinutes(limit, unlocked, TODAY, usedMinutes = 45))
+        assertEquals(0L, LimitRules.overdueMinutes(limit, null, TODAY, usedMinutes = 31))
+        assertEquals(0L, LimitRules.overdueMinutes(limit, null, TODAY, usedMinutes = 12))
+    }
+
+    @Test
+    fun `overdue minutes paid aren't overdue again, and minutes given count from there`() {
+        val paid = LimitRules.overduePaid(limit, null, TODAY, usedMinutes = 48)
+
+        assertEquals(Unlocks(TODAY, count = 0, allowedMinutes = 48), paid)
+        assertEquals(0L, LimitRules.overdueMinutes(limit, paid, TODAY, usedMinutes = 48))
+        assertEquals(2L, LimitRules.overdueMinutes(limit, paid, TODAY, usedMinutes = 50))
+        assertEquals(58L, LimitRules.allocate(limit, paid, TODAY, usedMinutes = 48, minutes = 10).allowedMinutes)
+    }
+
+    @Test
+    fun `paying an overdue keeps today's unlocks, and starts over on a new day`() {
+        val unlocked = Unlocks(TODAY, count = 2, allowedMinutes = 50)
+
+        assertEquals(Unlocks(TODAY, count = 2, allowedMinutes = 57), LimitRules.overduePaid(limit, unlocked, TODAY, 57))
+        assertEquals(Unlocks(TODAY + 1, count = 0, allowedMinutes = 35), LimitRules.overduePaid(limit, unlocked, TODAY + 1, 35))
+    }
+
+    @Test
     fun `a limit can't be negative`() {
         assertFailsWith<IllegalArgumentException> { AppLimit(dailyLimitMinutes = -1) }
     }

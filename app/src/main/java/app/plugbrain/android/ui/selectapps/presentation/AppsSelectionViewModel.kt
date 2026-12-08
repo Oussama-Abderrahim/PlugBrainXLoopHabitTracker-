@@ -34,6 +34,8 @@ class AppsSelectionViewModel(
   private val appsUsageStats: AppsUsageStats,
   private val dataStore: DataStore<Preferences>,
   private val journal: Journal = Journal.None,
+  // Today's use so far of an app just blocked is allowed: only what comes after can be charged.
+  private val startLimit: suspend (packageName: String) -> Unit = {},
 ) : ViewModel() {
 
   private val _searchQuery = MutableStateFlow("")
@@ -97,6 +99,11 @@ class AppsSelectionViewModel(
   fun blockApp(packageName: String) {
     viewModelScope.launch {
       dataStore.addDistractiveApp(packageName)
+      try {
+        startLimit(packageName)
+      } catch (e: SecurityException) {
+        Timber.w(e, "No usage access yet: $packageName's limit starts from nothing used")
+      }
       journal.log(JournalEvent.APP_BLOCKED, app = packageName)
     }
   }

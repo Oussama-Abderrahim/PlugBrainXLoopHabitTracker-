@@ -9,11 +9,14 @@ import app.plugbrain.android.repository.TimeBankAccess
 import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.util.Clock
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -73,6 +76,14 @@ class GateViewModel(
   /** What the habit on screen banked once finished, minutes owed paid back first; null until then. */
   val banked: StateFlow<Banked?> = _banked
 
+  private val overdue = Channel<Int>(Channel.CONFLATED)
+
+  /**
+   * Minutes the gated app was used past its allowance before the gate came up, as when Android held
+   * the service back, charged to the time bank; told once.
+   */
+  val overdueCharged: Flow<Int> = overdue.receiveAsFlow()
+
   /** Whether the screen earns time ahead, opened from the dashboard, rather than gating an app. */
   val isEarning: Boolean get() = gatedApp == null
 
@@ -82,6 +93,8 @@ class GateViewModel(
     isStarted = true
     gatedApp = packageName
     viewModelScope.launch {
+      // Before the habit, so what it banks pays the overdue back first, like minutes owed for a miss.
+      if (packageName != null) timeBank.chargeOverdue(packageName).takeIf { it > 0 }?.let(overdue::trySend)
       val first = challengeSource.nextChallenge()
       gateJournal.opened(packageName, hasHabit = first != null)
       if (first == null) _noHabitLeft.value = true else show(first)

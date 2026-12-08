@@ -58,7 +58,7 @@ want more of in your day.
 1. **Pick the apps that distract you** and give each a daily limit, Digital Wellbeing style. Heads-ups come at 5 and 1 minute left.
 1. **Set up your habits,** or bring them in from Loop's *Export as CSV*. Each one is a counter ("سبحان الله وبحمده ×100", "Push-ups ×20") or something you do away from the phone and tick ("the wird", "Duha"). Give it a reward in minutes, a tag, and a time of day if it has one.
 1. **Do your habits through the day.** Tick them on the Today screen or a widget, and each one adds its reward to the time bank. Ticked by mistake? Untick it and the minutes go back.
-1. **When an app's time is up,** the gate covers it. Spend banked minutes on that app, do a counter habit right there, or tap **Leave App**.
+1. **When an app's time is up,** the gate covers it. Spend banked minutes on that app, do a counter habit right there, or tap **Leave App**. If Android kept the gate away, the minutes past the limit are taken from the bank once it's back, the same day.
 
 ## Habits
 

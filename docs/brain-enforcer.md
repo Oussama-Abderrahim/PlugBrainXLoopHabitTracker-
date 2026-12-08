@@ -84,11 +84,21 @@ by all apps, whether it was done at a gate or ahead of time:
 - **At the gate, owed minutes come first.** A habit finished there pays back what's owed, and the
   sheet says so ("10 minutes paid back what the bank owed. 5 minutes banked.") and unlocks the app
   only with what's left; with nothing left, only **Stay focused** remains.
+- **Use past the limit is paid, even late.** When the gate didn't come up (Android held the service
+  back), an app can show 48 min used of 30. Those 18 minutes are charged once seen, the same day:
+  taken from the bank, below zero ("owed") if it hasn't got them, and a toast says so ("YouTube went
+  18 minutes past its limit. They're taken from the time bank."). The gate charges its app as it
+  comes up, before the habit, so the habit pays them back first; opening Brain Enforcer charges
+  every app. The app's allowance goes up to its use, so the same minutes aren't charged twice, and
+  minutes then spent count from there: 10 more make 58. A minute past isn't charged, it's only the
+  gate coming a moment late; nor is the use before an app was blocked. A day that ends before
+  anything sees it lets it go. The journal writes each charge (`overuse_charged`).
 
 When every habit that can be asked now is done today, only banked time opens the app (see
 [How a block plays out](#how-a-block-plays-out)). `TimeBank` in `:blocking` holds the
 rules (balance, deposit, withdraw); `AppLimitsRepository.spendOn` takes the minutes from the bank
-and adds them to the app's allowance in one go.
+and adds them to the app's allowance in one go, after charging what the app went past it
+(`LimitRules.overdueMinutes`, `AppLimitsRepository.chargeOverdue`).
 
 ### Habits: three kinds, one setup
 
@@ -389,6 +399,8 @@ day, so the data outlives an uninstall.
   service (on and running, off, or on but stopped by Android), usage access, display over other
   apps, notifications, the battery exemption and, on a Xiaomi that blocks it, background pop-ups.
   What's missing stands out and opens its setting; then the version and the credit to PlugBrain.
+- **The minutes aren't lost**: use past the limit while the gate was away is taken from the time
+  bank once the gate or the app sees it, the same day (see [The time bank](#the-time-bank)).
 - **Prevent it on Xiaomi**: Autostart on, battery "No restrictions", and PlugBrain locked in recent
   apps (long-press its card), so "clear all" doesn't close it.
 - **Confirm a crash**: `adb logcat -b crash -d` (crashes since the last reboot) and

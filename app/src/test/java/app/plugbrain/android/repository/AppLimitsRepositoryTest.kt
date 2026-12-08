@@ -1,0 +1,108 @@
+package app.plugbrain.android.repository
+
+import app.plugbrain.android.blocking.Unlocks
+import app.plugbrain.android.blocking.UsageLimit
+import app.plugbrain.android.blocking.UsageSource
+import app.plugbrain.android.datastore.DEFAULT_DAILY_LIMIT_MINUTES
+import app.plugbrain.android.datastore.addDistractiveApp
+import app.plugbrain.android.datastore.getAppUnlocks
+import app.plugbrain.android.habits.epochDay
+import app.plugbrain.android.habits.journal.JournalEvent
+import app.plugbrain.android.testing.RecordingJournal
+import app.plugbrain.android.testing.ViewModelTestRule
+import app.plugbrain.android.util.Clock
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+private const val NOW = 20_000L * 24 * 60 * 60_000L + 15 * 60 * 60_000L
+private const val VIDEO = "com.example.video"
+private const val LIMIT = DEFAULT_DAILY_LIMIT_MINUTES
+
+/** Use past an app's allowance that the gate didn't stop is charged once seen: from the bank, into debt if short. */
+class AppLimitsRepositoryTest {
+    @get:Rule
+    val rule = ViewModelTestRule()
+
+    private var usedMinutes = 0L
+    private val journal = RecordingJournal()
+    private val today = epochDay(NOW)
+    private val repository by lazy {
+        AppLimitsRepository(rule.dataStore, UsageLimit(UsageSource { _, _, _ -> usedMinutes }), Clock { NOW }, journal)
+    }
+
+    @Test
+    fun useTheGateDidNotStopIsTakenFromTheBankIntoDebtOnce() {
+        runBlocking {
+            rule.dataStore.addDistractiveApp(VIDEO)
+            repository.deposit(10)
+            usedMinutes = LIMIT + 18L
+
+            assertEquals(18, repository.chargeOverdue(VIDEO))
+            assertEquals(0, repository.chargeOverdue(VIDEO))
+
+            assertEquals(-8, repository.balance().first())
+            assertEquals(Unlocks(today, count = 0, allowedMinutes = LIMIT + 18L), unlocks())
+            val charge = journal.entries.single { it.event == JournalEvent.OVERUSE_CHARGED.code }
+            assertEquals(VIDEO to 18L, charge.app to charge.value)
+        }
+    }
+
+    @Test
+    fun aMinutePastIsTheGatesDelayAndIsNotCharged() {
+        runBlocking {
+            rule.dataStore.addDistractiveApp(VIDEO)
+            usedMinutes = LIMIT + 1L
+
+            assertEquals(emptyMap<String, Int>(), repository.chargeAllOverdue())
+            assertEquals(0, repository.balance().first())
+        }
+    }
+
+    @Test
+    fun minutesSpentAtALateGateComeAfterTheOverdue() {
+        runBlocking {
+            rule.dataStore.addDistractiveApp(VIDEO)
+            repository.deposit(40)
+            usedMinutes = LIMIT + 18L
+
+            assertTrue(repository.spendOn(VIDEO, 10))
+
+            assertEquals(40 - 18 - 10, repository.balance().first())
+            assertEquals(Unlocks(today, count = 1, allowedMinutes = LIMIT + 18L + 10), unlocks())
+        }
+    }
+
+    @Test
+    fun aLateGateCantSpendWhatTheOverdueTook() {
+        runBlocking {
+            rule.dataStore.addDistractiveApp(VIDEO)
+            repository.deposit(20)
+            usedMinutes = LIMIT + 18L
+
+            assertFalse(repository.spendOn(VIDEO, 10))
+
+            assertEquals(2, repository.balance().first())
+        }
+    }
+
+    @Test
+    fun anAppBlockedPastItsLimitIsNotChargedForTheUseBefore() {
+        runBlocking {
+            usedMinutes = LIMIT + 25L
+            rule.dataStore.addDistractiveApp(VIDEO)
+
+            repository.startLimit(VIDEO)
+
+            assertEquals(emptyMap<String, Int>(), repository.chargeAllOverdue())
+            usedMinutes += 5
+            assertEquals(mapOf(VIDEO to 5), repository.chargeAllOverdue())
+        }
+    }
+
+    private suspend fun unlocks(): Unlocks? = rule.dataStore.getAppUnlocks().first()[VIDEO]
+}

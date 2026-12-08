@@ -51,6 +51,7 @@ is in [brain-enforcer.md](brain-enforcer.md), how to work on it in [development.
 | The bank **empties when the day starts over**; minutes owed stay owed | Like the limits; a debt that vanished overnight would cost nothing |
 | **A tick earns the reward** (Habits tab, widgets, Today); an **untick takes the whole reward back**, below zero ("owed") if it was spent | A tick by mistake must be undoable and take the amount back |
 | **Late ticks count** and earn. A time of day is a reminder; the gate only asks for a timed counter within it. For a must due day by day it's also a deadline (see Misses) | "I'm most likely going to tick late" |
+| **Use past the limit is charged when seen**, the same day: from the bank, into debt if short; the gate charges its app before the habit, opening the app charges all. A minute past is the gate's delay and free; use before an app was blocked is never charged | "I'd see 48mn out of 30mn… I actually owed 18mn already" when the gate didn't come up |
 | **Limits are locked until tomorrow**: a change applies the next day, can be changed as often as wanted | No loosening a limit the moment it's reached |
 | **Day start** configurable, whole hours 00:00 to 06:00, **also locked until tomorrow** | Otherwise moving it to "now" would start a fresh day and refill every limit |
 

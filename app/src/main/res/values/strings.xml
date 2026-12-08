@@ -220,6 +220,10 @@
         <item quantity="other">%1$s: %2$d minutes left</item>
     </plurals>
     <string name="usage_warning_time_used">%1$s: %2$s today</string>
+    <plurals name="overdue_charged">
+        <item quantity="one">%1$s went %2$d minute past its limit. It\'s taken from the time bank.</item>
+        <item quantity="other">%1$s went %2$d minutes past its limit. They\'re taken from the time bank.</item>
+    </plurals>
     <string name="dashboard_popups_title">Let the habit gate open</string>
     <string name="dashboard_popups_description">On this Xiaomi phone, turn on \"Display pop-up windows while running in the background\", or the gate comes late or never.</string>
     <string name="dashboard_minutes_left_today">left today on your blocked apps</string>

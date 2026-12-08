@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import app.plugbrain.android.datastore.getBrainCountsFrom
 import app.plugbrain.android.datastore.getUserSettings
 import app.plugbrain.android.reminders.Reminders
+import app.plugbrain.android.repository.AppLimitsRepository
 import app.plugbrain.android.repository.MissedHabits
 import app.plugbrain.android.stats.JournalRepository
 import app.plugbrain.android.ui.challenges.presentation.GateViewModel
@@ -37,7 +38,7 @@ val viewModelModule = module {
     )
   }
   viewModel { HabitEditorViewModel(get(), journal = get()) }
-  viewModel { AppsSelectionViewModel(get(), get(), get(), journal = get()) }
+  viewModel { AppsSelectionViewModel(get(), get(), get(), journal = get(), startLimit = get<AppLimitsRepository>()::startLimit) }
   viewModel { GateViewModel(get(), get(), get(), journal = get()) }
   viewModel { OnboardingViewModel(get(), get()) }
   viewModel { DataViewModel(get(), get(), get(), get()) }

@@ -55,6 +55,10 @@ enum class JournalEvent(val code: String, val meaning: String) {
   BANK_DEPOSIT("bank_deposit", "Minutes added to the time bank. value: minutes."),
   BANK_TAKE_BACK("bank_take_back", "Minutes taken back from the time bank, for an untick. value: minutes."),
   BANK_SPENT("bank_spent", "Minutes moved from the time bank to an app. value: minutes."),
+  OVERUSE_CHARGED(
+    "overuse_charged",
+    "An app's use past its allowance that the gate didn't stop, taken from the time bank once seen, below zero if short. value: minutes.",
+  ),
 
   // A day's numbers, written once the day is over
   APP_TIME("app_time", "An app's time in the foreground that day. value: seconds."),

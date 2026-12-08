@@ -60,6 +60,7 @@ import app.plugbrain.android.ui.theme.PlugBrainTheme
 import app.plugbrain.android.ui.today.TodayScreen
 import app.plugbrain.android.ui.today.gameMessage
 import app.plugbrain.android.watch.BlockingWatch
+import app.plugbrain.android.watch.OverdueCharges
 import java.io.IOException
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -73,6 +74,7 @@ class MainActivity : ComponentActivity() {
   private val remindersViewModel: RemindersViewModel by viewModel()
   private val journal: Journal by inject()
   private val watch: BlockingWatch by inject()
+  private val overdueCharges: OverdueCharges by inject()
 
   // Set once we know onboarding is done; until then nothing is shown or refreshed.
   private var isReady = false
@@ -85,6 +87,8 @@ class MainActivity : ComponentActivity() {
       remindersViewModel.refresh()
       habitsViewModel.settleMisses()
       lifecycleScope.launch { watch.look() }
+      // Use the gate missed while blocking was held back is charged now, the same day.
+      lifecycleScope.launch { overdueCharges.settle() }
     }
   }
 
