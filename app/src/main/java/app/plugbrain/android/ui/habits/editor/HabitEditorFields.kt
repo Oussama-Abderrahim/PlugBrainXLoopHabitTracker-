@@ -2,6 +2,7 @@ package app.plugbrain.android.ui.habits.editor
 
 import android.content.res.Resources
 import android.text.format.DateFormat
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -70,13 +71,14 @@ internal fun HabitEditorFields(
   tags: List<String>,
   onChange: (HabitForm) -> Unit,
   modifier: Modifier = Modifier,
+  scrollState: ScrollState = rememberScrollState(),
 ) {
   val resources = LocalResources.current
   Column(
     verticalArrangement = Arrangement.spacedBy(24.dp),
     modifier = modifier
       .fillMaxSize()
-      .verticalScroll(rememberScrollState())
+      .verticalScroll(scrollState)
       .padding(horizontal = 16.dp, vertical = 8.dp),
   ) {
     PlugTextField(

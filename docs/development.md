@@ -33,8 +33,9 @@ The instrumented tests (`app/src/androidTest`) only compile here; they need an e
   largest font) and dark. Record with `./gradlew :app:recordPaparazziDebug :designsystem:recordPaparazziDebug`
   and look at the images before committing them.
 - README pictures: `README_SCREENSHOTS=true ./gradlew :app:recordPaparazziDebug --tests '*ReadmeScreenshots'`,
-  then move the five `ReadmeScreenshots_*` images to `assets/readme/brain-enforcer/` (crop the
-  widgets one) and delete them from `app/src/test/snapshots/images/`.
+  then move the ten `ReadmeScreenshots_*` images to `assets/readme/brain-enforcer/` (crop the
+  widgets one to its top 352 px) and delete them from `app/src/test/snapshots/images/`. A sheet is
+  drawn inside the phone frame with `LocalInlineSheets`, rather than in a window of its own.
 - PlugBrain's store screenshot generator was removed with the math challenge it showed; the
   fastlane store listing is PlugBrain's, unused here.
 

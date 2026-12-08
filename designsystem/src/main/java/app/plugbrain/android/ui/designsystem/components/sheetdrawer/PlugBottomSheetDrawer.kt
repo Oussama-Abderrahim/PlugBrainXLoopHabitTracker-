@@ -1,21 +1,26 @@
 package app.plugbrain.android.ui.designsystem.components.sheetdrawer
 
 import android.content.res.Configuration
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Clear
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -24,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -49,13 +55,7 @@ fun PlugBottomSheetDrawer(
   sheetState: SheetState = rememberModalBottomSheetState(),
   content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-  ModalBottomSheet(
-    onDismissRequest = onDismiss,
-    sheetState = sheetState,
-    modifier = modifier,
-    containerColor = MaterialTheme.colorScheme.surface,
-    contentColor = MaterialTheme.colorScheme.onSurface,
-  ) {
+  val body: @Composable () -> Unit = {
     Column(
       verticalArrangement = Arrangement.spacedBy(16.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
@@ -80,6 +80,52 @@ fun PlugBottomSheetDrawer(
           onClick = secondaryCtaAction,
           modifier = Modifier.fillMaxWidth(),
         )
+      }
+    }
+  }
+  if (LocalInlineSheets.current) {
+    InlineSheet(modifier = modifier, content = body)
+  } else {
+    ModalBottomSheet(
+      onDismissRequest = onDismiss,
+      sheetState = sheetState,
+      modifier = modifier,
+      containerColor = MaterialTheme.colorScheme.surface,
+      contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+      body()
+    }
+  }
+}
+
+/**
+ * Whether sheets are drawn in place, open over the screen under them, rather than in a window of their
+ * own: for pictures of a screen with its sheet inside a frame, like the README's.
+ */
+val LocalInlineSheets = staticCompositionLocalOf { false }
+
+// The open sheet as ModalBottomSheet draws it: over a scrim, at the bottom, with its handle.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun InlineSheet(
+  modifier: Modifier,
+  content: @Composable () -> Unit,
+) {
+  Box(
+    contentAlignment = Alignment.BottomCenter,
+    modifier = Modifier
+      .fillMaxSize()
+      .background(BottomSheetDefaults.ScrimColor),
+  ) {
+    Surface(
+      shape = BottomSheetDefaults.ExpandedShape,
+      color = MaterialTheme.colorScheme.surface,
+      contentColor = MaterialTheme.colorScheme.onSurface,
+      modifier = modifier.fillMaxWidth(),
+    ) {
+      Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        BottomSheetDefaults.DragHandle()
+        content()
       }
     }
   }

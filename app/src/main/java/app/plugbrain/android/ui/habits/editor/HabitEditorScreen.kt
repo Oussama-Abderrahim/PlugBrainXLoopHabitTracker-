@@ -1,5 +1,6 @@
 package app.plugbrain.android.ui.habits.editor
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
@@ -45,6 +47,7 @@ fun HabitEditorScreen(
   onClose: () -> Unit,
   modifier: Modifier = Modifier,
   tags: List<String> = emptyList(),
+  scrollState: ScrollState = rememberScrollState(),
 ) {
   var isDeleting by rememberSaveable { mutableStateOf(false) }
   Scaffold(
@@ -97,7 +100,7 @@ fun HabitEditorScreen(
     containerColor = MaterialTheme.colorScheme.background,
   ) { innerPadding ->
     if (form != null) {
-      HabitEditorFields(form = form, tags = tags, onChange = onChange, modifier = Modifier.padding(innerPadding))
+      HabitEditorFields(form = form, tags = tags, onChange = onChange, modifier = Modifier.padding(innerPadding), scrollState = scrollState)
     }
   }
   if (isDeleting && form != null) {

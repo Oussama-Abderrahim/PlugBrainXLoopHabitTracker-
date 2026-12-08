@@ -11,12 +11,15 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -27,15 +30,19 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import app.plugbrain.android.R
 import app.plugbrain.android.appsusage.model.InstalledApp
 import app.plugbrain.android.blocking.AppLimit
 import app.plugbrain.android.habits.Habit
@@ -45,10 +52,16 @@ import app.plugbrain.android.habits.TaskProgress
 import app.plugbrain.android.habits.game.Brain
 import app.plugbrain.android.habits.game.HabitHealth
 import app.plugbrain.android.habits.stats.ReportSpan
+import app.plugbrain.android.repository.model.PermissionsState
+import app.plugbrain.android.ui.about.AboutSheet
 import app.plugbrain.android.ui.challenges.compose.HabitChallengeScreen
+import app.plugbrain.android.ui.challenges.compose.UnlockSheet
+import app.plugbrain.android.ui.challenges.compose.bankedMessage
+import app.plugbrain.android.ui.designsystem.components.sheetdrawer.LocalInlineSheets
 import app.plugbrain.android.ui.habitpage.HabitPageScreen
 import app.plugbrain.android.ui.habits.editor.HabitEditorScreen
 import app.plugbrain.android.ui.habits.editor.HabitForm
+import app.plugbrain.android.ui.habits.editor.HowOften
 import app.plugbrain.android.ui.main.compose.MainScreen
 import app.plugbrain.android.ui.main.presentation.AppToday
 import app.plugbrain.android.ui.main.presentation.DashboardStatus
@@ -71,12 +84,14 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.time.DayOfWeek
 import java.time.LocalDate
 import kotlin.math.roundToInt
 
 private const val FRAME_HEIGHT_PX = 1920
 private const val FRAME_SHARE = 0.76f
 private const val PHONE_ASPECT = 2.165f
+private val EDITOR_SCROLL = 830.dp
 
 /**
  * The README's pictures: real screens in a phone frame under a caption, with tasbih and push-ups side
@@ -182,6 +197,101 @@ class ReadmeScreenshots {
         }
 
     @Test
+    fun howOften() =
+        paparazzi.snapshot {
+            framed("Must or bonus", "Every day, set days, or a few a week") {
+                HabitEditorScreen(
+                    form =
+                        HabitForm(
+                            id = "habit:qiyam",
+                            name = "🌙 Qiyam",
+                            tag = "Prayers",
+                            color = "#5E35B1",
+                            isCounter = false,
+                            text = "Two rakaat before Fajr",
+                            howOften = HowOften.WEEKDAYS,
+                            weekdays = setOf(DayOfWeek.MONDAY, DayOfWeek.THURSDAY),
+                            isBonus = true,
+                            rewardMinutes = 20,
+                        ),
+                    onChange = {},
+                    onSave = {},
+                    onDelete = {},
+                    onClose = {},
+                    tags = listOf("Adhkar", "Prayers", "Reading"),
+                    // Down to how often, past the name, tag, color and how it's done.
+                    scrollState = rememberScrollState(with(LocalDensity.current) { EDITOR_SCROLL.roundToPx() }),
+                )
+            }
+        }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Test
+    fun paidBack() =
+        paparazzi.snapshot {
+            framed("Owed minutes", "A missed must is paid back first", dark = true) { shownHeight ->
+                Box(Modifier.fillMaxSize()) {
+                    HabitChallengeScreen(
+                        challenge = HabitChallenge(pushUps, doneToday = 20),
+                        progress = TaskProgress(count = 20, target = 20),
+                        rewardMinutes = 15,
+                        bankedMinutes = 0,
+                        isEarning = false,
+                        canSwitch = true,
+                        onStep = {},
+                        onAnotherHabit = {},
+                        onUnlockApp = {},
+                        onUseBankedTime = {},
+                        onExitChallenge = {},
+                    )
+                    inlineSheet(shownHeight) {
+                        UnlockSheet(
+                            unlockMinutes = 5,
+                            onUnlockApp = {},
+                            onStayFocusedClick = {},
+                            title = stringResource(R.string.habit_challenge_done),
+                            message = bankedMessage(minutes = 15, paidBack = 10, gate = true),
+                        )
+                    }
+                }
+            }
+        }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Test
+    fun running() =
+        paparazzi.snapshot {
+            framed("Always on", "Know when blocking stops") { shownHeight ->
+                Box(Modifier.fillMaxSize()) {
+                    MainScreen(
+                        state = dashboardState(),
+                        onAppsClick = {},
+                        onAppLimitClick = {},
+                        onBatteryOptimizationClick = {},
+                        onTurnBackOn = {},
+                        onAboutClick = {},
+                    )
+                    inlineSheet(shownHeight) {
+                        AboutSheet(
+                            versionName = "1.6.0",
+                            permissions =
+                                PermissionsState(
+                                    accessibilityPermission = true,
+                                    accessibilityRunning = false,
+                                    usageStatsPermission = true,
+                                    batteryOptimizationExemption = true,
+                                    systemAlertWindow = true,
+                                ),
+                            onCheckClick = {},
+                            onOriginalClick = {},
+                            onDismiss = {},
+                        )
+                    }
+                }
+            }
+        }
+
+    @Test
     fun habitPage() =
         paparazzi.snapshot {
             framed("Every habit", "See where it slips") {
@@ -253,6 +363,17 @@ class ReadmeScreenshots {
         )
         screen.addView(row)
         paparazzi.snapshot(screen)
+    }
+
+    // A sheet open over the screen, ending where the picture does rather than off its edge.
+    @Composable
+    private fun inlineSheet(
+        shownHeight: Dp,
+        sheet: @Composable () -> Unit,
+    ) {
+        Box(Modifier.fillMaxWidth().height(shownHeight)) {
+            CompositionLocalProvider(LocalInlineSheets provides true, content = sheet)
+        }
     }
 
     private val pushUps =
@@ -360,7 +481,7 @@ class ReadmeScreenshots {
         eyebrow: String,
         headline: String,
         dark: Boolean = false,
-        screen: @Composable () -> Unit,
+        screen: @Composable (shownHeight: Dp) -> Unit,
     ) {
         // The gate's entrance animation and sheets skip straight to their end in inspection mode.
         CompositionLocalProvider(LocalInspectionMode provides true) {
@@ -402,7 +523,10 @@ class ReadmeScreenshots {
                                     .border(1.dp, Color.White.copy(alpha = 0.12f), bezel)
                                     .padding(start = 8.dp, top = 8.dp, end = 8.dp),
                         ) {
-                            Box(Modifier.fillMaxSize().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))) {
+                            BoxWithConstraints(Modifier.fillMaxSize().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))) {
+                                val scale = (frameWidth - 16.dp) / phoneWidth
+                                // How much of the phone shows above the picture's edge: where a sheet ends.
+                                val shownHeight = maxHeight / scale
                                 // The screen keeps its real phone size and is scaled down to fit the frame.
                                 Box(
                                     modifier =
@@ -410,13 +534,12 @@ class ReadmeScreenshots {
                                             .wrapContentSize(Alignment.TopCenter, unbounded = true)
                                             .requiredSize(phoneWidth, phoneWidth * PHONE_ASPECT)
                                             .graphicsLayer {
-                                                val scale = (frameWidth - 16.dp) / phoneWidth
                                                 scaleX = scale
                                                 scaleY = scale
                                                 transformOrigin = TransformOrigin(0.5f, 0f)
                                             },
                                 ) {
-                                    PlugBrainTheme(dynamicColor = false, darkTheme = dark, content = screen)
+                                    PlugBrainTheme(dynamicColor = false, darkTheme = dark) { screen(shownHeight) }
                                 }
                             }
                         }

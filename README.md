@@ -19,7 +19,7 @@ No ads, no tracking, no internet needed.
 [![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)](#build)
 [![Last commit](https://img.shields.io/github/last-commit/Oussama-Abderrahim/PlugBrainXLoopHabitTracker-?color=0D7777)](https://github.com/Oussama-Abderrahim/PlugBrainXLoopHabitTracker-/commits/master)
 
-[Why](#why-brain-enforcer) · [How it works](#how-it-works) · [Habits](#habits) · [The game](#the-game) · [Build](#build) · [Credits](#credits-and-license)
+[Why](#why-brain-enforcer) · [How it works](#how-it-works) · [Habits](#habits) · [The game](#the-game) · [Staying on](#staying-on) · [Build](#build) · [Credits](#credits-and-license)
 
 </div>
 
@@ -50,7 +50,8 @@ want more of in your day.
 - 🔒 **No loosening on the spot.** A new app limit only applies from tomorrow, and so does a new start of the day. Today's limit is today's limit.
 - 📊 **Your tracker, built in.** Bring your habits and their history from Loop Habit Tracker, with Loop's own scores. Tick them on the Today screen or from home-screen widgets. Daily, on set weekdays, a few times a week or a month; a must, or a bonus.
 - 🧠 **A game.** Habits earn XP and level up your Brain; streaks earn shields. Each habit shows how it's doing, and a weekly report sums it up.
-- 🔔 **Gentle reminders.** An evening check-in and a nudge or two when a habit slips, never more than you allow, never in quiet hours. And a heads-up if Android stops the blocking, so it never quietly lapses.
+- 🔔 **Gentle reminders.** An evening check-in and a nudge or two when a habit slips, never more than you allow, never in quiet hours.
+- 🛡️ **No free minutes.** If Android stops the blocking, a notice says so and About shows what to fix. Time an app ran past its limit while the gate was away is taken from the bank once it's back, the same day.
 - 🔐 **Private by design.** Like PlugBrain: no internet permission, no account, no analytics. Nothing leaves your phone.
 
 ## How it works
@@ -70,7 +71,16 @@ want more of in your day.
 Either kind can have a time of day, such as "until 12:00". The gate only asks for a timed counter
 then. For a must due every day or on set weekdays, it's a deadline too: missed, it's marked ✗ and its
 minutes leave the bank, which can owe them. Ticked later, it counts as done in time, forgotten only,
-and they come back; skipped, too.
+and they come back; skipped, too. What the bank owes is paid back first: the next habit's minutes go
+there before any app gets them.
+
+A habit is due every day, on set days of the week, or a few times a week or a month. It's a **must**,
+or a **bonus**: a bonus earns its minutes and XP, and missing it costs nothing.
+
+<div align="center">
+  <img src="assets/readme/brain-enforcer/how-often.png" alt="Habit editor for Qiyam: due on Mondays and Thursdays, a bonus rather than a must, with an optional time of day and a 20 minute reward" width="32%" />
+  <img src="assets/readme/brain-enforcer/paid-back.png" alt="The gate in dark mode after 20 push-ups: 10 of the 15 minutes earned paid back what the bank owed, so the app can be unlocked for 5 minutes, or Stay Focused" width="32%" />
+</div>
 
 <div align="center">
   <img src="assets/readme/brain-enforcer/widgets.png" alt="Home-screen widgets: habits to tick with Loop's score ring and a health dot, today's habit health with the habits that need you and the Brain's level, and today's time bank with a button to earn more" width="48%" />
@@ -92,14 +102,29 @@ with a time of day.
   on.
 - **The Brain report.** A week or a month: musts kept, strength, perfect days, time earned, time in
   the blocked apps, gates walked away from, and the habits that grew stronger or weaker.
+
+<div align="center">
+  <img src="assets/readme/brain-enforcer/habit-page.png" alt="A habit's page: 92% strength, 110 days in a row with a shield, its strength over 13 weeks, and a calendar of those weeks where Fridays are often missed" width="32%" />
+  <img src="assets/readme/brain-enforcer/brain-report.png" alt="The Brain report for last week in dark mode: 9 of 15 musts kept, strength 69% and down 1, then in short the perfect days, minutes earned and lost to misses, time in the blocked apps and gates walked away from, and the habits that grew stronger or weaker" width="32%" />
+</div>
+
+## Staying on
+
+Android, and Xiaomi most of all, stops apps it thinks are idle, the blocking included. Brain
+Enforcer keeps an eye on it, so a gate that didn't come up costs nothing it shouldn't.
+
+- **A notice when blocking stops.** Turned off, or on but no longer run: a notification says so,
+  with the way to fix it, twice a day at most and never in quiet hours. It goes once blocking is back.
 - **Is it running?** About lists what the app needs (the blocking service, usage access, display
-  over apps, notifications, battery) and opens whatever is missing.
+  over apps, notifications, battery, and Xiaomi's background pop-ups) and opens whatever is missing.
+- **No free minutes.** An app that ran 48 minutes on a 30 minute limit while the gate was away
+  owes 18. They're taken from the time bank as soon as the gate or the app sees it, the same day,
+  and owed if the bank is short. A toast says so.
 - **A journal of everything.** Ticks, gates, the time bank and each day's app and screen time are
   written down, and can be exported as a zip or backed up daily to a folder.
 
 <div align="center">
-  <img src="assets/readme/brain-enforcer/habit-page.png" alt="A habit's page: 92% strength, 110 days in a row with a shield, its strength over 13 weeks, and a calendar of those weeks where Fridays are often missed" width="32%" />
-  <img src="assets/readme/brain-enforcer/brain-report.png" alt="The Brain report for last week in dark mode: 9 of 15 musts kept, 14 habits done, strength 69%, 1,940 XP, the day the Brain counts from, perfect days, time earned, spent and lost to missed musts, and the gate's counts" width="32%" />
+  <img src="assets/readme/brain-enforcer/running.png" alt="About sheet over the Limits screen: one thing to fix, the blocking service is on but Android stopped it, while usage access, display over other apps, notifications and the battery are fine" width="32%" />
 </div>
 
 ## Build
