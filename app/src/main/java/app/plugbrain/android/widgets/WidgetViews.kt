@@ -42,17 +42,24 @@ internal fun habitWidgetViews(context: Context, state: HabitWidgetState?): Remot
 
 /**
  * The health widget: today's musts done as a ring, the bonus habits done, up to three habits that
- * need you with their health, and the Brain's level. Null [state] before the tracker is read. Its tap is set by
+ * need you with their health, and the boss fought. Null [state] before the tracker is read. Its tap is set by
  * [HomeWidgets].
  */
 internal fun healthWidgetViews(context: Context, state: HealthWidgetState?): RemoteViews {
   val views = RemoteViews(context.packageName, R.layout.widget_health)
-  val current = state ?: HealthWidgetState(done = 0, due = 0, needsYou = emptyList(), level = null)
+  val current = state ?: HealthWidgetState(done = 0, due = 0, needsYou = emptyList())
   val size = (RING_SIZE_DP * context.resources.displayMetrics.density).roundToInt()
   val primary = ContextCompat.getColor(context, R.color.widget_primary)
   views.setImageViewBitmap(R.id.widget_health_ring, checkRing(size, primary, current.progress, isDone = false, disc = false))
   views.setTextViewText(R.id.widget_health_count, context.getString(R.string.widget_health_count, current.done, current.due))
-  views.setTextViewText(R.id.widget_health_level, current.level?.let { context.getString(R.string.widget_health_level, it) }.orEmpty())
+  views.setTextViewText(
+    R.id.widget_health_boss,
+    when {
+      current.boss != null -> context.getString(R.string.widget_health_boss, current.boss.name, current.boss.healthPercent)
+      current.needsBoss -> context.getString(R.string.widget_health_pick_boss)
+      else -> ""
+    },
+  )
   views.setViewVisibility(R.id.widget_health_bonus, if (current.bonusDone > 0) View.VISIBLE else View.GONE)
   views.setTextViewText(R.id.widget_health_bonus, context.resources.getQuantityString(R.plurals.widget_health_bonus, current.bonusDone, current.bonusDone))
   val needs = current.needsYou

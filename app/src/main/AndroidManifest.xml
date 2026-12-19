@@ -50,6 +50,14 @@
             android:launchMode="singleTask"
             android:theme="@style/Theme.PlugBrain" />
         <activity
+            android:name=".ui.boss.BossActivity"
+            android:exported="false"
+            android:theme="@style/Theme.PlugBrain" />
+        <activity
+            android:name=".ui.boss.draft.BossDraftActivity"
+            android:exported="false"
+            android:theme="@style/Theme.PlugBrain" />
+        <activity
             android:name=".ui.onboarding.OnboardingActivity"
             android:exported="false"
             android:theme="@style/Theme.PlugBrain" />

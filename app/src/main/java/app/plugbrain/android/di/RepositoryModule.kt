@@ -6,6 +6,7 @@ import app.plugbrain.android.habits.HabitPicker
 import app.plugbrain.android.habits.MyHabits
 import app.plugbrain.android.reminders.Reminders
 import app.plugbrain.android.repository.AppLimitsRepository
+import app.plugbrain.android.repository.BossRepository
 import app.plugbrain.android.repository.ChallengeSource
 import app.plugbrain.android.repository.HabitChallengeRepository
 import app.plugbrain.android.repository.HabitRepository
@@ -20,6 +21,7 @@ import app.plugbrain.android.stats.DataExport
 import app.plugbrain.android.stats.DayClose
 import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.stats.JournalRepository
+import app.plugbrain.android.ui.boss.BossPictures
 import app.plugbrain.android.watch.BlockingWatch
 import app.plugbrain.android.watch.OverdueCharges
 import app.plugbrain.android.widgets.HomeWidgets
@@ -50,8 +52,10 @@ val repositoryModule = module {
   single { PermissionsRepository(androidContext()) }
   single { AppLimitsRepository(get(), get(), get(), journal = get()) } bind TimeBankAccess::class
   single { MissedHabits(get(), get(), get(), get(), journal = get()) }
-  single { HabitTicks(get(), get(), get(), get(), get(), journal = get(), misses = get()) }
-  single { HomeWidgets(androidContext(), get(), get(), get(), get()) }
+  single { BossRepository(get(), get(), get(), journal = get()) }
+  single { BossPictures(androidContext()) }
+  single { HabitTicks(get(), get(), get(), get(), get(), journal = get(), misses = get(), boss = get()) }
+  single { HomeWidgets(androidContext(), get(), get(), get(), get(), get()) }
   single { Reminders(androidContext(), get(), get(), get(), get(), get(), get()) }
   single { BlockingWatch(androidContext(), get(), get(), get(), get()) }
   single { OverdueCharges(androidContext(), get()) }

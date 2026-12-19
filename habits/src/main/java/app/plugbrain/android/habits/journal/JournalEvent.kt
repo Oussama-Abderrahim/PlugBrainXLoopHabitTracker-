@@ -25,7 +25,13 @@ enum class JournalEvent(val code: String, val meaning: String) {
   // The game, as a tick won it
   FULL_ROW("full_row", "Every must of a row done on [day]. value: XP. detail: the row's tag, empty for a row of one color."),
   PERFECT_DAY("perfect_day", "Every must due on [day] done. value: XP."),
-  LEVEL_UP("level_up", "The Brain reached a new level. value: the level."),
+  LEVEL_UP("level_up", "A boss beaten took the player up a level. value: the level."),
+  LEVEL_DOWN("level_down", "Three fights lost in a row took the player down a level. value: the level."),
+
+  // Boss fights
+  FIGHT_STARTED("fight_started", "A boss picked in the draft. value: its health. detail: boss, difficulty, days, weak tag."),
+  FIGHT_WON("fight_won", "A boss beaten. value: the coins it brought. detail: the boss."),
+  FIGHT_LOST("fight_lost", "A boss escaped. value: the coins the fight brought, below zero for a debt. detail: the boss."),
 
   // Reminders
   REMINDER_SENT(

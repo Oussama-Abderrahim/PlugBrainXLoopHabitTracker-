@@ -1,14 +1,21 @@
 package app.plugbrain.android.habits
 
+import app.plugbrain.android.habits.boss.Difficulty
+import app.plugbrain.android.habits.boss.Fight
+import app.plugbrain.android.habits.boss.FightOutcome
+import app.plugbrain.android.habits.boss.FightState
+import app.plugbrain.android.habits.boss.Ladder
 import app.plugbrain.android.habits.game.Brain
 import app.plugbrain.android.habits.game.HabitHealth
 import app.plugbrain.android.habits.loop.LoopHabit
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
+import app.plugbrain.android.repository.BossStatus
 import app.plugbrain.android.ui.today.presentation.HabitTile
 import app.plugbrain.android.ui.today.presentation.TodayHabits
 import app.plugbrain.android.widgets.HabitChoice
 import app.plugbrain.android.widgets.HealthWidgetState
+import app.plugbrain.android.widgets.WidgetBoss
 import app.plugbrain.android.widgets.habitChoices
 import app.plugbrain.android.widgets.habitWidgetState
 import org.junit.Assert.assertEquals
@@ -68,13 +75,18 @@ class HabitWidgetStateTest {
                 bonusDone = 2,
             )
 
-        val state = HealthWidgetState.of(today)
+        val fight = Fight("walter", Difficulty.CHAMPION, start = 0, days = 7, health = 10_000, prize = 210)
+        val fighting = BossStatus.Fighting(FightState(fight, emptyList(), 4_960, null, FightOutcome.ONGOING, 0), Ladder(), 0)
+
+        val state = HealthWidgetState.of(today, fighting)
 
         assertEquals(7f / 16, state.progress)
         assertEquals(listOf(" Habit 1 ", " Habit 2 ", " Habit 3 "), state.needsYou.map { it.name })
-        assertEquals(2, state.level)
+        // 49.6% left, rounded up: a boss standing never shows 0%.
+        assertEquals(WidgetBoss("Walter", 50), state.boss)
         assertEquals(2, state.bonusDone)
-        assertNull(HealthWidgetState.of(today.copy(brain = Brain(0, 0))).level)
+        assertTrue(HealthWidgetState.of(today, BossStatus.Between(null, Ladder(), 0)).needsBoss)
+        assertNull(HealthWidgetState.of(today).boss)
         assertEquals(0f, HealthWidgetState.of(today.copy(doneCount = 0, totalCount = 0)).progress)
     }
 

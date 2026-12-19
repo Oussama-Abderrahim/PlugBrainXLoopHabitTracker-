@@ -42,3 +42,6 @@ __pycache__/
 vendor/bundle/
 fastlane/report.xml
 fastlane/README.md
+
+# Kotlin compiler daemon sessions
+.kotlin/

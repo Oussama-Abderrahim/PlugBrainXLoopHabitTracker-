@@ -1,5 +1,6 @@
 package app.plugbrain.android.ui.today
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -34,6 +36,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.plugbrain.android.R
+import app.plugbrain.android.repository.BossStatus
+import app.plugbrain.android.ui.boss.BossCard
 import app.plugbrain.android.ui.main.compose.StatusCard
 import app.plugbrain.android.ui.main.compose.TimeBankCard
 import app.plugbrain.android.ui.main.compose.backgroundPopupsNotice
@@ -59,7 +63,7 @@ private const val PERCENT = 100
 private val TileGap = 8.dp
 
 /**
- * The first screen: the Brain's level, the day's stats, the habits that need you, then today's
+ * The first screen: the boss fought, the day's stats, the habits that need you, then today's
  * habits in rows by tag, to tick with a tap, then the blocking status and time bank cards of the
  * Limits screen. When blocking needs the user (stopped, a permission, no app chosen), its card comes
  * first. A tap on a must missed at the end of its time of day ticks it as done in time, forgotten
@@ -72,13 +76,17 @@ fun TodayScreen(
   habits: TodayHabits?,
   onToggle: (habitId: String) -> Unit,
   onOpen: (habitId: String) -> Unit,
-  onBrainClick: () -> Unit,
+  onReportClick: () -> Unit,
   onEarnTimeClick: () -> Unit,
   onAppsClick: () -> Unit,
   onTurnBackOn: (RequiredPermission) -> Unit,
   onBatteryOptimizationClick: () -> Unit,
   onBackgroundPopupsClick: () -> Unit,
   modifier: Modifier = Modifier,
+  boss: BossStatus? = null,
+  bossPicture: ImageBitmap? = null,
+  onBossClick: () -> Unit = {},
+  onPickBoss: () -> Unit = {},
   date: LocalDate = LocalDate.now(),
 ) {
   val onTile: (HabitTile) -> Unit = { tile -> onToggle(tile.id) }
@@ -114,10 +122,12 @@ fun TodayScreen(
         item(key = "status") { StatusCard(state.status, notice, onAppsClick, onTurnBackOn) }
       }
       if (habits != null) {
-        habits.brain?.takeIf { habits.groups.isNotEmpty() }?.let { brain ->
-          item(key = "brain") { BrainCard(level = brain.level, perfectDays = brain.perfectDays, onClick = onBrainClick) }
+        boss?.let { status ->
+          item(key = "boss") {
+            BossCard(status, bossPicture, onOpen = onBossClick, onPickBoss = onPickBoss, perfectDays = habits.brain?.perfectDays ?: 0)
+          }
         }
-        item(key = "stats") { TodayStats(habits) }
+        item(key = "stats") { TodayStats(habits, onReportClick) }
         if (habits.needsYou.isNotEmpty()) {
           // The same tiles as in their rows, first: a tick in either ticks both.
           item(key = "needs") {
@@ -153,8 +163,11 @@ fun TodayScreen(
 // musts due today count in the 21; bonus habits done show as "+2 bonus", minutes lost to misses as
 // "-10 missed".
 @Composable
-private fun TodayStats(habits: TodayHabits) {
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun TodayStats(habits: TodayHabits, onReportClick: () -> Unit) {
+  Column(
+    verticalArrangement = Arrangement.spacedBy(8.dp),
+    modifier = Modifier.clickable(onClickLabel = stringResource(R.string.brain_report_open), onClick = onReportClick),
+  ) {
     // As tall as the tallest, when a large font wraps one of them.
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
       StatTile(

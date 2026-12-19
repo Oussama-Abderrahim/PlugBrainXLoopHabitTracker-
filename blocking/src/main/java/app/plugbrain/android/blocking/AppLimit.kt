@@ -20,6 +20,18 @@ data class Unlocks(val day: Long, val count: Int, val allowedMinutes: Long)
 
 /** The rules of a daily limit and of the minutes given past it. */
 object LimitRules {
+  /**
+   * Each app's limit on [today]: its own while a boss fight is on, until the fight's last day
+   * [fightEnd]; none at all between fights, so picking the next boss starts the day's free use.
+   */
+  fun todaysLimits(limits: Map<String, DayLocked<AppLimit>>, today: Long, fightEnd: Long?): Map<String, AppLimit> =
+    if (isFightOn(today, fightEnd)) limits.mapValues { it.value.on(today) } else limits.mapValues { NO_FIGHT }
+
+  /** Whether a fight ending on [fightEnd] is still on, [today]. */
+  fun isFightOn(today: Long, fightEnd: Long?): Boolean = fightEnd != null && today <= fightEnd
+
+  private val NO_FIGHT = AppLimit(0)
+
   /** Minutes of use allowed on [today]: the daily limit, or more once minutes were given to the app. */
   fun allowedMinutes(limit: AppLimit, unlocks: Unlocks?, today: Long): Long =
     maxOf(limit.dailyLimitMinutes.toLong(), unlocks.of(today)?.allowedMinutes ?: 0L)

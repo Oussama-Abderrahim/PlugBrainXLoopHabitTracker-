@@ -68,6 +68,7 @@ fun MainScreen(
   onDataClick: () -> Unit = {},
   remindersSummary: String? = null,
   onRemindersClick: () -> Unit = {},
+  onPickBoss: () -> Unit = {},
 ) {
   Scaffold(
     modifier = modifier.fillMaxSize(),
@@ -103,7 +104,8 @@ fun MainScreen(
       ) {
         StatusCard(
           status = state.status,
-          notice = backgroundPopupsNotice(state.needsBackgroundPopups, onBackgroundPopupsClick)
+          notice = bossNotice(state.needsBoss, onPickBoss)
+            ?: backgroundPopupsNotice(state.needsBackgroundPopups, onBackgroundPopupsClick)
             ?: batteryNotice(state.isBatteryOptimized, onBatteryOptimizationClick),
           onAppsClick = onAppsClick,
           onTurnBackOn = onTurnBackOn,

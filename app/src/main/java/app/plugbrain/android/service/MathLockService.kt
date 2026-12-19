@@ -11,11 +11,13 @@ import app.plugbrain.android.blocking.BlockingEngine
 import app.plugbrain.android.blocking.BlockingState
 import app.plugbrain.android.blocking.DayLocked
 import app.plugbrain.android.blocking.Decision
+import app.plugbrain.android.blocking.LimitRules
 import app.plugbrain.android.blocking.Unlocks
 import app.plugbrain.android.blocking.UsageLimit
 import app.plugbrain.android.blocking.Warning
 import app.plugbrain.android.datastore.getAppLimits
 import app.plugbrain.android.datastore.getAppUnlocks
+import app.plugbrain.android.datastore.getFightEnd
 import app.plugbrain.android.datastore.setLastUsageTime
 import app.plugbrain.android.habits.journal.JournalEvent
 import app.plugbrain.android.stats.DailyStats
@@ -72,6 +74,7 @@ class MathLockService : AccessibilityService() {
 
   private var limits: Map<String, DayLocked<AppLimit>> = emptyMap()
   private var unlocks: Map<String, Unlocks> = emptyMap()
+  private var fightEnd: Long? = null
 
   private val engine by lazy {
     BlockingEngine(
@@ -135,11 +138,10 @@ class MathLockService : AccessibilityService() {
 
   private fun getData() {
     serviceScope.launch {
-      combine(dataStore.getAppLimits(), dataStore.getAppUnlocks()) { limits, unlocks ->
-        limits to unlocks
-      }.collect { (savedLimits, savedUnlocks) ->
+      combine(dataStore.getAppLimits(), dataStore.getAppUnlocks(), dataStore.getFightEnd(), ::Triple).collect { (savedLimits, savedUnlocks, end) ->
         limits = savedLimits
         unlocks = savedUnlocks
+        fightEnd = end
       }
     }
   }
@@ -147,11 +149,13 @@ class MathLockService : AccessibilityService() {
   private fun blockingState(): BlockingState {
     val now = clock.now()
     val today = clock.dayOf(now)
+    // Between boss fights every limited app is closed: picking the next boss opens them again.
     return BlockingState(
-      limits = limits.mapValues { it.value.on(today) },
+      limits = LimitRules.todaysLimits(limits, today, fightEnd),
       unlocks = unlocks,
       today = today,
       dayStart = clock.startOfDay(now),
+      isFightOn = LimitRules.isFightOn(today, fightEnd),
     )
   }
 

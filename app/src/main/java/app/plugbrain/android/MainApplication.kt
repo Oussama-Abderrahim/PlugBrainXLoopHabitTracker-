@@ -9,7 +9,7 @@ import app.plugbrain.android.di.dataStoreModule
 import app.plugbrain.android.di.repositoryModule
 import app.plugbrain.android.di.viewModelModule
 import app.plugbrain.android.reminders.Reminders
-import app.plugbrain.android.repository.brainCountsFrom
+import app.plugbrain.android.repository.BossRepository
 import app.plugbrain.android.stats.DailyStats
 import app.plugbrain.android.util.SystemClock
 import app.plugbrain.android.watch.BlockingWatch
@@ -50,8 +50,8 @@ class MainApplication : Application() {
     get<DailyStats>().runIfNewDay()
     // Whether blocking still runs, looked at each morning and afternoon.
     get<BlockingWatch>().keepLooking()
-    // The day the Brain counts from, picked once there's a history.
-    appScope.launch { brainCountsFrom(get(), get(), get()) }
+    // A fight that ended while the app wasn't running is settled.
+    appScope.launch { get<BossRepository>().settle() }
   }
 
   // The clock knows when the day starts before anything asks it what day it is, then follows changes.

@@ -8,6 +8,7 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -81,6 +82,21 @@ internal fun StatusCard(
     )
   }
 }
+
+/** Between boss fights the blocked apps are closed: picking the next boss comes before anything else. */
+internal fun bossNotice(needed: Boolean, onClick: () -> Unit): (@Composable () -> Unit)? =
+  if (needed) {
+    {
+      PlugStatusCardNotice(
+        title = stringResource(R.string.dashboard_boss_title),
+        description = stringResource(R.string.dashboard_boss_description),
+        icon = Icons.Rounded.Shield,
+        onClick = onClick,
+      )
+    }
+  } else {
+    null
+  }
 
 /**
  * A Xiaomi phone blocks the gate from opening until this is allowed, so it comes before the battery

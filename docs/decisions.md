@@ -128,10 +128,30 @@ getting a bit heavy now".
 | The Brain report: **two tiles and four rows** (musts kept, strength; perfect days, minutes earned, time in the blocked apps, gates walked away from), then stronger and weaker with **one number each**. No XP, full rows, screen time or minutes spent | "Too many numbers" |
 | The Reminders sheet lists no muted habits: a mute from a reminder ends on its own after a week | Simplified, with the fixed quiet hours |
 
+## Boss fights
+
+Asked after some weeks of use: "the levels are having no impact. Very arbitrary … the boss health (e.g a boss
+per week, or a target you choose the boss each week or you may challenge a big one. Maybe a reward
+system (cheat meal...)". The picks came from a list of options; the rules were then agreed in four
+stages. Stages 1 and 2, the engine and the fight on screen, are in.
+
+| Decision | Why |
+| --- | --- |
+| **A boss with a length**: 3, 5, 7 or 10 days, or to Saturday, picked from three a day at Minion, Champion and Titan | "Let's make the bosses have an amount of days, not always 7 … choose the boss with its days variant depending on my kind of month/week" |
+| **Health from the last 28 days**: average daily damage × days × 80/100/125% | A fair fight for the player as they are now, harder or easier by choice |
+| **XP is damage**; a cleared row is a critical, a perfect day the ultimate; **a must missed heals** the boss, unless a shield took it | "XP becomes damage", "Misses heal the boss", with the shields still worth something |
+| **A random weak tag** doubles that tag's hits | "Let's make the tags randomly chosen" |
+| **No fight on, no free minutes**: every blocked app has 0 minutes, and nothing is overdue, until a boss is picked | "Let's make all the tracked apps 0 time until you pick a boss. So the boss starts the 'session'" |
+| **Level = bosses beaten**, from 0, a Titan counts 2; **three losses in a row** take one away; the **rank** (Rank and file, Enforcer, Anguis) follows the level and sets the bosses drafted | "Level = bosses beaten … marry this with the rank idea … analyze possibility of losing levels after many losses", "Yes start at 0" |
+| **Coins**: a prize a day by difficulty; an escape leaves a **debt** as far as you fell short; a **rematch** pays half as much again and refunds the old debt | "Coin debt, as far as you fell short", "The boss comes back" |
+| **Bosses from Trails**, the arcs played only (Sky, Crossbell, Cold Steel); **pictures from the gallery, on the phone only** | "Let's take names from Trails (Falcom) series bosses"; their art can't go in a public repository |
+| The Brain level and its start day are **gone**; XP stays as damage | Replaced: "the levels are having no impact" |
+| To come: the shop and passes (stage 3), the victory buff, the curse and a wager; the monthly raid, the trophy wall and records (stage 4) | Agreed in the rules page |
+
 ## Screens
 
-- **Today is the first tab**: the Brain card (a tap opens the Brain report), stats (done, earned,
-  strength), the habits that need you, habits as tiles in rows by tag (tap ticks, hold opens the
+- **Today is the first tab**: the boss card (a tap opens the fight page), stats (done, earned,
+  strength; a tap opens the Brain report), the habits that need you, habits as tiles in rows by tag (tap ticks, hold opens the
   habit's page, with Edit on it), then the status and time bank cards. The status card jumps to the top when
   blocking needs attention. Five tiles a row, three with a large font.
 - **Habits** tab: the Loop-style history list (last 4 days) with New habit and Import; a tap on a
@@ -139,7 +159,7 @@ getting a bit heavy now".
 - **Limits** tab: the two cards, daily limits, and setup (blocked apps, day start, reminders,
   your data).
 - **Widgets**: a 1×1 habit tile (tap ticks or clears today, a dot for its health, a ✗ once missed), a 2×2 habit
-  health (today's musts and bonuses done, the habits that need you, the Brain's level) and a 2×1 time bank,
+  health (today's musts and bonuses done, the habits that need you, the boss's health left) and a 2×1 time bank,
   plain RemoteViews.
 
 ## Open questions

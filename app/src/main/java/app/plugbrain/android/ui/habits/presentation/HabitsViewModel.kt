@@ -12,6 +12,7 @@ import app.plugbrain.android.habits.misses.MissLedger
 import app.plugbrain.android.habits.tracker.LoopCsvExport
 import app.plugbrain.android.habits.tracker.Tracker
 import app.plugbrain.android.habits.tracker.mergedWith
+import app.plugbrain.android.repository.BossStatus
 import app.plugbrain.android.repository.HabitTicks
 import app.plugbrain.android.repository.TrackerRepository
 import app.plugbrain.android.stats.Journal
@@ -99,16 +100,19 @@ class HabitsViewModel(
   private val journal: Journal = Journal.None,
   private val compute: CoroutineDispatcher = Dispatchers.Default,
   misses: Flow<MissLedger> = flowOf(MissLedger()),
-  brainFrom: Flow<Long?> = flowOf(null),
+  bossStatus: Flow<BossStatus?> = flowOf(null),
   private val settleMisses: suspend () -> Unit = {},
 ) : ViewModel() {
   val state: StateFlow<HabitsState?> = repository.tracker
     .map { habitsState(it, clock.today()) }
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+  /** Where the boss game stands, for the Today screen. */
+  val boss: StateFlow<BossStatus?> = bossStatus.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
   /** Today's habits in rows by tag, with the day's stats and what the misses cost, for the Today screen. */
-  val today: StateFlow<TodayHabits?> = combine(repository.tracker, misses, brainFrom) { tracker, missed, from ->
-    todayHabits(tracker, clock.today(), firstDayOfWeek(), missed, from)
+  val today: StateFlow<TodayHabits?> = combine(repository.tracker, misses) { tracker, missed ->
+    todayHabits(tracker, clock.today(), firstDayOfWeek(), missed)
   }
     // Streaks, health and XP go through the whole history.
     .flowOn(compute)

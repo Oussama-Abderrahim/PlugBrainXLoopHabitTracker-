@@ -6,6 +6,7 @@ import app.cash.paparazzi.Paparazzi
 import app.plugbrain.android.habits.DueState
 import app.plugbrain.android.habits.game.Brain
 import app.plugbrain.android.habits.game.HabitHealth
+import app.plugbrain.android.repository.BossStatus
 import app.plugbrain.android.ui.main.presentation.DashboardStatus
 import app.plugbrain.android.ui.main.presentation.MainScreenState
 import app.plugbrain.android.ui.main.presentation.RequiredPermission
@@ -126,7 +127,7 @@ class TodayScreenScreenshotTest {
 
     @Test
     fun todayScreenEmptyTest() {
-        paparazzi.snapshot { today(active, habits = TodayHabits(emptyList(), 0, 0, 0, 0f)) }
+        paparazzi.snapshot { today(active, habits = TodayHabits(emptyList(), 0, 0, 0, 0f), boss = BossSamples.between) }
     }
 
     // Fajr's time of day ended before it was ticked: missed, and its 10 minutes gone from the bank.
@@ -169,6 +170,7 @@ class TodayScreenScreenshotTest {
         status: DashboardStatus,
         darkTheme: Boolean = false,
         habits: TodayHabits = this.habits,
+        boss: BossStatus = BossSamples.fighting,
     ) {
         PlugBrainTheme(dynamicColor = false, darkTheme = darkTheme) {
             TodayScreen(
@@ -176,7 +178,8 @@ class TodayScreenScreenshotTest {
                 habits = habits,
                 onToggle = {},
                 onOpen = {},
-                onBrainClick = {},
+                onReportClick = {},
+                boss = boss,
                 onEarnTimeClick = {},
                 onAppsClick = {},
                 onTurnBackOn = {},

@@ -15,6 +15,7 @@ import app.plugbrain.android.datastore.DEFAULT_DAILY_LIMIT_MINUTES
 import app.plugbrain.android.datastore.getAppLimits
 import app.plugbrain.android.datastore.getAppUnlocks
 import app.plugbrain.android.datastore.getDayStart
+import app.plugbrain.android.datastore.getFightEnd
 import app.plugbrain.android.datastore.getTimeBank
 import app.plugbrain.android.datastore.getTimestamps
 import app.plugbrain.android.datastore.getUserSettings
@@ -47,6 +48,7 @@ private data class DaySettings(
   val unlocks: Map<String, Unlocks>,
   val bank: TimeBank?,
   val dayStart: DayLocked<LocalTime>,
+  val fightEnd: Long?,
 )
 
 class MainScreenViewModel(
@@ -80,7 +82,7 @@ class MainScreenViewModel(
         permissionsRepository.getPermissions(),
         dataStore.getUserSettings(),
         dataStore.getTimestamps(),
-        combine(dataStore.getAppLimits(), dataStore.getAppUnlocks(), dataStore.getTimeBank(), dataStore.getDayStart(), ::DaySettings),
+        combine(dataStore.getAppLimits(), dataStore.getAppUnlocks(), dataStore.getTimeBank(), dataStore.getDayStart(), dataStore.getFightEnd(), ::DaySettings),
         installedAppsRepository.getInstalledApps(),
       ) { permissions, settings, timestamps, day, installedApps ->
         val (limits, unlocks, bank) = day
@@ -92,6 +94,7 @@ class MainScreenViewModel(
           filterPackages = settings.distractiveApps,
         )
         val blockedApps = installedApps.filter { it.packageName in settings.distractiveApps }
+        val limitsToday = LimitRules.todaysLimits(limits, today, day.fightEnd)
         val appsToday = blockedApps.mapNotNull { app ->
           val saved = limits[app.packageName] ?: return@mapNotNull null
           val limit = saved.on(today)
@@ -101,7 +104,7 @@ class MainScreenViewModel(
             limit = limit,
             nextLimit = saved.pending(today),
             usedMinutes = (usedMillis[app.packageName] ?: 0L) / ONE_MINUTE,
-            allowedMinutes = LimitRules.allowedMinutes(limit, appUnlocks, today),
+            allowedMinutes = LimitRules.allowedMinutes(limitsToday[app.packageName] ?: limit, appUnlocks, today),
             unlocks = appUnlocks?.count ?: 0,
           )
         }
@@ -120,6 +123,7 @@ class MainScreenViewModel(
           dayStart = day.dayStart.on(today),
           nextDayStart = day.dayStart.pending(today),
           permissions = permissions,
+          needsBoss = blockedApps.isNotEmpty() && !LimitRules.isFightOn(today, day.fightEnd),
         )
       }.collect {
         _mainScreenState.value = it

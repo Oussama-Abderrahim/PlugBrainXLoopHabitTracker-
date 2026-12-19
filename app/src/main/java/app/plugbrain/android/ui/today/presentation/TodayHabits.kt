@@ -23,7 +23,7 @@ import java.time.DayOfWeek
  * @param strength the habits' average score, from 0 to 1, as Loop works it out.
  * @param needsYou the habits still due today, musts and bonuses, that are slipping or falling
  *   behind, or whose week or month needs every day left; the worst first, musts before bonuses.
- * @param brain the XP and level, from every habit done since the day the Brain counts from.
+ * @param brain the XP, from every habit done, and the perfect days in a row.
  * @param lostMinutes what the musts missed today, at the end of their time of day, cost.
  */
 data class TodayHabits(
@@ -71,15 +71,13 @@ data class HabitTile(
 /**
  * The tracker's yes/no habits on [today]. Groups are tags, then Loop colors for the habits without a
  * tag, each in the order of its first habit in the list, its habits in list order. Weeks start on
- * [firstDayOfWeek], for the habits due a few times a week. [misses] says what the ones missed cost,
- * and the Brain counts [brainFrom] that day.
+ * [firstDayOfWeek], for the habits due a few times a week. [misses] says what the ones missed cost.
  */
 fun todayHabits(
   tracker: Tracker,
   today: Long,
   firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
   misses: MissLedger = MissLedger(),
-  brainFrom: Long? = null,
 ): TodayHabits {
   val rewards = tracker.toHabits().associate { it.id to it.rewardMinutes }
   val habits = tracker.activeHabits.filterNot { it.isNumerical }
@@ -116,7 +114,7 @@ fun todayHabits(
     strength = if (tiles.isEmpty()) 0f else tiles.map { it.score }.average().toFloat(),
     bonusDone = done.count { it.isBonus },
     needsYou = needsYou(tiles, dues, tracker),
-    brain = BrainGame(tracker, firstDayOfWeek).brain(today, brainFrom),
+    brain = BrainGame(tracker, firstDayOfWeek).brain(today),
     lostMinutes = misses.lostOn(today),
   )
 }

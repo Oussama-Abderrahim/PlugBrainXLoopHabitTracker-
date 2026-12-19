@@ -8,6 +8,7 @@ import app.plugbrain.android.blocking.UsageLimit
 import app.plugbrain.android.datastore.depositToTimeBank
 import app.plugbrain.android.datastore.getAppLimits
 import app.plugbrain.android.datastore.getAppUnlocks
+import app.plugbrain.android.datastore.getFightEnd
 import app.plugbrain.android.datastore.getTimeBank
 import app.plugbrain.android.datastore.setAppUnlocks
 import app.plugbrain.android.datastore.takeBackFromTimeBank
@@ -65,12 +66,18 @@ class AppLimitsRepository(
 ) : TimeBankAccess {
   private val mutex = Mutex()
 
-  /** The blocking rules' state for [now], from the saved limits and unlocks. */
+  /** The blocking rules' state for [now], from the saved limits and unlocks, and the boss fight on. */
   fun blockingState(now: () -> Long = clock::now): Flow<BlockingState> =
-    combine(dataStore.getAppLimits(), dataStore.getAppUnlocks()) { limits, unlocks ->
+    combine(dataStore.getAppLimits(), dataStore.getAppUnlocks(), dataStore.getFightEnd()) { limits, unlocks, fightEnd ->
       val time = now()
       val today = clock.dayOf(time)
-      BlockingState(limits = limits.mapValues { it.value.on(today) }, unlocks = unlocks, today = today, dayStart = clock.startOfDay(time))
+      BlockingState(
+        limits = LimitRules.todaysLimits(limits, today, fightEnd),
+        unlocks = unlocks,
+        today = today,
+        dayStart = clock.startOfDay(time),
+        isFightOn = LimitRules.isFightOn(today, fightEnd),
+      )
     }
 
   override fun balance(): Flow<Int> = dataStore.getTimeBank().map { it?.balance(clock.today()) ?: 0 }
@@ -126,11 +133,12 @@ class AppLimitsRepository(
     }
   }
 
-  // Under the mutex, so two looks at once can't charge the same minutes twice.
+  // Under the mutex, so two looks at once can't charge the same minutes twice. Between boss fights
+  // there's no allowance to go past, so nothing is overdue.
   private suspend fun charge(packageName: String): Int {
     val now = clock.now()
     val state = blockingState { now }.first()
-    val limit = state.limits[packageName] ?: return 0
+    val limit = state.limits[packageName]?.takeIf { state.isFightOn } ?: return 0
     val unlocks = state.unlocks[packageName]
     val used = usageLimit.usedMinutesToday(packageName, state, now)
     val overdue = LimitRules.overdueMinutes(limit, unlocks, state.today, used).toInt()

@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -30,7 +31,11 @@ class GateViewModel(
   clock: Clock,
   private val timeBank: TimeBankAccess,
   journal: Journal = Journal.None,
+  bossNeeded: Flow<Boolean> = flowOf(false),
 ) : ViewModel() {
+  /** Whether no boss fight is on: the blocked apps are closed until the next boss is picked. */
+  val needsBoss: StateFlow<Boolean> = bossNeeded.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
   private val gateJournal = GateJournal(journal, clock)
 
   private val _challenge: MutableStateFlow<HabitChallenge?> = MutableStateFlow(null)

@@ -70,6 +70,16 @@ class LimitRulesTest {
     }
 
     @Test
+    fun `apps keep their limits while a fight is on, and have none between fights`() {
+        val limits = mapOf("video" to DayLocked(AppLimit(30), next = AppLimit(20), nextFromDay = TODAY + 1))
+
+        assertEquals(mapOf("video" to AppLimit(30)), LimitRules.todaysLimits(limits, TODAY, fightEnd = TODAY))
+        assertEquals(mapOf("video" to AppLimit(20)), LimitRules.todaysLimits(limits, TODAY + 1, fightEnd = TODAY + 3))
+        assertEquals(mapOf("video" to AppLimit(0)), LimitRules.todaysLimits(limits, TODAY + 1, fightEnd = TODAY))
+        assertEquals(mapOf("video" to AppLimit(0)), LimitRules.todaysLimits(limits, TODAY, fightEnd = null))
+    }
+
+    @Test
     fun `a limit can't be negative`() {
         assertFailsWith<IllegalArgumentException> { AppLimit(dailyLimitMinutes = -1) }
     }

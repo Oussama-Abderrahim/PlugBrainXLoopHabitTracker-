@@ -134,7 +134,8 @@ class FightGameTest {
         assertEquals(1, state.days.size)
         assertEquals(6, state.daysToSpare)
         assertEquals(
-            FightResult("walter", Difficulty.CHAMPION, won = true, day = TODAY - 2, coins = 210 + 40, daysToSpare = 6),
+            // The prize, the debt paid back, and the coins of a row and a perfect day.
+            FightResult("walter", Difficulty.CHAMPION, won = true, day = TODAY - 2, coins = 210 + 40 + 12, daysToSpare = 6),
             state.result(refund = 40),
         )
     }
@@ -193,9 +194,11 @@ class FightGameTest {
     }
 
     @Test
-    fun `rows cleared and perfect days bring coins`() {
+    fun `rows cleared and perfect days bring coins during a fight`() {
         val tracker = tracked.done(fajr, listOf(TODAY - 1)).done(dhuhr, listOf(TODAY - 1)).done(read, listOf(TODAY - 1))
 
-        assertEquals(Coins.PER_ROW + Coins.PER_PERFECT_DAY, FightGame(tracker).coinsFromDays(TODAY - 1, TODAY))
+        val state = FightGame(tracker).state(fight(TODAY - 1, 3, 5_000), TODAY)
+
+        assertEquals(Coins.PER_ROW + Coins.PER_PERFECT_DAY, state.dayCoins)
     }
 }

@@ -32,7 +32,7 @@ No ads, no tracking, no internet needed.
 ---
 
 <div align="center">
-  <img src="assets/readme/brain-enforcer/today.png" alt="Today screen: the Brain's level and XP, the day's stats, the habits that need you, then habits as tiles in rows by tag, each with its score ring, a tick once done, a health dot and a streak flame" width="24%" />
+  <img src="assets/readme/brain-enforcer/today.png" alt="Today screen: the boss fight with Walter, 7,308 of 10,500 health and 4 days left, then the day's stats, the habits that need you, then habits as tiles in rows by tag, each with its score ring, a tick once done, a health dot and a streak flame" width="24%" />
   <img src="assets/readme/brain-enforcer/gate.png" alt="The gate over a distracting app: a push-ups counter at 13 of 20 that earns 15 minutes, with Another habit and Use banked time" width="24%" />
   <img src="assets/readme/brain-enforcer/time-bank.png" alt="Limits screen in dark mode: minutes left today, 25 minutes in the time bank, and each app's daily limit, one of them changing from tomorrow" width="24%" />
   <img src="assets/readme/brain-enforcer/any-habit.png" alt="Habit editor: Push-ups, tagged Body, counted on the counter 20 times for a 15 minute reward" width="24%" />
@@ -49,7 +49,7 @@ want more of in your day.
 - ✅ **Done is done.** A habit done today isn't asked for again. When every habit for now is done, only banked time opens the app.
 - 🔒 **No loosening on the spot.** A new app limit only applies from tomorrow, and so does a new start of the day. Today's limit is today's limit.
 - 📊 **Your tracker, built in.** Bring your habits and their history from Loop Habit Tracker, with Loop's own scores. Tick them on the Today screen or from home-screen widgets. Daily, on set weekdays, a few times a week or a month; a must, or a bonus.
-- 🧠 **A game.** Habits earn XP and level up your Brain; streaks earn shields. Each habit shows how it's doing, and a weekly report sums it up.
+- ⚔️ **Boss fights.** Pick a boss for the days you have: every habit is a hit, every miss heals it. Beat it for coins and a level; let it escape and you owe. No boss, no free minutes.
 - 🔔 **Gentle reminders.** An evening check-in and a nudge or two when a habit slips, never more than you allow, never in quiet hours.
 - 🛡️ **No free minutes.** If Android stops the blocking, a notice says so and About shows what to fix. Time an app ran past its limit while the gate was away is taken from the bank once it's back, the same day.
 - 🔐 **Private by design.** Like PlugBrain: no internet permission, no account, no analytics. Nothing leaves your phone.
@@ -83,25 +83,35 @@ or a **bonus**: a bonus earns its minutes and XP, and missing it costs nothing.
 </div>
 
 <div align="center">
-  <img src="assets/readme/brain-enforcer/widgets.png" alt="Home-screen widgets: habits to tick with Loop's score ring and a health dot, today's habit health with the habits that need you and the Brain's level, and today's time bank with a button to earn more" width="48%" />
+  <img src="assets/readme/brain-enforcer/widgets.png" alt="Home-screen widgets: habits to tick with Loop's score ring and a health dot, today's habit health with the habits that need you and the boss's health left, and today's time bank with a button to earn more" width="48%" />
 </div>
 
 ## The game
 
 Everything is worked out from your check marks, Loop's history included, so an untick takes back
-what its tick gave. The game takes nothing away for a miss; only the time bank does, for a must
-with a time of day.
+what its tick gave.
 
 - **Health.** Each habit is thriving, steady, slipping or falling behind, from Loop's strength and
   its last misses. The ones that need you come first on Today.
 - **Streaks and shields.** Days in a row, or weeks or months for a habit counted in them. Every 7
   in a row earns a shield that saves the streak from one miss.
-- **XP and the Brain level.** Each habit done earns XP; a full row of a tag and a perfect day earn
-  more. With a long history, the Brain starts at level 10, counted from the day that puts it there.
+- **Boss fights.** Pick one of three bosses, named after the Trails series' foes, for 3 to 10 days
+  or to Saturday. Its health comes from your last four weeks. Each habit done hits for its XP, twice
+  on the boss's weak tag; a cleared row is a critical, a perfect day the ultimate. A must missed
+  heals it, unless a shield takes the miss.
+- **Coins and levels.** A boss beaten pays coins and a level, and the rank that sets which bosses
+  come next: Rank and file, Enforcer, Anguis. One that escapes leaves a debt and comes back for a
+  rematch; three losses in a row cost a level. Between fights, the blocked apps stay closed until
+  you pick the next boss.
 - **A page per habit.** Its strength over 13 weeks, those weeks day by day, and the weekday it slips
   on.
 - **The Brain report.** A week or a month: musts kept, strength, perfect days, time earned, time in
   the blocked apps, gates walked away from, and the habits that grew stronger or weaker.
+
+<div align="center">
+  <img src="assets/readme/brain-enforcer/boss-fight.png" alt="A boss fight against Walter, Champion and weak to Reading, with 4 days left: the health bar at 7,308 of 10,500, the level, rank and coins, then each day's hits, criticals and the heals of missed musts" width="32%" />
+  <img src="assets/readme/brain-enforcer/boss-draft.png" alt="Picking the next boss in dark mode: Luciola as a Champion rematch weak to Prayers, and Josette as a Minion weak to Body, each with a choice of 3, 4 to Saturday, 5, 7 or 10 days, its health and its prize in coins" width="32%" />
+</div>
 
 <div align="center">
   <img src="assets/readme/brain-enforcer/habit-page.png" alt="A habit's page: 92% strength, 110 days in a row with a shield, its strength over 13 weeks, and a calendar of those weeks where Fridays are often missed" width="32%" />

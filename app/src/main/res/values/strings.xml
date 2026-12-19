@@ -81,7 +81,7 @@
     <string name="today_earned">earned today</string>
     <string name="today_strength_value">%d%%</string>
     <string name="today_strength">habit strength</string>
-    <string name="today_hint">Tap a habit to tick it, hold it to see how it\'s going. Tap the Brain for its report.</string>
+    <string name="today_hint">Tap a habit to tick it, hold it to see how it\'s going. Tap the boss for every hit, these numbers for the report.</string>
     <string name="today_tick">Tick</string>
     <string name="today_untick">Untick</string>
     <string name="today_state_done">Done today</string>
@@ -96,28 +96,85 @@
         <item quantity="one">%d in a row</item>
         <item quantity="other">%d in a row</item>
     </plurals>
-    <string name="brain_level">Brain · level %1$d · %2$s</string>
-    <string name="brain_xp">%1$s / %2$s XP</string>
     <plurals name="brain_perfect_days">
         <item quantity="one">🔥 %d perfect day</item>
         <item quantity="other">🔥 %d perfect days</item>
     </plurals>
-    <string-array name="brain_titles">
-        <item>Novice</item>
-        <item>Apprentice</item>
-        <item>Steady</item>
-        <item>Disciplined</item>
-        <item>Focused</item>
-        <item>Resolute</item>
-        <item>Unshakable</item>
-        <item>Iron-willed</item>
-        <item>Master</item>
-        <item>Legend</item>
-    </string-array>
     <string name="game_full_row">Full row: %1$s. +%2$d XP</string>
     <string name="game_full_row_untagged">Full row! +%d XP</string>
     <string name="game_perfect_day">Perfect day: every must done. +%d XP</string>
-    <string name="game_level_up">Brain level %1$d: %2$s</string>
+    <plurals name="game_boss_beaten">
+        <item quantity="one">%1$s beaten with %2$d day to spare: %3$+d coins. Pick your next boss.</item>
+        <item quantity="other">%1$s beaten with %2$d days to spare: %3$+d coins. Pick your next boss.</item>
+    </plurals>
+    <plurals name="game_boss_escaped">
+        <item quantity="one">%1$s escaped: %2$+d coin. Pick your next boss.</item>
+        <item quantity="other">%1$s escaped: %2$+d coins. Pick your next boss.</item>
+    </plurals>
+    <string name="game_level_up">Level %1$d: %2$s</string>
+    <string name="game_level_down">Three losses in a row: down to level %1$d, %2$s.</string>
+    <string name="rank_rank_and_file">Rank and file</string>
+    <string name="rank_enforcer">Enforcer</string>
+    <string name="rank_anguis">Anguis</string>
+    <string name="difficulty_minion">Minion</string>
+    <string name="difficulty_champion">Champion</string>
+    <string name="difficulty_titan">Titan</string>
+    <string name="boss_open">Open the fight</string>
+    <string name="boss_close">Back</string>
+    <string name="boss_weak_to">Weak to %s</string>
+    <plurals name="boss_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <string name="boss_health">%1$s / %2$s health</string>
+    <string name="boss_today_damage">Today −%s</string>
+    <string name="boss_between_title">No boss, no free minutes</string>
+    <string name="boss_between_text">Your blocked apps stay closed until you pick the next boss.</string>
+    <string name="boss_pick">Pick a boss</string>
+    <plurals name="boss_result_won">
+        <item quantity="one">%1$s fell with %2$d day to spare: %3$+d coins.</item>
+        <item quantity="other">%1$s fell with %2$d days to spare: %3$+d coins.</item>
+    </plurals>
+    <plurals name="boss_result_lost">
+        <item quantity="one">%1$s escaped: %2$+d coin.</item>
+        <item quantity="other">%1$s escaped: %2$+d coins.</item>
+    </plurals>
+    <string name="boss_level">Level %1$d · %2$s</string>
+    <plurals name="boss_coins">
+        <item quantity="one">%s coin</item>
+        <item quantity="other">%s coins</item>
+    </plurals>
+    <plurals name="boss_losses_to_drop">
+        <item quantity="one">%d more loss drops a level</item>
+        <item quantity="other">%d more losses drop a level</item>
+    </plurals>
+    <string name="boss_picture_change">Give the boss a picture</string>
+    <string name="boss_picture_hint">Tap the portrait to give the boss a picture from your gallery. It stays on your phone.</string>
+    <string name="boss_picture_failed">Couldn\'t read that picture.</string>
+    <string name="boss_day_empty">Nothing yet.</string>
+    <string name="boss_hit_weak_spot">%s, on its weak spot</string>
+    <string name="boss_hit_row">%s row cleared: critical</string>
+    <string name="boss_hit_row_untagged">A row cleared: critical</string>
+    <string name="boss_hit_perfect_day">Perfect day: the ultimate</string>
+    <string name="boss_hit_heal">%s missed: the boss heals</string>
+    <string name="boss_hit_shielded">%s missed: a shield took it</string>
+    <string name="boss_hit_staggered">%s missed: the boss was still reeling</string>
+    <string name="draft_title">Pick your next boss</string>
+    <string name="draft_close">Close</string>
+    <string name="draft_intro">Your blocked apps open as soon as the fight starts. A short fight for a busy week, a long one for a calm one: the boss\'s health grows with the days.</string>
+    <plurals name="draft_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="draft_to_saturday">%s, to Saturday</string>
+    <string name="draft_health">Health</string>
+    <string name="draft_prize">Prize</string>
+    <string name="draft_fight">Fight %s</string>
+    <string name="draft_rematch">Rematch, half as much again</string>
+    <string name="gate_no_boss_text">Your blocked apps stay closed between fights. Pick the next boss to open them, or do a habit for a few minutes.</string>
+    <string name="gate_do_habit">Do a habit instead</string>
+    <string name="dashboard_boss_title">No boss, no free minutes</string>
+    <string name="dashboard_boss_description">Your blocked apps are closed until you pick the next boss. Tap to pick one.</string>
     <string name="today_state_off">Not due today</string>
     <string name="today_state_met">Done enough for this week or month</string>
     <string name="today_state_missed">Missed</string>
@@ -357,7 +414,8 @@
     <string name="widget_health_description">Today\'s musts and bonuses done, the habits that need you, and the Brain\'s level.</string>
     <string name="widget_health_count">%1$d/%2$d</string>
     <string name="widget_health_count_preview" translatable="false">7/16</string>
-    <string name="widget_health_level">🧠 Level %1$d</string>
+    <string name="widget_health_boss">⚔️ %1$s · %2$d%%</string>
+    <string name="widget_health_pick_boss">⚔️ Pick a boss</string>
     <plurals name="widget_health_bonus">
         <item quantity="one">+%d bonus</item>
         <item quantity="other">+%d bonus</item>

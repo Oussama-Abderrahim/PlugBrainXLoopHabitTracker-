@@ -160,17 +160,47 @@ bank, for a must with a time of day ([Missed musts](#missed-musts)).
 - **Streaks** (`Streak`): a flame and a count on the tile from 2 in a row, in days, or in weeks or
   months for a habit counted in them. Days off and skipped days neither count nor break it. Every 7
   in a row earns a **shield** (2 at most), spent on the next miss instead of the streak.
-- **XP and the Brain level** (`BrainGame`): a habit done gives 10 XP plus 10 per minute of its
-  reward, a counter a fifth more. A **full row** (every must due in a row, at least 2) adds 20 XP a
-  habit, a **perfect day** (every must due, at least 2) 200. Level n starts at 500 × (n − 1)² XP,
-  with a new title every 5 levels (Novice, Apprentice, Steady, Disciplined, …). The Brain card on
-  Today shows the level, the XP bar and the perfect days in a row.
-- **The level counts from a start day** (`BrainCountsFrom`), picked once, the first time there's a
-  history: the day that puts the Brain at **level 10** then, and never before 1 January 2026.
-  Counted from Loop's first day, years of history put it at level 37, which said nothing. The Brain
-  report says the day. A tick that fills a row, makes
-  the day perfect or reaches a level says so in a toast, and the journal writes it down
-  (`full_row`, `perfect_day`, `level_up`). The Brain's is the only level: the gate's levels are gone.
+- **XP** (`BrainGame`): a habit done gives 10 XP plus 10 per minute of its reward, a counter a
+  fifth more. A **full row** (every must due in a row, at least 2) adds 20 XP a habit, a **perfect
+  day** (every must due, at least 2) 200. XP is the damage of the boss fights; the Brain level is
+  gone (it said nothing).
+
+### Boss fights
+
+The game is a fight against a boss named after the Trails series' foes (Sky, Crossbell, Cold Steel,
+the arcs played). The engine is in `:habits` (`boss/`), worked out from the check marks like the
+rest, so an untick takes back its hit.
+
+- **No boss, no free minutes.** Between fights every blocked app has 0 minutes and nothing is
+  charged as overdue: the gate offers **Pick a boss**, a habit for a few minutes, or Leave. Picking
+  a boss starts the "session", so a phone left alone doesn't lose the flow.
+- **The draft** (`Draft`, `BossDraftActivity`): three bosses a day (the same all day), at Minion,
+  Champion and Titan, from the rank's tiers, each **weak to a random tag** of the musts. Each fight
+  is 3, 5, 7 or 10 days, or **to Saturday** (the week starts Sunday). A boss beaten you lost to
+  comes back as a **rematch**, paying half as much again.
+- **Health** (`FightGame.healthFor`): the average daily damage of the 28 days before × the days ×
+  80% (Minion), 100% (Champion) or 125% (Titan), to the nearest 50; 1,000 a day before any history,
+  300 at least.
+- **Hits** (`FightGame.state`): a habit done hits for its XP, doubled on the weak spot; a cleared
+  row is a **critical** (its XP × 2); a perfect day the **ultimate** (400), and the next day's
+  misses don't heal (**staggered**). A daily must missed **heals** the boss by its XP once the day
+  is over, unless a streak's shield took the miss.
+- **The end**: the boss falls at 0 health, or **escapes** the morning after its last day.
+  Settled on a tick, when the app opens, and when the draft opens (`BossRepository.settle`).
+- **Coins** (`Coins`): the prize is 20, 30 or 45 a day (Minion, Champion, Titan); a rematch won
+  also pays back the debt that boss left. A boss that escapes leaves a **debt**: the prize × the
+  health it had left. Rows cleared during a fight pay 2 and perfect days 10, won or lost.
+- **Level and rank** (`Ladder`): the level is the bosses beaten (a Titan counts 2), from 0. **Three
+  losses in a row** take a level away. The rank follows the level: Rank and file (0–3), Enforcer
+  (4–9), Anguis (10 and up), and sets the bosses drafted.
+- **On screen**: the boss card on Today (health, days left, today's damage, the level, coins and
+  perfect days in a row) opens the fight page, every day's hits and heals; a tap on the portrait
+  gives the boss a picture from the gallery, kept on the phone only (`BossPictures`, 384 px WebP),
+  never in the repository. The health widget shows the boss's health left, or "Pick a boss". A
+  boss beaten or escaped, and a level won or lost, say so in a toast and go in the journal
+  (`fight_started`, `fight_won`, `fight_lost`, `level_up`, `level_down`).
+- To come: what coins buy (the shop and its passes), the victory buff and the boss's curse, a
+  wager, a monthly raid, the trophy wall and records in place of the Brain report.
 
 ### Today: the first screen
 
@@ -188,7 +218,7 @@ view, modeled on a home screen of habit widgets:
 - **Rows by tag**: each tag is a titled row, in the order of its first habit in the list. Habits
   without a tag are grouped by Loop color. The tag is set in the editor (with the tags in use
   offered as suggestions) and saved as Loop's category, which a Loop import doesn't overwrite.
-- **The Brain card** opens the Brain report.
+- **The boss card** opens the fight page, and **the stats** open the Brain report.
 - **The two cards** of the Limits screen, the blocking status and the time bank, come after the
   habits, so ticking needs no scrolling. When blocking needs the user (paused, a permission, or no
   app chosen) or shows a notice, its card comes first instead.
@@ -232,7 +262,7 @@ Both are worked out from the check marks and the journal each time they open (`h
   out (kept 15 points less than the habit overall, with 2 misses or more; day-by-day habits only);
   and two rows: how many times it was done since its first check mark, and the minutes it earned
   (and lost to misses).
-- **The Brain report** (`BrainReport`, `ui/report`), from the Brain card: a week or a month, back to
+- **The Brain report** (`BrainReport`, `ui/report`), from Today's stats: a week or a month, back to
   the first check mark. Two tiles: the musts kept of the ones due (in weeks or months for a habit
   counted in them, in the period where its week or month ends), and the mean strength with its
   change. Then four rows: perfect days, the minutes earned (and lost to misses), the time in the
@@ -252,7 +282,7 @@ tracker:
   another one. A dot in its corner shows the habit's health, unless it's steady. A missed must shows
   a red ✗, and a tap ticks it late.
 - **Habit health** (2×2): today's musts done of the ones due as a ring ("7/16"), the bonus habits
-  done ("+2 bonus", by the Brain's level), and up to three habits that need you, bonuses too, with
+  done ("+2 bonus", by the boss's health left, or "Pick a boss" between fights), and up to three habits that need you, bonuses too, with
   their health dots (as in Today's Needs you row). A tap
   opens the app.
 - **Time bank** (2×1): today's banked minutes, which open the app, and a "+" that opens Earn time.
@@ -260,7 +290,7 @@ tracker:
 They're plain `RemoteViews` (`widgets/`), with no extra library. They redraw on every change to the
 tracker or the bank while the app runs, and again just after the day starts (an inexact alarm, so the
 first minutes of a day can still show yesterday). The taps go to a receiver other apps can't call.
-A tick that fills a row, makes the day perfect or reaches a level says so in a toast, as in the app.
+A tick that fills a row, makes the day perfect or brings the boss down says so in a toast, as in the app.
 
 ### Reminders
 

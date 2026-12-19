@@ -6,6 +6,8 @@ import app.plugbrain.android.blocking.AppLimit
 import app.plugbrain.android.datastore.DEFAULT_DAILY_LIMIT_MINUTES
 import app.plugbrain.android.datastore.addDistractiveApp
 import app.plugbrain.android.datastore.setAppLimit
+import app.plugbrain.android.datastore.settleFight
+import app.plugbrain.android.datastore.startFight
 import app.plugbrain.android.repository.PermissionsRepository
 import app.plugbrain.android.repository.model.PermissionsState
 import app.plugbrain.android.testing.RecordingAppsUsageStats
@@ -24,6 +26,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.mockito.kotlin.doReturn
@@ -51,6 +54,12 @@ class MainScreenViewModelTest {
 
     private val permissions = MutableStateFlow(allGranted)
     private val usage = RecordingAppsUsageStats()
+
+    // A boss fight on, so the apps keep their limits; between fights they have none.
+    @Before
+    fun fightOn() {
+        runBlocking { rule.dataStore.startFight("walter", end = Clock.System.today() + 3) }
+    }
 
     private val viewModel by lazy {
         rule.cleared(
@@ -105,6 +114,19 @@ class MainScreenViewModelTest {
 
             assertEquals(AppLimit(DEFAULT_DAILY_LIMIT_MINUTES), day.limit)
             assertEquals(15L, day.allowedMinutes)
+        }
+    }
+
+    @Test
+    fun `between boss fights the blocked apps have no minutes, and the next boss is asked for`() {
+        runBlocking {
+            rule.dataStore.addDistractiveApp(youtube.packageName)
+            rule.dataStore.settleFight("")
+
+            val state = refreshAndAwait { it.needsBoss }
+
+            assertEquals(AppLimit(DEFAULT_DAILY_LIMIT_MINUTES), state.appsToday.single().limit)
+            assertEquals(0L, state.appsToday.single().allowedMinutes)
         }
     }
 

@@ -84,10 +84,6 @@ class FightGame(
     return maxOf(HEALTH_STEP, (health + HEALTH_STEP / 2) / HEALTH_STEP * HEALTH_STEP)
   }
 
-  /** The coins rows cleared and perfect days earned from [from] to [today]. */
-  fun coinsFromDays(from: Long, today: Long): Int =
-    (from..today).sumOf { day -> game.day(day).let { it.fullRows.size * Coins.PER_ROW + if (it.isPerfect) Coins.PER_PERFECT_DAY else 0 } }
-
   private fun day(day: Long, today: Long, weakTo: String?, isStaggered: Boolean, shielded: Map<String, Set<Long>>): FightDay {
     val game = game.day(day)
     val hits = buildList {
@@ -171,6 +167,9 @@ data class FightDay(
 ) {
   val damage: Int get() = hits.filterNot { it is Hit.Heal }.sumOf { it.amount }
   val heals: Int get() = hits.filterIsInstance<Hit.Heal>().sumOf { it.amount }
+
+  /** The coins its rows cleared and its perfect day bring. */
+  val coins: Int get() = hits.count { it is Hit.Critical } * Coins.PER_ROW + if (isPerfect) Coins.PER_PERFECT_DAY else 0
 }
 
 /**
@@ -191,9 +190,13 @@ data class FightState(
   /** The days a won fight had left after the boss fell. */
   val daysToSpare: Int get() = defeatedOn?.let { (fight.end - it).toInt() } ?: 0
 
+  /** The coins the fight's rows and perfect days brought so far. */
+  val dayCoins: Int get() = days.sumOf { it.coins }
+
   /**
-   * The fight settled, once it's over: the prize, and any [refund] of the debt this boss left last
-   * time, when won; when lost, the share of the prize the boss still had in health, as a debt.
+   * The fight settled, once it's over, with its [dayCoins]: the prize, and any [refund] of the debt
+   * this boss left last time, when won; when lost, the share of the prize the boss still had in
+   * health, as a debt.
    */
   fun result(refund: Int = 0): FightResult? = when (outcome) {
     FightOutcome.ONGOING -> null
@@ -202,7 +205,7 @@ data class FightState(
       fight.difficulty,
       won = true,
       day = defeatedOn ?: fight.end,
-      coins = fight.prize + refund,
+      coins = fight.prize + refund + dayCoins,
       daysToSpare = daysToSpare,
       isRematch = fight.isRematch,
     )
@@ -211,7 +214,7 @@ data class FightState(
       fight.difficulty,
       won = false,
       day = fight.end,
-      coins = -Coins.debt(fight.prize, healthLeft, fight.health),
+      coins = dayCoins - Coins.debt(fight.prize, healthLeft, fight.health),
       isRematch = fight.isRematch,
     )
   }

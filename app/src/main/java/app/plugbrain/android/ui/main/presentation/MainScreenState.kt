@@ -22,6 +22,8 @@ data class MainScreenState(
   val nextDayStart: LocalTime? = null,
   /** Everything the app was allowed, for the About sheet's checks. */
   val permissions: PermissionsState = PermissionsState(),
+  /** No boss fight on: the blocked apps are closed until the next boss is picked. */
+  val needsBoss: Boolean = false,
 )
 
 /**

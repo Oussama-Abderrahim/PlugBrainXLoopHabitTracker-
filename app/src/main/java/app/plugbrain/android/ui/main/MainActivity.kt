@@ -14,8 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -23,11 +25,16 @@ import androidx.lifecycle.repeatOnLifecycle
 import app.plugbrain.android.BuildConfig
 import app.plugbrain.android.R
 import app.plugbrain.android.reminders.logReminderOpened
+import app.plugbrain.android.repository.BossRepository
+import app.plugbrain.android.repository.BossStatus
 import app.plugbrain.android.repository.model.PermissionsState
 import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.ui.about.AboutSheet
 import app.plugbrain.android.ui.about.openSettingsFor
 import app.plugbrain.android.ui.applimits.AppLimitSheet
+import app.plugbrain.android.ui.boss.BossActivity
+import app.plugbrain.android.ui.boss.BossPictures
+import app.plugbrain.android.ui.boss.draft.BossDraftActivity
 import app.plugbrain.android.ui.challenges.ChallengeActivity
 import app.plugbrain.android.ui.data.DataSheet
 import app.plugbrain.android.ui.data.DataState
@@ -75,6 +82,15 @@ class MainActivity : ComponentActivity() {
   private val journal: Journal by inject()
   private val watch: BlockingWatch by inject()
   private val overdueCharges: OverdueCharges by inject()
+  private val bosses: BossRepository by inject()
+  private val pictures: BossPictures by inject()
+
+  // The picture of the boss fought, if the player gave it one.
+  private val bossPicture: @Composable () -> ImageBitmap? = {
+    val bossId = (habitsViewModel.boss.collectAsState().value as? BossStatus.Fighting)?.state?.fight?.bossId
+    val version by pictures.changes.collectAsState()
+    produceState<ImageBitmap?>(null, bossId, version) { value = bossId?.let { pictures.load(it) } }.value
+  }
 
   // Set once we know onboarding is done; until then nothing is shown or refreshed.
   private var isReady = false
@@ -87,6 +103,10 @@ class MainActivity : ComponentActivity() {
       remindersViewModel.refresh()
       habitsViewModel.settleMisses()
       lifecycleScope.launch { watch.look() }
+      // A fight over since the app was last open ends now, and says how it went.
+      lifecycleScope.launch {
+        bosses.settle().forEach { Toast.makeText(this@MainActivity, gameMessage(resources, it), Toast.LENGTH_LONG).show() }
+      }
       // Use the gate missed while blocking was held back is charged now, the same day.
       lifecycleScope.launch { overdueCharges.settle() }
     }
@@ -122,7 +142,7 @@ class MainActivity : ComponentActivity() {
     }
     mainScreenViewModel.refresh()
     dataViewModel.refresh()
-    // What a tick won, as a toast: a full row, a perfect day, a new level.
+    // What a tick won, as a toast: a full row, a perfect day, a boss beaten, a new level.
     lifecycleScope.launch {
       repeatOnLifecycle(Lifecycle.State.STARTED) {
         habitsViewModel.won.collect { Toast.makeText(this@MainActivity, gameMessage(resources, it), Toast.LENGTH_SHORT).show() }
@@ -170,7 +190,11 @@ class MainActivity : ComponentActivity() {
       habits = habits,
       onToggle = habitsViewModel::flipToday,
       onOpen = { habitId -> startActivity(HabitPageActivity.intent(this, habitId)) },
-      onBrainClick = { startActivity(BrainReportActivity.intent(this)) },
+      boss = habitsViewModel.boss.collectAsState().value,
+      bossPicture = bossPicture(),
+      onBossClick = { startActivity(BossActivity.intent(this)) },
+      onPickBoss = { startActivity(BossDraftActivity.intent(this)) },
+      onReportClick = { startActivity(BrainReportActivity.intent(this)) },
       // The gate's screen without an app: habits done there only fill the time bank.
       onEarnTimeClick = { navigateTo(ChallengeActivity::class.java) },
       onAppsClick = { navigateTo(AppsSelectionActivity::class.java) },
@@ -238,6 +262,7 @@ class MainActivity : ComponentActivity() {
       onDataClick = { isShowingData = true },
       remindersSummary = remindersSummaryText(reminders),
       onRemindersClick = { isShowingReminders = true },
+      onPickBoss = { startActivity(BossDraftActivity.intent(this)) },
     )
 
     RemindersHost(remindersViewModel, isShowing = isShowingReminders, onDismiss = { isShowingReminders = false })

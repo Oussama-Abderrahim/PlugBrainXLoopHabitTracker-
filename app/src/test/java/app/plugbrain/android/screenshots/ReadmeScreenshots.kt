@@ -54,6 +54,8 @@ import app.plugbrain.android.habits.game.HabitHealth
 import app.plugbrain.android.habits.stats.ReportSpan
 import app.plugbrain.android.repository.model.PermissionsState
 import app.plugbrain.android.ui.about.AboutSheet
+import app.plugbrain.android.ui.boss.BossScreen
+import app.plugbrain.android.ui.boss.draft.BossDraftScreen
 import app.plugbrain.android.ui.challenges.compose.HabitChallengeScreen
 import app.plugbrain.android.ui.challenges.compose.UnlockSheet
 import app.plugbrain.android.ui.challenges.compose.bankedMessage
@@ -77,6 +79,7 @@ import app.plugbrain.android.ui.today.presentation.TodayHabits
 import app.plugbrain.android.widgets.HabitWidgetState
 import app.plugbrain.android.widgets.HealthWidgetState
 import app.plugbrain.android.widgets.NeedsYou
+import app.plugbrain.android.widgets.WidgetBoss
 import app.plugbrain.android.widgets.habitWidgetViews
 import app.plugbrain.android.widgets.healthWidgetViews
 import app.plugbrain.android.widgets.timeBankWidgetViews
@@ -126,7 +129,8 @@ class ReadmeScreenshots {
                     habits = todayHabits,
                     onToggle = {},
                     onOpen = {},
-                    onBrainClick = {},
+                    onReportClick = {},
+                    boss = BossSamples.fighting,
                     onEarnTimeClick = {},
                     onAppsClick = {},
                     onTurnBackOn = {},
@@ -300,6 +304,22 @@ class ReadmeScreenshots {
         }
 
     @Test
+    fun bossFight() =
+        paparazzi.snapshot {
+            framed("Boss fights", "Every habit is a hit") {
+                BossScreen(page = BossSamples.page, picture = null, onPickPicture = {}, onPickBoss = {}, onClose = {})
+            }
+        }
+
+    @Test
+    fun bossDraft() =
+        paparazzi.snapshot {
+            framed("Pick your fight", "Short or long, easy or hard", dark = true) {
+                BossDraftScreen(state = BossSamples.draft, pictures = emptyMap(), onDays = { _, _ -> }, onPick = {}, onClose = {})
+            }
+        }
+
+    @Test
     fun brainReport() =
         paparazzi.snapshot {
             framed("Brain report", "Your week, in numbers", dark = true) {
@@ -351,7 +371,7 @@ class ReadmeScreenshots {
                         NeedsYou("💪 Push-ups", HabitHealth.SLIPPING),
                         NeedsYou("🦵 Squats", HabitHealth.STEADY),
                     ),
-                level = 12,
+                boss = WidgetBoss("Walter", 70),
             )
         row.addView(
             healthWidgetViews(context, health).apply(context, row),

@@ -10,6 +10,7 @@ import app.plugbrain.android.habits.game.HabitHealth
 import app.plugbrain.android.widgets.HabitWidgetState
 import app.plugbrain.android.widgets.HealthWidgetState
 import app.plugbrain.android.widgets.NeedsYou
+import app.plugbrain.android.widgets.WidgetBoss
 import app.plugbrain.android.widgets.habitWidgetViews
 import app.plugbrain.android.widgets.healthWidgetViews
 import app.plugbrain.android.widgets.timeBankWidgetViews
@@ -50,10 +51,10 @@ class HomeWidgetsScreenshotTest {
                     NeedsYou("Walk 30 minutes, outside if it isn't raining", HabitHealth.SLIPPING),
                     NeedsYou("Call family", HabitHealth.STEADY),
                 ),
-            level = 12,
+            boss = WidgetBoss("Walter", 70),
             bonusDone = 2,
         )
-    private val allDone = HealthWidgetState(done = 16, due = 16, needsYou = emptyList(), level = 12)
+    private val allDone = HealthWidgetState(done = 16, due = 16, needsYou = emptyList(), needsBoss = true)
 
     @Test
     fun homeWidgetsTest() {

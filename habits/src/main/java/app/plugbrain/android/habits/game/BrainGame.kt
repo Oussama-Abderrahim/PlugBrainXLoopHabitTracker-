@@ -6,7 +6,6 @@ import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.loop.LoopHabit
 import app.plugbrain.android.habits.tracker.Tracker
 import java.time.DayOfWeek
-import kotlin.math.sqrt
 
 /**
  * The game on top of the habits, worked out from the check marks alone, so an untick takes back
@@ -18,8 +17,8 @@ import kotlin.math.sqrt
  *   [MIN_ROW] of them, are done: [FULL_ROW_XP_PER_HABIT] for each.
  * - **Perfect day**: every must due that day, at least [MIN_PERFECT], is done: [PERFECT_DAY_XP].
  *
- * Bonus habits earn XP when done, and are left out of rows and perfect days. The Brain counts from a
- * day ([countFrom]), so a long history from Loop doesn't start it at a level that means nothing.
+ * Bonus habits earn XP when done, and are left out of rows and perfect days. XP is what habits hit
+ * bosses for ([app.plugbrain.android.habits.boss.FightGame]).
  */
 class BrainGame(
   tracker: Tracker,
@@ -84,52 +83,19 @@ class BrainGame(
       return if (setup?.task is HabitTask.Counter) xp + xp * COUNTER_BONUS_PERCENT / PERCENT else xp
     }
 
-    /**
-     * What changing [day] from [before] to [after] won: rows filled, a perfect day, a new level for a
-     * Brain counting [from] that day.
-     */
+    /** What changing [day] from [before] to [after] won: rows filled and a perfect day. */
     fun events(
       before: Tracker,
       after: Tracker,
       day: Long,
-      today: Long,
       firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
-      from: Long? = null,
     ): List<GameEvent> {
-      val was = BrainGame(before, firstDayOfWeek)
-      val now = BrainGame(after, firstDayOfWeek)
-      val dayBefore = was.day(day)
-      val dayAfter = now.day(day)
-      val level = BrainLevel.of(now.brain(today, from).xp).level
+      val dayBefore = BrainGame(before, firstDayOfWeek).day(day)
+      val dayAfter = BrainGame(after, firstDayOfWeek).day(day)
       return buildList {
         addAll(dayAfter.fullRows.filterNot { row -> dayBefore.fullRows.any { it.key == row.key } })
         if (dayAfter.isPerfect && !dayBefore.isPerfect) add(GameEvent.PerfectDay)
-        if (level > BrainLevel.of(was.brain(today, from).xp).level) add(GameEvent.LevelUp(level))
       }
-    }
-
-    /**
-     * The day for the Brain to count from so that it's at [level] on [today]: the latest day whose
-     * XP up to today reaches the level, but not before [earliest], from where it's whatever the
-     * history gives.
-     */
-    fun countFrom(
-      tracker: Tracker,
-      today: Long,
-      level: Int,
-      earliest: Long,
-      firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
-    ): Long {
-      val game = BrainGame(tracker, firstDayOfWeek)
-      val needed = BrainLevel(level, 0).levelStartXp
-      var xp = 0L
-      var day = today
-      while (day > earliest) {
-        xp += game.day(day).xp
-        if (xp >= needed) return day
-        day--
-      }
-      return earliest
     }
   }
 }
@@ -143,11 +109,21 @@ data class GameDay(
   val xp: Int get() = tickXp + fullRows.sumOf { it.xp } + if (isPerfect) BrainGame.PERFECT_DAY_XP else 0
 }
 
-/** Something won by a tick, to celebrate. */
+/** Something won or lost, to tell. */
 sealed interface GameEvent {
   data object PerfectDay : GameEvent
 
+  /** The boss [bossId] fell with [daysToSpare] left, for [coins]. */
+  data class BossBeaten(val bossId: String, val coins: Int, val daysToSpare: Int) : GameEvent
+
+  /** The boss [bossId] escaped; the fight brought [coins], below zero for a debt. */
+  data class BossEscaped(val bossId: String, val coins: Int) : GameEvent
+
+  /** The player climbed to [level]. */
   data class LevelUp(val level: Int) : GameEvent
+
+  /** Three losses in a row took the player down to [level]. */
+  data class LevelDown(val level: Int) : GameEvent
 }
 
 /** A row whose musts were all done: its [tag], or null for a row of one color, and its [habits]. */
@@ -163,37 +139,4 @@ data class FullRow(
 data class Brain(
   val xp: Long,
   val perfectDays: Int,
-) {
-  val level: BrainLevel get() = BrainLevel.of(xp)
-}
-
-/**
- * The Brain's level for its [xp]: level n starts at [XP_SCALE] × (n - 1)² XP, so each level takes a
- * little longer than the last. A new title every [LEVELS_PER_TITLE] levels.
- */
-data class BrainLevel(
-  val level: Int,
-  val xp: Long,
-) {
-  val levelStartXp: Long get() = XP_SCALE * (level - 1) * (level - 1)
-  val nextLevelXp: Long get() = XP_SCALE * level * level
-
-  /** How far into this level, from 0 to 1. */
-  val progress: Float get() = (xp - levelStartXp).toFloat() / (nextLevelXp - levelStartXp)
-
-  /** The title's place in the list of titles, from 0 at the first level. */
-  val titleIndex: Int get() = level / LEVELS_PER_TITLE
-
-  companion object {
-    const val XP_SCALE = 500L
-    const val LEVELS_PER_TITLE = 5
-
-    fun of(xp: Long): BrainLevel {
-      var level = sqrt(xp.coerceAtLeast(0).toDouble() / XP_SCALE).toInt() + 1
-      // Square roots of doubles can land a hair either side of a whole level.
-      while (XP_SCALE * level * level <= xp) level++
-      while (level > 1 && XP_SCALE * (level - 1) * (level - 1) > xp) level--
-      return BrainLevel(level, xp)
-    }
-  }
-}
+)

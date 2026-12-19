@@ -8,12 +8,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
+import app.plugbrain.android.ui.boss.draft.BossDraftActivity
 import app.plugbrain.android.ui.challenges.compose.HabitChallengeScreen
+import app.plugbrain.android.ui.challenges.compose.NoBossScreen
 import app.plugbrain.android.ui.challenges.compose.NoHabitScreen
 import app.plugbrain.android.ui.challenges.presentation.GateViewModel
 import app.plugbrain.android.ui.theme.PlugBrainTheme
@@ -25,6 +31,12 @@ import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class ChallengeActivity : ComponentActivity() {
   private val challengeViewModel: GateViewModel by viewModel()
+
+  // A boss picked from the gate opens the blocked apps: the gate goes, and comes back only if the
+  // app is still past its limit.
+  private val draft = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+    if (result.resultCode == RESULT_OK) finishAndRemoveTask()
+  }
 
   override fun onResume() {
     super.onResume()
@@ -61,11 +73,7 @@ class ChallengeActivity : ComponentActivity() {
     challengeViewModel.start(gatedApp)
     if (gatedApp != null) tellOverdueCharged(gatedApp)
     handleBackButton()
-    // resizeableActivity="false" doesn't stop this on tablets, foldables or Samsung's
-    // "multi window for all apps", so close and let MathLockService reopen it full screen.
-    addOnMultiWindowModeChangedListener { info ->
-      if (info.isInMultiWindowMode) leaveSplitScreen()
-    }
+    stayFullScreen()
     // Earning time ahead just closes; a gate leaves to the home screen, away from the blocked app.
     val exit: () -> Unit = if (challengeViewModel.isEarning) ::finishAndRemoveTask else ({ challengeViewModel.leave(exitToHomeScreen) })
 
@@ -80,12 +88,21 @@ class ChallengeActivity : ComponentActivity() {
         val canSwitch by challengeViewModel.canSwitch.collectAsState()
         val habitProgress by challengeViewModel.habitProgress.collectAsState()
         val paidBack = challengeViewModel.banked.collectAsState().value?.paidBack ?: 0
+        val needsBoss by challengeViewModel.needsBoss.collectAsState()
+        // Between fights the gate asks for a boss first; a habit is still there for a few minutes.
+        var skipBoss by rememberSaveable { mutableStateOf(false) }
         val onUseBankedTime: (Int) -> Unit = { minutes ->
           challengeViewModel.useBankedTime(minutes, onUnblocked = ::finishAndRemoveTask)
         }
         val current = challenge
         val progress = habitProgress
         when {
+          needsBoss && !challengeViewModel.isEarning && !skipBoss -> NoBossScreen(
+            modifier = Modifier.fillMaxSize(),
+            onPickBoss = { draft.launch(BossDraftActivity.intent(this)) },
+            onDoHabit = { skipBoss = true },
+            onLeave = exit,
+          )
           current != null && progress != null -> HabitChallengeScreen(
             modifier = Modifier.fillMaxSize(),
             challenge = current,
@@ -131,6 +148,14 @@ class ChallengeActivity : ComponentActivity() {
       challengeViewModel.overdueCharged.collect { minutes ->
         Toast.makeText(this@ChallengeActivity, overdueChargedText(packageName, minutes), Toast.LENGTH_LONG).show()
       }
+    }
+  }
+
+  // resizeableActivity="false" doesn't stop split screen on tablets, foldables or Samsung's
+  // "multi window for all apps", so close and let MathLockService reopen it full screen.
+  private fun stayFullScreen() {
+    addOnMultiWindowModeChangedListener { info ->
+      if (info.isInMultiWindowMode) leaveSplitScreen()
     }
   }
 

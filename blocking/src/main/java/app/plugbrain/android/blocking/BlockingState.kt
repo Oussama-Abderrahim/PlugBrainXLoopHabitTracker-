@@ -11,6 +11,8 @@ data class BlockingState(
   val dayStart: Long = 0,
   /** When to give a heads-up before the gate and along the day's use. */
   val warnings: UsageWarnings = UsageWarnings(),
+  /** Whether a boss fight is on: between fights the [limits] are all 0, and nothing is overdue. */
+  val isFightOn: Boolean = true,
 ) {
   val distractiveApps: Set<String> get() = limits.keys
 }

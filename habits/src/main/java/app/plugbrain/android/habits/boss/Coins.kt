@@ -1,9 +1,9 @@
 package app.plugbrain.android.habits.boss
 
 /**
- * Coins, spent in the shop: bosses beaten pay their prize, rows cleared [PER_ROW] and perfect days
- * [PER_PERFECT_DAY]. A boss that escapes leaves a debt, the share of its prize it still had in
- * health; beating it in a rematch pays that back. Coins can go below zero.
+ * Coins, spent in the shop: bosses beaten pay their prize, and during a fight rows cleared pay
+ * [PER_ROW] and perfect days [PER_PERFECT_DAY]. A boss that escapes leaves a debt, the share of its
+ * prize it still had in health; beating it in a rematch pays that back. Coins can go below zero.
  */
 object Coins {
   const val PER_ROW = 2

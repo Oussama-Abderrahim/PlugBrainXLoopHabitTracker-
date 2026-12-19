@@ -2,7 +2,6 @@ package app.plugbrain.android.repository
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import app.plugbrain.android.datastore.getBrainCountsFrom
 import app.plugbrain.android.datastore.setHabitProgress
 import app.plugbrain.android.habits.game.BrainGame
 import app.plugbrain.android.habits.game.FullRow
@@ -17,7 +16,6 @@ import app.plugbrain.android.util.firstDayOfWeek
 import app.plugbrain.android.util.today
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /**
@@ -26,7 +24,7 @@ import kotlinx.coroutines.withContext
  * one finished at the gate does. One missed at the end of its time of day ([MissedHabits]) and
  * ticked later counts as done in time, only ticked late: its miss is given back too. Unticking it, after a tick by mistake, takes all that reward back (the bank owes it if
  * it was spent), and its count at the gate starts over. What a change wins in the game
- * ([BrainGame]) is written down too.
+ * ([BrainGame]) is written down too, and the tick that brings a boss down settles the fight.
  */
 class HabitTicks(
   private val tracker: TrackerRepository,
@@ -37,10 +35,11 @@ class HabitTicks(
   private val journal: Journal = Journal.None,
   private val compute: CoroutineDispatcher = Dispatchers.Default,
   private val misses: MissedHabits? = null,
+  private val boss: BossRepository? = null,
 ) {
   /**
    * A tap on [habitId]'s [day] in the Habits tab, as in Loop: unknown, then done, skipped, not done.
-   * @return what the tick won in the game: a full row, a perfect day, a new level.
+   * @return what the tick won in the game: a full row, a perfect day, a boss beaten, a new level.
    */
   suspend fun toggle(habitId: String, day: Long, source: String): List<GameEvent> = change(habitId, day, source) { it.toggled(habitId, day) }
 
@@ -80,16 +79,16 @@ class HabitTicks(
     journal.log(event, habit = habitId, value = minutes.toLong(), source = source, detail = detail, day = day)
     // A day of a time of day already over is missed, or given back, as it changes.
     misses?.settle()
-    val from = dataStore.getBrainCountsFrom().first()
-    val won = withContext(compute) { BrainGame.events(before, after, day, clock.today(), firstDayOfWeek(), from) }
+    val won = withContext(compute) { BrainGame.events(before, after, day, firstDayOfWeek()) }
     won.forEach { logGame(it, day) }
-    return won
+    // The tick that brings the boss down ends the fight there and then.
+    return won + boss?.settle().orEmpty()
   }
 
   private suspend fun logGame(event: GameEvent, day: Long) = when (event) {
     is FullRow -> journal.log(JournalEvent.FULL_ROW, value = event.xp.toLong(), detail = event.tag.orEmpty(), day = day)
     GameEvent.PerfectDay -> journal.log(JournalEvent.PERFECT_DAY, value = BrainGame.PERFECT_DAY_XP.toLong(), day = day)
-    is GameEvent.LevelUp -> journal.log(JournalEvent.LEVEL_UP, value = event.level.toLong(), day = day)
+    else -> Unit
   }
 
   // Only today's ticks move the time bank. @return the minutes moved.
