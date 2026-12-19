@@ -7,7 +7,10 @@ package app.plugbrain.android.habits.boss
 object FightCodec {
   private const val SEPARATOR = ';'
   private const val FIGHT_FIELDS = 8
-  private const val RESULT_FIELDS = 8
+
+  // Results from before weak spot hits were counted have one field fewer.
+  private const val RESULT_FIELDS = 9
+  private const val OLD_RESULT_FIELDS = 8
 
   fun encode(fight: Fight): String = listOf(
     fight.bossId,
@@ -47,12 +50,13 @@ object FightCodec {
       result.daysToSpare,
       flag(result.isRaid),
       flag(result.isRematch),
+      result.weakHits,
     ).joinToString(SEPARATOR.toString())
   }
 
   @Suppress("MagicNumber") // The fields, in order.
   fun decodeResults(text: String?): List<FightResult> = text.orEmpty().lines().mapNotNull { line ->
-    val fields = line.split(SEPARATOR).takeIf { it.size == RESULT_FIELDS } ?: return@mapNotNull null
+    val fields = line.split(SEPARATOR).takeIf { it.size == RESULT_FIELDS || it.size == OLD_RESULT_FIELDS } ?: return@mapNotNull null
     runCatching {
       FightResult(
         bossId = fields[0],
@@ -63,6 +67,7 @@ object FightCodec {
         daysToSpare = fields[5].toInt(),
         isRaid = fields[6] == "1",
         isRematch = fields[7] == "1",
+        weakHits = fields.getOrNull(8)?.toInt() ?: 0,
       )
     }.getOrNull()
   }

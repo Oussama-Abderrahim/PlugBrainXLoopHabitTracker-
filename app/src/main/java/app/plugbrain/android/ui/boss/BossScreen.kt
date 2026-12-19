@@ -57,6 +57,7 @@ fun BossScreen(
   onClose: () -> Unit,
   modifier: Modifier = Modifier,
   onShop: () -> Unit = {},
+  onTrophies: () -> Unit = {},
 ) {
   val fighting = page?.status as? BossStatus.Fighting
   Scaffold(
@@ -89,9 +90,10 @@ fun BossScreen(
           is BossStatus.Fighting -> {
             item(key = "head") { Head(status.state, picture, onPickPicture) }
             item(key = "ladder") {
-              Column {
+              Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                status.raid?.let { RaidRow(it) }
                 LadderLine(status.ladder, status.coins)
-                StakesRow(status, onShop)
+                StakesRow(status, onShop, onTrophies)
               }
             }
             items(status.state.days.reversed(), key = { it.day }) { day -> Day(day, page.names) }
@@ -103,8 +105,9 @@ fun BossScreen(
                 style = MaterialTheme.typography.bodyLarge,
               )
               PlugButtonPrimary(text = stringResource(R.string.boss_pick), onClick = onPickBoss, modifier = Modifier.fillMaxWidth())
+              status.raid?.let { RaidRow(it) }
               LadderLine(status.ladder, status.coins)
-              StakesRow(status, onShop)
+              StakesRow(status, onShop, onTrophies)
             }
           }
         }

@@ -4,14 +4,18 @@ import app.plugbrain.android.datastore.addPurchase
 import app.plugbrain.android.datastore.getClosedApp
 import app.plugbrain.android.datastore.getFightEnd
 import app.plugbrain.android.datastore.getFightResults
+import app.plugbrain.android.datastore.getGameStart
+import app.plugbrain.android.datastore.getRaid
 import app.plugbrain.android.datastore.getWager
 import app.plugbrain.android.datastore.settleFight
 import app.plugbrain.android.datastore.startFight
+import app.plugbrain.android.datastore.startRaid
 import app.plugbrain.android.habits.boss.Difficulty
 import app.plugbrain.android.habits.boss.Fight
 import app.plugbrain.android.habits.boss.FightCodec
 import app.plugbrain.android.habits.boss.FightResult
 import app.plugbrain.android.habits.boss.Purchase
+import app.plugbrain.android.habits.boss.Raids
 import app.plugbrain.android.habits.boss.Rank
 import app.plugbrain.android.habits.boss.ShopCodec
 import app.plugbrain.android.habits.boss.Tier
@@ -64,6 +68,9 @@ class BossRepositoryTest {
 
     private suspend fun fight(fight: Fight) = rule.dataStore.startFight(FightCodec.encode(fight), fight.end)
 
+    // What settling did to the fight, without the month's raid it starts.
+    private suspend fun fightEvents(): List<GameEvent> = repository.settle().filterNot { it is GameEvent.RaidStarted }
+
     private suspend fun results(): List<FightResult> = FightCodec.decodeResults(rule.dataStore.getFightResults().first())
 
     @Test
@@ -102,7 +109,7 @@ class BossRepositoryTest {
             fight(Fight("walter", Difficulty.CHAMPION, today, 7, health = 500, prize = 210))
             tracker.update { it.done(today) }
 
-            val events = repository.settle()
+            val events = fightEvents()
 
             // 210 for the boss, 2 for the prayers' row and 10 for the perfect day.
             assertEquals(listOf(GameEvent.BossBeaten("walter", 222, daysToSpare = 6), GameEvent.LevelUp(1)), events)
@@ -132,13 +139,13 @@ class BossRepositoryTest {
 
             // Seen as over before it's settled, with the result it will settle to.
             val pending = (repository.status.first() as BossStatus.Between).result!!
-            val events = repository.settle()
+            val events = fightEvents()
 
             // Most of its health left: most of the 90 owed.
             assertTrue(pending.coins in -89..-60)
             assertEquals(listOf(GameEvent.BossEscaped("luciola", pending.coins)), events)
             assertEquals(pending, results().single())
-            assertEquals(emptyList<GameEvent>(), repository.settle())
+            assertEquals(emptyList<GameEvent>(), fightEvents())
         }
     }
 
@@ -147,7 +154,7 @@ class BossRepositoryTest {
         runBlocking {
             fight(Fight("walter", Difficulty.CHAMPION, today, 7, health = 50_000, prize = 210))
 
-            assertEquals(emptyList<GameEvent>(), repository.settle())
+            assertEquals(emptyList<GameEvent>(), fightEvents())
             assertEquals(today + 6, rule.dataStore.getFightEnd().first())
         }
     }
@@ -180,7 +187,7 @@ class BossRepositoryTest {
             rule.dataStore.settleFight(FightCodec.encode(history))
             fight(Fight("scarlet", Difficulty.MINION, today - 3, 3, health = 50_000, prize = 60))
 
-            val events = repository.settle()
+            val events = fightEvents()
 
             assertEquals(GameEvent.LevelDown(0), events.last())
             assertEquals(Rank.RANK_AND_FILE, repository.status.first().ladder.rank)
@@ -240,6 +247,75 @@ class BossRepositoryTest {
             rule.dataStore.addPurchase(ShopCodec.encodePurchases(listOf(Purchase(today, 80, name = "Coffee out"))))
 
             assertEquals(20, repository.status.first().coins)
+        }
+    }
+
+    @Test
+    fun the_months_raid_starts_once_the_game_has_begun_and_only_once() {
+        runBlocking {
+            assertEquals(emptyList<GameEvent>(), repository.settle())
+            assertNull(rule.dataStore.getRaid().first())
+
+            fight(Fight("walter", Difficulty.CHAMPION, today, 7, health = 50_000, prize = 210))
+            val events = repository.settle()
+
+            val raid = FightCodec.decodeFight(rule.dataStore.getRaid().first())!!
+            assertEquals(listOf(GameEvent.RaidStarted(raid.bossId)), events)
+            // The first raid starts today, for the days left in the month.
+            assertEquals(today, raid.start)
+            assertEquals(Raids.monthOf(today).atEndOfMonth().toEpochDay(), raid.end)
+            assertEquals(raid.bossId, repository.status.first().raid?.fight?.bossId)
+            assertEquals(emptyList<GameEvent>(), repository.settle())
+        }
+    }
+
+    @Test
+    fun a_raid_won_pays_its_prize_and_two_levels_and_no_other_comes_that_month() {
+        runBlocking {
+            fight(Fight("walter", Difficulty.CHAMPION, today, 7, health = 50_000, prize = 210))
+            rule.dataStore.startRaid(FightCodec.encode(Fight("vita", Difficulty.TITAN, today, 5, health = 500, prize = Raids.PRIZE)))
+            tracker.update { it.done(today) }
+
+            val events = repository.settle()
+
+            assertEquals(listOf(GameEvent.RaidWon("vita", 300), GameEvent.LevelUp(2)), events)
+            assertEquals(listOf(true), results().map { it.isRaid })
+            assertNull(rule.dataStore.getRaid().first())
+            val status = repository.status.first()
+            assertEquals(2, status.ladder.level)
+            // 300 for the raid, 12 for the fight's row and perfect day so far.
+            assertEquals(312, status.coins)
+            assertTrue(JournalEvent.RAID_WON.code in journal.events)
+        }
+    }
+
+    @Test
+    fun a_raid_lost_costs_nothing() {
+        runBlocking {
+            rule.dataStore.settleFight(
+                FightCodec.encode(listOf(FightResult("josette", Difficulty.MINION, won = true, day = today - 5, coins = 100))),
+            )
+            rule.dataStore.startRaid(
+                FightCodec.encode(Fight("vita", Difficulty.TITAN, today - 3, 3, health = 1_000_000, prize = Raids.PRIZE)),
+            )
+
+            val events = repository.settle()
+
+            assertEquals(listOf(GameEvent.RaidLost("vita")), events)
+            val status = repository.status.first()
+            assertEquals(1, status.ladder.level)
+            assertEquals(100, status.coins)
+        }
+    }
+
+    @Test
+    fun the_game_starts_with_the_first_fight_picked() {
+        runBlocking {
+            assertNull(repository.gameStart.first())
+
+            repository.pick(repository.offers().first(), days = 5)
+
+            assertEquals(today, rule.dataStore.getGameStart().first())
         }
     }
 }

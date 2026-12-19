@@ -133,7 +133,8 @@ getting a bit heavy now".
 Asked after some weeks of use: "the levels are having no impact. Very arbitrary … the boss health (e.g a boss
 per week, or a target you choose the boss each week or you may challenge a big one. Maybe a reward
 system (cheat meal...)". The picks came from a list of options; the rules were then agreed in four
-stages. Stages 1 to 3, the engine, the fight on screen, and the stakes and the shop, are in.
+stages, all four in: the engine, the fight on screen, the stakes and the shop, and the raid,
+trophies and records.
 
 | Decision | Why |
 | --- | --- |
@@ -152,12 +153,17 @@ stages. Stages 1 to 3, the engine, the fight on screen, and the stakes and the s
 | The first menu: coffee out 80, sweet treat 120, movie night 250, gaming evening 300, cheat meal 400, new book 500, day trip 1,200, new game 1,500; **editable** | Suggested in the rules page, "all of it editable" |
 | A free night's minutes **don't count** against the limit afterwards, and aren't charged as overdue | Otherwise the gate would come back at 23:00 owing the whole night |
 | A double bank day doubles **rewards only**; a miss still costs its own | "Habit rewards count twice tomorrow" |
-| To come: the monthly raid, the trophy wall and records (stage 4) | Agreed in the rules page |
+| **A monthly raid**, from the top tier open, all month alongside the fights; 300 coins and two levels when won, nothing when lost | "A monthly raid" |
+| The first raid starts the day it's made, with **the days left** in the month | Started mid-month, a whole month's health couldn't be beaten |
+| **A trophy wall** of every boss and raid beaten | "Trophy wall" |
+| **Records in place of the Brain report**: twelve badges with bronze, silver and gold, then the week or month, **ahead or behind** the one before | "the statistics screen would become a game achievements but still reflects the same idea (streaks, falling short or doing better)" |
+| Records count **from the game's first fight** | Years of Loop history would hand out gold at once, as the Brain level did |
+| No loot chest | A maybe; left for later |
 
 ## Screens
 
 - **Today is the first tab**: the boss card (a tap opens the fight page), stats (done, earned,
-  strength; a tap opens the Brain report), the habits that need you, habits as tiles in rows by tag (tap ticks, hold opens the
+  strength; a tap opens the records), the habits that need you, habits as tiles in rows by tag (tap ticks, hold opens the
   habit's page, with Edit on it), then the status and time bank cards. The status card jumps to the top when
   blocking needs attention. Five tiles a row, three with a large font.
 - **Habits** tab: the Loop-style history list (last 4 days) with New habit and Import; a tap on a

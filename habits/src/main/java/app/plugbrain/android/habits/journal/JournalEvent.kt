@@ -33,6 +33,10 @@ enum class JournalEvent(val code: String, val meaning: String) {
   FIGHT_WON("fight_won", "A boss beaten. value: the coins it brought. detail: the boss."),
   FIGHT_LOST("fight_lost", "A boss escaped. value: the coins the fight brought, below zero for a debt. detail: the boss."),
 
+  RAID_STARTED("raid_started", "The month's raid began. value: its health. detail: the boss."),
+  RAID_WON("raid_won", "The month's raid boss beaten. value: the coins it brought. detail: the boss."),
+  RAID_LOST("raid_lost", "The month ended with the raid boss standing. detail: the boss."),
+
   // The shop
   BOUGHT("bought", "Something bought in the shop. value: its price in coins. detail: the pass, or the treat's name. habit or app: what a pass is for."),
   MENU_CHANGED("menu_changed", "The shop's treats were changed. value: how many there are now."),

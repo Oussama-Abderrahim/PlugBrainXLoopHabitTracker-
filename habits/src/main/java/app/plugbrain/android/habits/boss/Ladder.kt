@@ -22,6 +22,9 @@ enum class Rank(
     Difficulty.TITAN -> titan
   }
 
+  /** The top tier open at this rank: the raid's. */
+  val topTier: Tier get() = titan
+
   /** The rank above, or null at the top. */
   val next: Rank? get() = entries.getOrNull(ordinal + 1)
 

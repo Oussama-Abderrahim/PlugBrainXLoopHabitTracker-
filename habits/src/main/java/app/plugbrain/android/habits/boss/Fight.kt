@@ -56,8 +56,9 @@ enum class FightOutcome {
 
 /**
  * A fight once settled, kept for good: who, how hard, whether it was [won] and on which [day] it
- * ended, the coins it brought ([coins], below zero for a debt), and the days it had to spare. A raid
- * climbs two levels when won and costs nothing when lost.
+ * ended, the coins it brought ([coins], below zero for a debt), the days it had to spare, and the
+ * habits that hit its weak spot ([weakHits]). A raid climbs two levels when won and costs nothing
+ * when lost.
  */
 data class FightResult(
   val bossId: String,
@@ -68,4 +69,5 @@ data class FightResult(
   val daysToSpare: Int = 0,
   val isRaid: Boolean = false,
   val isRematch: Boolean = false,
+  val weakHits: Int = 0,
 )

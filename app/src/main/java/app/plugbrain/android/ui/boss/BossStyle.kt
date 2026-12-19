@@ -2,7 +2,10 @@ package app.plugbrain.android.ui.boss
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -17,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -24,6 +28,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.plugbrain.android.R
 import app.plugbrain.android.habits.boss.Difficulty
+import app.plugbrain.android.habits.boss.FightOutcome
+import app.plugbrain.android.habits.boss.FightState
+import app.plugbrain.android.ui.today.bossName
 import app.plugbrain.android.ui.today.isDark
 import app.plugbrain.android.ui.today.xpColor
 
@@ -106,3 +113,31 @@ internal fun BossHealthBar(
       .height(10.dp),
   )
 }
+
+/** The month's raid in a line: its boss, a thin health bar, and the health and days left. */
+@Composable
+internal fun RaidRow(raid: FightState, modifier: Modifier = Modifier) {
+  val left = if (raid.fight.health <= 0) 0 else ((raid.healthLeft * PERCENT + raid.fight.health - 1) / raid.fight.health).toInt()
+  Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = modifier.fillMaxWidth()) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      Text(
+        text = stringResource(R.string.boss_raid, bossName(raid.fight.bossId)),
+        style = MaterialTheme.typography.labelMedium,
+        color = difficultyColor(raid.fight.difficulty),
+        modifier = Modifier.weight(1f),
+      )
+      Text(
+        text = if (raid.outcome == FightOutcome.WON) {
+          stringResource(R.string.boss_raid_beaten)
+        } else {
+          pluralStringResource(R.plurals.boss_raid_left, raid.daysLeft, left.toString(), raid.daysLeft)
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
+    BossHealthBar(left = raid.healthLeft, health = raid.fight.health, modifier = Modifier.height(4.dp))
+  }
+}
+
+private const val PERCENT = 100L

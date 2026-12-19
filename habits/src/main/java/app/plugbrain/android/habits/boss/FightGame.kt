@@ -79,8 +79,11 @@ class FightGame(
   }
 
   /** A boss's health for a fight of [days] from [start] at [difficulty], to the nearest [HEALTH_STEP]. */
-  fun healthFor(difficulty: Difficulty, start: Long, days: Int): Long {
-    val health = averageDamage(start) * days * difficulty.healthPercent / PERCENT
+  fun healthFor(difficulty: Difficulty, start: Long, days: Int): Long = healthFor(difficulty.healthPercent, start, days)
+
+  /** A boss's health for [days] from [start] at [percent] of an average day's damage, to the nearest [HEALTH_STEP]. */
+  fun healthFor(percent: Int, start: Long, days: Int): Long {
+    val health = averageDamage(start) * days * percent / PERCENT
     return maxOf(HEALTH_STEP, (health + HEALTH_STEP / 2) / HEALTH_STEP * HEALTH_STEP)
   }
 
@@ -191,6 +194,9 @@ data class FightState(
   /** The coins the fight's rows and perfect days brought so far. */
   val dayCoins: Int get() = days.sumOf { it.coins }
 
+  /** The habits done that hit the boss's weak spot so far. */
+  val weakHits: Int get() = days.sumOf { day -> day.hits.count { it is Hit.Done && it.isWeakSpot } }
+
   /**
    * The fight settled, once it's over, with its [dayCoins]: the prize, and any [refund] of the debt
    * this boss left last time, when won; when lost, the share of the prize the boss still had in
@@ -206,6 +212,7 @@ data class FightState(
       coins = fight.prize + refund + dayCoins,
       daysToSpare = daysToSpare,
       isRematch = fight.isRematch,
+      weakHits = weakHits,
     )
     FightOutcome.LOST -> FightResult(
       fight.bossId,
@@ -214,6 +221,17 @@ data class FightState(
       day = fight.end,
       coins = dayCoins - Coins.debt(fight.prize, healthLeft, fight.health),
       isRematch = fight.isRematch,
+      weakHits = weakHits,
     )
+  }
+
+  /**
+   * The raid settled, once it's over: its prize when won, nothing when lost. Rows and perfect days
+   * pay in the fights, not twice here.
+   */
+  fun raidResult(): FightResult? = when (outcome) {
+    FightOutcome.ONGOING -> null
+    FightOutcome.WON -> FightResult(fight.bossId, fight.difficulty, won = true, day = defeatedOn ?: fight.end, coins = fight.prize, daysToSpare, isRaid = true)
+    FightOutcome.LOST -> FightResult(fight.bossId, fight.difficulty, won = false, day = fight.end, coins = 0, isRaid = true)
   }
 }

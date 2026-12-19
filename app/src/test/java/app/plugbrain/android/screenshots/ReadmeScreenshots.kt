@@ -78,6 +78,7 @@ import app.plugbrain.android.ui.today.TodayScreen
 import app.plugbrain.android.ui.today.presentation.HabitGroup
 import app.plugbrain.android.ui.today.presentation.HabitTile
 import app.plugbrain.android.ui.today.presentation.TodayHabits
+import app.plugbrain.android.ui.trophies.TrophiesScreen
 import app.plugbrain.android.widgets.HabitWidgetState
 import app.plugbrain.android.widgets.HealthWidgetState
 import app.plugbrain.android.widgets.NeedsYou
@@ -330,16 +331,25 @@ class ReadmeScreenshots {
         }
 
     @Test
-    fun brainReport() =
+    fun records() =
         paparazzi.snapshot {
-            framed("Brain report", "Your week, in numbers", dark = true) {
+            framed("Records", "Badges to earn, weeks to beat", dark = true) {
                 BrainReportScreen(
-                    state = ReportSamples.report(ReportSpan.WEEK, ReportSamples.today - 7, hasNext = true),
+                    state = ReportSamples.report(ReportSpan.WEEK, ReportSamples.today, hasNext = false),
                     onSpan = {},
                     onPrevious = {},
                     onNext = {},
                     onClose = {},
+                    records = ReportSamples.records,
                 )
+            }
+        }
+
+    @Test
+    fun trophies() =
+        paparazzi.snapshot {
+            framed("Trophies", "Every boss you beat") {
+                TrophiesScreen(trophies = BossSamples.trophies, pictures = emptyMap(), onClose = {})
             }
         }
 

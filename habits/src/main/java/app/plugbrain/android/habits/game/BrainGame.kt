@@ -124,6 +124,15 @@ sealed interface GameEvent {
 
   /** Three losses in a row took the player down to [level]. */
   data class LevelDown(val level: Int) : GameEvent
+
+  /** The month's raid boss [bossId] fell, for [coins]. */
+  data class RaidWon(val bossId: String, val coins: Int) : GameEvent
+
+  /** The month ended with the raid boss [bossId] standing, which costs nothing. */
+  data class RaidLost(val bossId: String) : GameEvent
+
+  /** A new month's raid against [bossId] began. */
+  data class RaidStarted(val bossId: String) : GameEvent
 }
 
 /** A row whose musts were all done: its [tag], or null for a row of one color, and its [habits]. */

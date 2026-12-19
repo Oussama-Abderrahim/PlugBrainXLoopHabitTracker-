@@ -15,6 +15,8 @@ import app.plugbrain.android.ui.challenges.compose.NoBossScreen
 import app.plugbrain.android.ui.shop.MenuEditor
 import app.plugbrain.android.ui.shop.ShopScreen
 import app.plugbrain.android.ui.theme.PlugBrainTheme
+import app.plugbrain.android.ui.trophies.Trophies
+import app.plugbrain.android.ui.trophies.TrophiesScreen
 import org.junit.Rule
 import org.junit.Test
 
@@ -70,6 +72,21 @@ class BossScreensScreenshotTest {
     @Test
     fun closedAppGateDarkTest() {
         paparazzi.snapshot { theme(dark = true) { ClosedAppScreen({}) } }
+    }
+
+    @Test
+    fun trophiesTest() {
+        paparazzi.snapshotWithLargeFont { theme { TrophiesScreen(BossSamples.trophies, emptyMap(), {}) } }
+    }
+
+    @Test
+    fun trophiesDarkTest() {
+        paparazzi.snapshot { theme(dark = true) { TrophiesScreen(BossSamples.trophies, emptyMap(), {}) } }
+    }
+
+    @Test
+    fun noTrophiesTest() {
+        paparazzi.snapshot { theme { TrophiesScreen(Trophies(emptyList()), emptyMap(), {}) } }
     }
 
     @Test

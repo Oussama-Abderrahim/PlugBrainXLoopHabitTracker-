@@ -9,9 +9,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import app.plugbrain.android.ui.theme.PlugBrainTheme
+import app.plugbrain.android.ui.trophies.TrophiesActivity
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
-/** The Brain report, opened from the Brain card. */
+/** The records, once the Brain report, opened from the stats on Today. */
 class BrainReportActivity : ComponentActivity() {
   private val viewModel: BrainReportViewModel by viewModel()
 
@@ -27,6 +28,8 @@ class BrainReportActivity : ComponentActivity() {
           onPrevious = viewModel::previous,
           onNext = viewModel::next,
           onClose = ::finish,
+          records = viewModel.records.collectAsState().value,
+          onTrophies = { startActivity(TrophiesActivity.intent(this)) },
         )
       }
     }

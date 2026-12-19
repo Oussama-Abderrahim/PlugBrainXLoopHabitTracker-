@@ -71,6 +71,9 @@ fun gameMessage(resources: Resources, event: GameEvent): String = when (event) {
   is GameEvent.BossEscaped -> resources.getQuantityString(R.plurals.game_boss_escaped, abs(event.coins), bossName(event.bossId), event.coins)
   is GameEvent.LevelUp -> resources.getString(R.string.game_level_up, event.level, rankName(resources, Ladder(event.level).rank))
   is GameEvent.LevelDown -> resources.getString(R.string.game_level_down, event.level, rankName(resources, Ladder(event.level).rank))
+  is GameEvent.RaidWon -> resources.getQuantityString(R.plurals.game_raid_won, event.coins, bossName(event.bossId), event.coins)
+  is GameEvent.RaidLost -> resources.getString(R.string.game_raid_lost, bossName(event.bossId))
+  is GameEvent.RaidStarted -> resources.getString(R.string.game_raid_started, bossName(event.bossId))
 }
 
 /** The name of the boss [bossId] in the roster, or its id for one no longer there. */

@@ -19,6 +19,7 @@ import app.plugbrain.android.repository.BossStatus
 import app.plugbrain.android.ui.boss.draft.BossDraftActivity
 import app.plugbrain.android.ui.shop.ShopActivity
 import app.plugbrain.android.ui.theme.PlugBrainTheme
+import app.plugbrain.android.ui.trophies.TrophiesActivity
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -57,6 +58,7 @@ class BossActivity : ComponentActivity() {
             pickPicture.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
           },
           onShop = { startActivity(ShopActivity.intent(this)) },
+          onTrophies = { startActivity(TrophiesActivity.intent(this)) },
           onPickBoss = {
             startActivity(BossDraftActivity.intent(this))
             finish()

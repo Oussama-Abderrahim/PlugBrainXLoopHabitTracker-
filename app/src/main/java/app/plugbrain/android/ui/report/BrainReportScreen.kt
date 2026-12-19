@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -40,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.plugbrain.android.R
+import app.plugbrain.android.habits.boss.Record
 import app.plugbrain.android.habits.stats.BrainReport
 import app.plugbrain.android.habits.stats.HabitPeriod
 import app.plugbrain.android.habits.stats.ReportSpan
@@ -62,8 +64,9 @@ private const val SECONDS_PER_MINUTE = 60
 private const val SELECTED_ALPHA = 0.14f
 
 /**
- * The Brain report: a week or a month in two tiles (the musts kept, the strength) and four rows
- * (perfect days, time earned, time in the blocked apps, gates walked away from), then the habits
+ * The records: the achievements earned, with the way to the trophy wall, then a week or a month,
+ * whether it's ahead of the one before, in two tiles (the musts kept, the strength) and four rows
+ * (perfect days, time earned, time in the blocked apps, gates walked away from), and the habits
  * that grew stronger and weaker. Null [state] while it loads.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,6 +78,8 @@ fun BrainReportScreen(
   onNext: () -> Unit,
   onClose: () -> Unit,
   modifier: Modifier = Modifier,
+  records: List<Record> = emptyList(),
+  onTrophies: () -> Unit = {},
 ) {
   Scaffold(
     modifier = modifier.fillMaxSize(),
@@ -98,8 +103,13 @@ fun BrainReportScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier.padding(innerPadding),
       ) {
+        if (records.isNotEmpty()) {
+          item(key = "achievements") { AchievementsTitle(onTrophies) }
+          items(records.chunked(2), key = { row -> row.first().badge.name }) { row -> BadgeRow(row) }
+        }
         item(key = "span") { SpanPicker(selected = report.span, onSpan = onSpan) }
         item(key = "period") { PeriodNavigator(state, onPrevious, onNext) }
+        state.previous?.let { previous -> item(key = "verdict") { Verdict(report, previous) } }
         item(key = "tiles") { Tiles(report) }
         item(key = "highlights") { Highlights(report) }
         if (report.stronger.isNotEmpty()) {

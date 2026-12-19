@@ -23,6 +23,7 @@ import app.plugbrain.android.ui.shop.PassBlock
 import app.plugbrain.android.ui.shop.PassChoice
 import app.plugbrain.android.ui.shop.PassOffer
 import app.plugbrain.android.ui.shop.ShopState
+import app.plugbrain.android.ui.trophies.Trophies
 import java.time.LocalDate
 
 /** A fight against Walter four days in, a week from Sunday, and the draft after Luciola escaped. */
@@ -83,6 +84,17 @@ internal object BossSamples {
 
     val walter = Fight("walter", Difficulty.CHAMPION, start = today - 3, days = 7, health = 10_500, prize = 210, weakTo = "Reading")
 
+    // December's raid, from the first: 23 days left.
+    val raid =
+        FightState(
+            Fight("arianrhod", Difficulty.TITAN, start = today - 8, days = 31, health = 46_500, prize = 300),
+            days = emptyList(),
+            healthLeft = 29_800,
+            defeatedOn = null,
+            outcome = FightOutcome.ONGOING,
+            today = today,
+        )
+
     // 10,500 − 1,334 − 802 − 704 + 110 − 462.
     val fighting =
         BossStatus.Fighting(
@@ -91,6 +103,7 @@ internal object BossSamples {
             coins = 412,
             stake = LimitStake("renne", 5, from = today - 5, until = today + 1),
             wager = "com.instagram.android",
+            raid = raid,
         )
 
     val between =
@@ -100,6 +113,7 @@ internal object BossSamples {
             coins = 361,
             stake = LimitStake("luciola", -5, from = today, until = today + 6),
             today = today,
+            raid = raid,
         )
 
     /** The apps' names, which screenshots can't get from the phone. */
@@ -163,4 +177,15 @@ internal object BossSamples {
 
     /** The shop closed: a boss escaped and left a debt. */
     val closedShop = shop.copy(coins = -51, bought = emptyList())
+
+    val trophies =
+        Trophies(
+            listOf(
+                FightResult("walter", Difficulty.CHAMPION, won = true, day = today - 12, coins = 222, daysToSpare = 2),
+                FightResult("arianrhod", Difficulty.TITAN, won = true, day = today - 40, coins = 300, daysToSpare = 3, isRaid = true),
+                FightResult("leonhardt", Difficulty.TITAN, won = true, day = today - 45, coins = 460),
+                FightResult("josette", Difficulty.MINION, won = true, day = today - 52, coins = 104, daysToSpare = 1),
+                FightResult("campanella", Difficulty.CHAMPION, won = true, day = today - 60, coins = 216),
+            ),
+        )
 }

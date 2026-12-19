@@ -82,7 +82,7 @@
     <string name="today_earned_double">earned today, doubled</string>
     <string name="today_strength_value">%d%%</string>
     <string name="today_strength">habit strength</string>
-    <string name="today_hint">Tap a habit to tick it, hold it to see how it\'s going. Tap the boss for every hit, these numbers for the report.</string>
+    <string name="today_hint">Tap a habit to tick it, hold it to see how it\'s going. Tap the boss for every hit, these numbers for your records.</string>
     <string name="today_tick">Tick</string>
     <string name="today_untick">Untick</string>
     <string name="today_state_done">Done today</string>
@@ -191,6 +191,73 @@
         <item quantity="other">from tomorrow for %d days</item>
     </plurals>
     <string name="boss_shop">Shop</string>
+    <plurals name="game_raid_won">
+        <item quantity="one">Raid won: %1$s fell. +%2$d coin and two levels.</item>
+        <item quantity="other">Raid won: %1$s fell. +%2$d coins and two levels.</item>
+    </plurals>
+    <string name="game_raid_lost">The month ended with %1$s standing. A raid lost costs nothing.</string>
+    <string name="game_raid_started">This month\'s raid: %1$s. Every hit counts, all month.</string>
+    <string name="boss_raid">Raid: %1$s</string>
+    <plurals name="boss_raid_left">
+        <item quantity="one">%1$s%% · %2$d day left</item>
+        <item quantity="other">%1$s%% · %2$d days left</item>
+    </plurals>
+    <string name="boss_raid_beaten">Beaten</string>
+    <string name="boss_trophies">Trophies</string>
+    <string name="trophies_title">Trophies</string>
+    <string name="records_achievements">Achievements</string>
+    <string name="records_progress">%1$s of %2$s</string>
+    <string name="records_week_before">the week before</string>
+    <string name="records_month_before">the month before</string>
+    <string name="records_ahead">Ahead of %1$s: %2$d%% of musts kept, against %3$d%%.</string>
+    <string name="records_behind">Behind %1$s: %2$d%% of musts kept, against %3$d%%.</string>
+    <string name="records_level">Level with %1$s: %2$d%% of musts kept.</string>
+    <string name="badge_slayer">⚔️ Slayer</string>
+    <string name="badge_slayer_text">Bosses beaten</string>
+    <string name="badge_titan_hunter">🗿 Titan hunter</string>
+    <string name="badge_titan_hunter_text">Titans beaten</string>
+    <string name="badge_raider">🏰 Raider</string>
+    <string name="badge_raider_text">Monthly raids won</string>
+    <string name="badge_comeback">🔁 Comeback</string>
+    <string name="badge_comeback_text">Wins right after a loss</string>
+    <string name="badge_clean_finish">⏱️ Clean finish</string>
+    <string name="badge_clean_finish_text">Bosses beaten with 2 or more days to spare</string>
+    <string name="badge_weak_spot">🎯 Weak spot</string>
+    <string name="badge_weak_spot_text">Habits done on a boss\'s weak spot</string>
+    <string name="badge_perfectionist">✨ Perfectionist</string>
+    <string name="badge_perfectionist_text">Perfect days</string>
+    <string name="badge_unbroken">🔥 Unbroken</string>
+    <string name="badge_unbroken_text">The longest streak on one habit</string>
+    <string name="badge_saved_by_the_shield">🛡️ Saved by the shield</string>
+    <string name="badge_saved_by_the_shield_text">Misses a shield took</string>
+    <string name="badge_saver">💰 Saver</string>
+    <string name="badge_saver_text">The most coins held at once</string>
+    <string name="badge_on_the_up">📈 On the up</string>
+    <string name="badge_on_the_up_text">Months with more musts kept than the month before</string>
+    <string name="badge_no_debt">🏦 No debt</string>
+    <string name="badge_no_debt_text">Weeks the time bank never ended a day below zero</string>
+    <string name="trophies_none">No trophy yet: beat a boss to put one here.</string>
+    <string name="trophies_raid">Raid</string>
+    <plurals name="trophies_bosses">
+        <item quantity="one">%d boss beaten</item>
+        <item quantity="other">%d bosses beaten</item>
+    </plurals>
+    <plurals name="trophies_titans">
+        <item quantity="one">%d Titan</item>
+        <item quantity="other">%d Titans</item>
+    </plurals>
+    <plurals name="trophies_raids">
+        <item quantity="one">%d raid</item>
+        <item quantity="other">%d raids</item>
+    </plurals>
+    <plurals name="trophies_coins">
+        <item quantity="one">+%s coin</item>
+        <item quantity="other">+%s coins</item>
+    </plurals>
+    <plurals name="trophies_to_spare">
+        <item quantity="one">%d day to spare</item>
+        <item quantity="other">%d days to spare</item>
+    </plurals>
     <string name="shop_title">Shop</string>
     <string name="shop_close">Close</string>
     <string name="shop_bank">%1$d min in the time bank</string>
@@ -656,8 +723,8 @@
     </plurals>
     <string name="habit_page_never">Not yet</string>
 
-    <!-- The Brain report -->
-    <string name="report_title">Brain report</string>
+    <!-- The records, once the Brain report -->
+    <string name="report_title">Records</string>
     <string name="report_week">Week</string>
     <string name="report_month">Month</string>
     <string name="report_this_week">This week</string>
@@ -686,6 +753,6 @@
     <string name="report_weaker">Grew weaker</string>
     <string name="report_points_up" translatable="false">+%1$d</string>
     <string name="report_points_down" translatable="false">−%1$d</string>
-    <string name="brain_report_open">Open the Brain report</string>
+    <string name="brain_report_open">Open your records</string>
     <string name="habit_page_open">Open</string>
 </resources>

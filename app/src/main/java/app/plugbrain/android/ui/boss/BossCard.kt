@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -73,6 +74,7 @@ fun BossCard(
         is BossStatus.Fighting -> Fighting(status.state, picture)
         is BossStatus.Between -> Between(status.result, onPickBoss)
       }
+      status.raid?.let { RaidRow(it, modifier = Modifier.padding(top = 4.dp)) }
       LadderLine(status.ladder, status.coins, perfectDays)
       StakesRow(status, onShop)
     }
@@ -84,7 +86,7 @@ val LocalAppName = staticCompositionLocalOf<((String) -> String)?> { null }
 
 /** The buff or curse on, the app wagered on the fight, and the way into the shop. */
 @Composable
-internal fun StakesRow(status: BossStatus, onShop: () -> Unit) {
+internal fun StakesRow(status: BossStatus, onShop: () -> Unit, onTrophies: (() -> Unit)? = null) {
   val context = LocalContext.current
   val appName = LocalAppName.current ?: context::appLabel
   Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -94,6 +96,12 @@ internal fun StakesRow(status: BossStatus, onShop: () -> Unit) {
       }
       (status as? BossStatus.Fighting)?.wager?.let { app ->
         Text(text = stringResource(R.string.boss_wager, appName(app)), style = MaterialTheme.typography.bodySmall, color = bossColor())
+      }
+    }
+    onTrophies?.let { open ->
+      TextButton(onClick = open) {
+        Icon(imageVector = Icons.Rounded.EmojiEvents, contentDescription = null, tint = xpColor())
+        Text(text = stringResource(R.string.boss_trophies), color = xpColor(), modifier = Modifier.padding(start = 6.dp))
       }
     }
     TextButton(onClick = onShop) {

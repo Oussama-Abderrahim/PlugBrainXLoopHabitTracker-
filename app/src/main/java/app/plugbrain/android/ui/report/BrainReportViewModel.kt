@@ -2,6 +2,7 @@ package app.plugbrain.android.ui.report
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.plugbrain.android.habits.boss.Record
 import app.plugbrain.android.habits.journal.JournalEntry
 import app.plugbrain.android.habits.stats.BrainReport
 import app.plugbrain.android.habits.stats.ReportSpan
@@ -18,25 +19,34 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
-/** A report, and whether there's one before it (from the first check mark) and after it (up to today's). */
+/**
+ * A report, and whether there's one before it (from the first check mark) and after it (up to
+ * today's), with the one before it, [previous], to tell whether this one is ahead.
+ */
 data class ReportState(
   val report: BrainReport,
   val hasPrevious: Boolean,
   val hasNext: Boolean,
+  val previous: BrainReport? = null,
 )
 
-/** The Brain report: this week or month, or one before it. */
+/** The records: the achievements, and this week or month, or one before it. */
 class BrainReportViewModel(
   tracker: TrackerRepository,
   private val journal: suspend () -> List<JournalEntry>,
   blockedApps: Flow<Set<String>>,
   private val clock: Clock,
   private val compute: CoroutineDispatcher = Dispatchers.Default,
+  records: Flow<List<Record>> = flowOf(emptyList()),
 ) : ViewModel() {
+  /** The achievements, each with its tier. */
+  val records: StateFlow<List<Record>> = records.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
   private val span = MutableStateFlow(ReportSpan.WEEK)
 
   // A day in the period shown.
@@ -63,8 +73,11 @@ class BrainReportViewModel(
 
   private suspend fun stateOf(tracker: Tracker, span: ReportSpan, day: Long, blocked: Set<String>): ReportState? {
     val today = clock.today()
-    val report = BrainReport.of(tracker, span, day.coerceAtMost(today), today, journal(), blocked, firstDayOfWeek()) ?: return null
+    val entries = journal()
+    val report = BrainReport.of(tracker, span, day.coerceAtMost(today), today, entries, blocked, firstDayOfWeek()) ?: return null
     val first = tracker.entries.values.mapNotNull { it.keys.minOrNull() }.minOrNull()
-    return ReportState(report, hasPrevious = first != null && first < report.days.first, hasNext = !report.isCurrent)
+    val hasPrevious = first != null && first < report.days.first
+    val previous = if (hasPrevious) BrainReport.of(tracker, span, report.days.first - 1, today, entries, blocked, firstDayOfWeek()) else null
+    return ReportState(report, hasPrevious, hasNext = !report.isCurrent, previous = previous)
   }
 }

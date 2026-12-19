@@ -25,6 +25,7 @@ import app.plugbrain.android.ui.report.BrainReportViewModel
 import app.plugbrain.android.ui.selectapps.presentation.AppsSelectionViewModel
 import app.plugbrain.android.ui.shop.PassChoice
 import app.plugbrain.android.ui.shop.ShopViewModel
+import app.plugbrain.android.ui.trophies.TrophiesViewModel
 import app.plugbrain.android.util.Clock
 import app.plugbrain.android.util.appLabel
 import app.plugbrain.android.util.today
@@ -72,6 +73,7 @@ val viewModelModule = module {
   viewModel { BossDraftViewModel(get(), get(), blockedApps = blockedAppChoices()) }
   viewModel { ShopViewModel(get(), get(), get(), get(), get(), blockedApps = blockedAppChoices()) }
   viewModel { BossViewModel(get(), get()) }
+  viewModel { TrophiesViewModel(get()) }
   viewModel { OnboardingViewModel(get(), get()) }
   viewModel { DataViewModel(get(), get(), get(), get()) }
   viewModel {
@@ -85,7 +87,7 @@ val viewModelModule = module {
   viewModel {
     val journal = get<JournalRepository>()
     val blockedApps = get<DataStore<Preferences>>().getUserSettings().map { it.distractiveApps }.distinctUntilChanged()
-    BrainReportViewModel(get(), journal::entries, blockedApps, get())
+    BrainReportViewModel(get(), journal::entries, blockedApps, get(), records = get<BossRepository>().records(journal::entries))
   }
 }
 

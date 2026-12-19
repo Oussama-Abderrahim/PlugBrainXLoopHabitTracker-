@@ -5,6 +5,8 @@ import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import app.plugbrain.android.habits.HabitSetup
 import app.plugbrain.android.habits.HabitTask
+import app.plugbrain.android.habits.boss.Badge
+import app.plugbrain.android.habits.boss.Record
 import app.plugbrain.android.habits.journal.JournalEntry
 import app.plugbrain.android.habits.journal.JournalEvent
 import app.plugbrain.android.habits.loop.LoopHabit
@@ -95,11 +97,32 @@ internal object ReportSamples {
         span: ReportSpan,
         day: Long,
         hasNext: Boolean,
-    ) = ReportState(
-        BrainReport.of(tracker, span, day, today, journal, setOf("com.video"))!!,
-        hasPrevious = true,
-        hasNext = hasNext,
-    )
+    ): ReportState {
+        val report = BrainReport.of(tracker, span, day, today, journal, setOf("com.video"))!!
+        return ReportState(
+            report,
+            hasPrevious = true,
+            hasNext = hasNext,
+            previous = BrainReport.of(tracker, span, report.days.first - 1, today, journal, setOf("com.video")),
+        )
+    }
+
+    /** A player two months in: some badges earned, others on the way. */
+    val records =
+        listOf(
+            Record(Badge.SLAYER, 12),
+            Record(Badge.TITAN_HUNTER, 1),
+            Record(Badge.RAIDER, 0),
+            Record(Badge.COMEBACK, 3),
+            Record(Badge.CLEAN_FINISH, 4),
+            Record(Badge.WEAK_SPOT, 214),
+            Record(Badge.PERFECTIONIST, 17),
+            Record(Badge.UNBROKEN, 112),
+            Record(Badge.SAVED_BY_THE_SHIELD, 6),
+            Record(Badge.SAVER, 640),
+            Record(Badge.ON_THE_UP, 1),
+            Record(Badge.NO_DEBT, 5),
+        )
 }
 
 class ReportScreensScreenshotTest {
@@ -136,6 +159,25 @@ class ReportScreensScreenshotTest {
     }
 
     @Test
+    fun recordsTest() {
+        paparazzi.snapshotWithLargeFont {
+            brainReport(ReportSamples.report(ReportSpan.WEEK, ReportSamples.today, hasNext = false), records = ReportSamples.records)
+        }
+    }
+
+    @Test
+    fun recordsWholeDarkTest() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(screenHeight = 4000))
+        paparazzi.snapshot {
+            brainReport(
+                ReportSamples.report(ReportSpan.WEEK, ReportSamples.today, hasNext = false),
+                darkTheme = true,
+                records = ReportSamples.records,
+            )
+        }
+    }
+
+    @Test
     fun brainReportWholeDarkTest() {
         paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(screenHeight = 3200))
         paparazzi.snapshot { brainReport(ReportSamples.report(ReportSpan.MONTH, ReportSamples.today, hasNext = false), darkTheme = true) }
@@ -155,9 +197,10 @@ class ReportScreensScreenshotTest {
     private fun brainReport(
         state: ReportState,
         darkTheme: Boolean = false,
+        records: List<Record> = emptyList(),
     ) {
         PlugBrainTheme(dynamicColor = false, darkTheme = darkTheme) {
-            BrainReportScreen(state = state, onSpan = {}, onPrevious = {}, onNext = {}, onClose = {})
+            BrainReportScreen(state = state, onSpan = {}, onPrevious = {}, onNext = {}, onClose = {}, records = records)
         }
     }
 }

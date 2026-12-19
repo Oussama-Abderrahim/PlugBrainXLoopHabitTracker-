@@ -227,7 +227,24 @@ rest, so an untick takes back its hit.
     tick (`TimeBankAccess.reward`); misses still cost their own reward. One a day.
 - What fights and the shop do to blocking is read in one place (`BlockingInputs`), by the service,
   the time bank and the Limits screen alike.
-- To come: a monthly raid, the trophy wall and records in place of the Brain report.
+- **The monthly raid** (`Raids`): a boss from the top tier open to the rank, fought all month
+  alongside the fights: every hit and heal counts on both, fight or no fight. Its health is the
+  average day's damage × the days of the month (the first raid starts the day it's made, with the
+  days left). Started once the game has begun, one a month, never last month's boss again. Beaten,
+  it pays 300 coins and two levels (rows and perfect days already pay in the fights); lost, nothing.
+  Kept as `boss_raid`, settled with the fights, shown as a line under the boss on Today and the
+  fight page, and in the journal (`raid_started`, `raid_won`, `raid_lost`).
+- **The trophy wall** (`TrophiesActivity`), from the fight page and the records: a card for each
+  boss and raid beaten, the newest first, with its picture, when, the coins and the days to spare.
+- **Records** (`Records`): twelve achievements with bronze, silver and gold, counted from the day
+  the game started (`boss_game_start`, the first fight's first day), so years of Loop history
+  don't hand out gold at once: Slayer (bosses beaten 10, 25, 50), Titan hunter (1, 5, 15), Raider
+  (raids won 1, 3, 6), Comeback (wins right after a loss 1, 5, 10), Clean finish (2 or more days to
+  spare 3, 10, 25), Weak spot (habits on a weak spot 50, 200, 500, kept with each result), Perfectionist
+  (perfect days 10, 50, 150), Unbroken (the longest streak on one habit 30, 100, 365), Saved by the
+  shield (misses a shield took 5, 20, 50), Saver (the most coins held at once 500, 1,500, 4,000),
+  On the up (months with more musts kept than the month before 1, 3, 6) and No debt (weeks whose
+  days all ended with the bank at zero or more 4, 12, 26, from the journal's `bank_end`).
 
 ### Today: the first screen
 
@@ -245,7 +262,7 @@ view, modeled on a home screen of habit widgets:
 - **Rows by tag**: each tag is a titled row, in the order of its first habit in the list. Habits
   without a tag are grouped by Loop color. The tag is set in the editor (with the tags in use
   offered as suggestions) and saved as Loop's category, which a Loop import doesn't overwrite.
-- **The boss card** opens the fight page, and **the stats** open the Brain report.
+- **The boss card** opens the fight page, and **the stats** open the records.
 - **The two cards** of the Limits screen, the blocking status and the time bank, come after the
   habits, so ticking needs no scrolling. When blocking needs the user (paused, a permission, or no
   app chosen) or shows a notice, its card comes first instead.
@@ -289,13 +306,15 @@ Both are worked out from the check marks and the journal each time they open (`h
   out (kept 15 points less than the habit overall, with 2 misses or more; day-by-day habits only);
   and two rows: how many times it was done since its first check mark, and the minutes it earned
   (and lost to misses).
-- **The Brain report** (`BrainReport`, `ui/report`), from Today's stats: a week or a month, back to
+- **The records** (`BrainReport`, `Records`, `ui/report`), once the Brain report, from Today's
+  stats: the achievements first, with the way to the trophy wall, then a week or a month, back to
   the first check mark. Two tiles: the musts kept of the ones due (in weeks or months for a habit
   counted in them, in the period where its week or month ends), and the mean strength with its
   change. Then four rows: perfect days, the minutes earned (and lost to misses), the time in the
   blocked apps (the days already over) and the gates walked away from of the ones shown. Then the
   habits that grew stronger and weaker the most (up to 3 each), each with the points it gained or
-  lost. When the journal began during the period, it says from when.
+  lost. When the journal began during the period, it says from when. Under the period, whether
+  it's ahead of the one before, on the share of musts kept.
 
 ### Home-screen widgets
 

@@ -32,7 +32,7 @@ No ads, no tracking, no internet needed.
 ---
 
 <div align="center">
-  <img src="assets/readme/brain-enforcer/today.png" alt="Today screen: the boss fight with Walter, 7,308 of 10,500 health and 4 days left, a victory buff, Instagram wagered and the way into the shop, then the day's stats, the habits that need you, then habits as tiles in rows by tag, each with its score ring, a tick once done, a health dot and a streak flame" width="24%" />
+  <img src="assets/readme/brain-enforcer/today.png" alt="Today screen: the boss fight with Walter, 7,308 of 10,500 health and 4 days left, the month's raid on Arianrhod, a victory buff, Instagram wagered and the way into the shop, then the day's stats, the habits that need you, then habits as tiles in rows by tag, each with its score ring, a tick once done, a health dot and a streak flame" width="24%" />
   <img src="assets/readme/brain-enforcer/gate.png" alt="The gate over a distracting app: a push-ups counter at 13 of 20 that earns 15 minutes, with Another habit and Use banked time" width="24%" />
   <img src="assets/readme/brain-enforcer/time-bank.png" alt="Limits screen in dark mode: minutes left today, 25 minutes in the time bank, and each app's daily limit, one of them changing from tomorrow" width="24%" />
   <img src="assets/readme/brain-enforcer/any-habit.png" alt="Habit editor: Push-ups, tagged Body, counted on the counter 20 times for a 15 minute reward" width="24%" />
@@ -49,7 +49,7 @@ want more of in your day.
 - ✅ **Done is done.** A habit done today isn't asked for again. When every habit for now is done, only banked time opens the app.
 - 🔒 **No loosening on the spot.** A new app limit only applies from tomorrow, and so does a new start of the day. Today's limit is today's limit.
 - 📊 **Your tracker, built in.** Bring your habits and their history from Loop Habit Tracker, with Loop's own scores. Tick them on the Today screen or from home-screen widgets. Daily, on set weekdays, a few times a week or a month; a must, or a bonus.
-- ⚔️ **Boss fights.** Pick a boss for the days you have: every habit is a hit, every miss heals it. Beat it for coins and a level; let it escape and you owe. Spend the coins on treats and passes. No boss, no free minutes.
+- ⚔️ **Boss fights.** Pick a boss for the days you have: every habit is a hit, every miss heals it. Beat it for coins and a level; let it escape and you owe. Spend the coins on treats and passes, take on a monthly raid, and earn trophies and badges. No boss, no free minutes.
 - 🔔 **Gentle reminders.** An evening check-in and a nudge or two when a habit slips, never more than you allow, never in quiet hours.
 - 🛡️ **No free minutes.** If Android stops the blocking, a notice says so and About shows what to fix. Time an app ran past its limit while the gate was away is taken from the bank once it's back, the same day.
 - 🔐 **Private by design.** Like PlugBrain: no internet permission, no account, no analytics. Nothing leaves your phone.
@@ -110,18 +110,23 @@ what its tick gave.
   a double bank day. It's closed while you owe coins or minutes.
 - **A page per habit.** Its strength over 13 weeks, those weeks day by day, and the weekday it slips
   on.
-- **The Brain report.** A week or a month: musts kept, strength, perfect days, time earned, time in
-  the blocked apps, gates walked away from, and the habits that grew stronger or weaker.
+- **The monthly raid.** A big boss fought all month alongside the others: every habit hits both.
+  Beat it before the month ends for 300 coins and two levels; losing it costs nothing.
+- **Trophies and records.** A trophy for every boss beaten, and twelve badges to earn in bronze,
+  silver and gold, from bosses slain to weeks without debt. Then your week or month: whether it's
+  ahead of the one before, musts kept, strength, perfect days, time earned, time in the blocked
+  apps, gates walked away from, and the habits that grew stronger or weaker.
 
 <div align="center">
-  <img src="assets/readme/brain-enforcer/boss-fight.png" alt="A boss fight against Walter, Champion and weak to Reading, with 4 days left: the health bar at 7,308 of 10,500, the level, rank and coins, a victory buff and Instagram wagered, then each day's hits, criticals and the heals of missed musts" width="32%" />
+  <img src="assets/readme/brain-enforcer/boss-fight.png" alt="A boss fight against Walter, Champion and weak to Reading, with 4 days left: the health bar at 7,308 of 10,500, the month's raid, the level, rank and coins, a victory buff and Instagram wagered, then each day's hits, criticals and the heals of missed musts" width="32%" />
   <img src="assets/readme/brain-enforcer/boss-draft.png" alt="Picking the next boss in dark mode: Instagram wagered on the fight, then Luciola as a Champion rematch weak to Prayers, with a choice of 3, 4 to Saturday, 5, 7 or 10 days, its health and its prize in coins" width="32%" />
   <img src="assets/readme/brain-enforcer/shop.png" alt="The shop: 412 coins and 25 minutes in the time bank, then the passes (a shield, a skip pass, a free night, a double bank day already bought for tomorrow) and the treats on honor, each with its price" width="32%" />
 </div>
 
 <div align="center">
   <img src="assets/readme/brain-enforcer/habit-page.png" alt="A habit's page: 92% strength, 110 days in a row with a shield, its strength over 13 weeks, and a calendar of those weeks where Fridays are often missed" width="32%" />
-  <img src="assets/readme/brain-enforcer/brain-report.png" alt="The Brain report for last week in dark mode: 9 of 15 musts kept, strength 69% and down 1, then in short the perfect days, minutes earned and lost to misses, time in the blocked apps and gates walked away from, and the habits that grew stronger or weaker" width="32%" />
+  <img src="assets/readme/brain-enforcer/records.png" alt="Records in dark mode: twelve badges in bronze, silver and gold, such as Slayer at 12 of 25 bosses beaten and Unbroken at 112 of 365 days, then this week, ahead of the week before" width="32%" />
+  <img src="assets/readme/brain-enforcer/trophies.png" alt="The trophy wall: Walter beaten with 2 days to spare, the raid on Arianrhod, Leonhardt as a Titan, and more, each with its date and coins" width="32%" />
 </div>
 
 ## Staying on
