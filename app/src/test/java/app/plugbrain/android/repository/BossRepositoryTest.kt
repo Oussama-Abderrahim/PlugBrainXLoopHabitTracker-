@@ -1,14 +1,19 @@
 package app.plugbrain.android.repository
 
+import app.plugbrain.android.datastore.addPurchase
+import app.plugbrain.android.datastore.getClosedApp
 import app.plugbrain.android.datastore.getFightEnd
 import app.plugbrain.android.datastore.getFightResults
+import app.plugbrain.android.datastore.getWager
 import app.plugbrain.android.datastore.settleFight
 import app.plugbrain.android.datastore.startFight
 import app.plugbrain.android.habits.boss.Difficulty
 import app.plugbrain.android.habits.boss.Fight
 import app.plugbrain.android.habits.boss.FightCodec
 import app.plugbrain.android.habits.boss.FightResult
+import app.plugbrain.android.habits.boss.Purchase
 import app.plugbrain.android.habits.boss.Rank
+import app.plugbrain.android.habits.boss.ShopCodec
 import app.plugbrain.android.habits.boss.Tier
 import app.plugbrain.android.habits.epochDay
 import app.plugbrain.android.habits.game.GameEvent
@@ -180,6 +185,61 @@ class BossRepositoryTest {
             assertEquals(GameEvent.LevelDown(0), events.last())
             assertEquals(Rank.RANK_AND_FILE, repository.status.first().ladder.rank)
             assertTrue(JournalEvent.LEVEL_DOWN.code in journal.events)
+        }
+    }
+
+    @Test
+    fun a_fight_lost_with_an_app_wagered_closes_it_the_morning_it_escapes() {
+        runBlocking {
+            val offer = repository.offers().first()
+            repository.pick(offer, days = 3, wager = "com.example.video")
+            assertEquals("com.example.video", (repository.status.first() as BossStatus.Fighting).wager)
+
+            // Three days on, without a habit done: the boss escapes.
+            val later =
+                BossRepository(
+                    rule.dataStore,
+                    tracker,
+                    { NOW + 3 * 24 * 60 * 60_000L },
+                    journal,
+                    weekStart = { DayOfWeek.SUNDAY },
+                    compute = Dispatchers.Unconfined,
+                )
+            later.settle()
+
+            assertEquals("com.example.video" to today + 3, rule.dataStore.getClosedApp().first())
+            assertNull(rule.dataStore.getWager().first())
+            val status = later.status.first()
+            assertEquals(-5, status.stake?.minutes)
+        }
+    }
+
+    @Test
+    fun a_fight_won_with_an_app_wagered_closes_nothing_and_leaves_a_buff() {
+        runBlocking {
+            rule.dataStore.startFight(
+                FightCodec.encode(Fight("walter", Difficulty.TITAN, today, 7, health = 500, prize = 315)),
+                today + 6,
+                wager = "com.example.video",
+            )
+            tracker.update { it.done(today) }
+
+            repository.settle()
+
+            assertNull(rule.dataStore.getClosedApp().first())
+            assertEquals(10, repository.status.first().stake?.minutes)
+        }
+    }
+
+    @Test
+    fun the_coins_spent_in_the_shop_come_off_the_coins_held() {
+        runBlocking {
+            rule.dataStore.settleFight(
+                FightCodec.encode(listOf(FightResult("josette", Difficulty.MINION, won = true, day = today - 1, coins = 100))),
+            )
+            rule.dataStore.addPurchase(ShopCodec.encodePurchases(listOf(Purchase(today, 80, name = "Coffee out"))))
+
+            assertEquals(20, repository.status.first().coins)
         }
     }
 }

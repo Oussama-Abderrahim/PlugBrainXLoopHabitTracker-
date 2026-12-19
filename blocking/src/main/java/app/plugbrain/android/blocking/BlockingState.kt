@@ -13,6 +13,10 @@ data class BlockingState(
   val warnings: UsageWarnings = UsageWarnings(),
   /** Whether a boss fight is on: between fights the [limits] are all 0, and nothing is overdue. */
   val isFightOn: Boolean = true,
+  /** Apps closed all day, for a wager lost: no unlock, from a habit or the bank, opens them. */
+  val closedApps: Set<String> = emptySet(),
+  /** Apps free for a while, for a free night: the hours, in epoch milliseconds, end excluded, don't count. */
+  val freeWindows: Map<String, LongRange> = emptyMap(),
 ) {
   val distractiveApps: Set<String> get() = limits.keys
 }

@@ -6,22 +6,20 @@ import app.plugbrain.android.blocking.BlockingState
 import app.plugbrain.android.blocking.LimitRules
 import app.plugbrain.android.blocking.UsageLimit
 import app.plugbrain.android.datastore.depositToTimeBank
-import app.plugbrain.android.datastore.getAppLimits
-import app.plugbrain.android.datastore.getAppUnlocks
-import app.plugbrain.android.datastore.getFightEnd
+import app.plugbrain.android.datastore.getPurchases
 import app.plugbrain.android.datastore.getTimeBank
 import app.plugbrain.android.datastore.setAppUnlocks
 import app.plugbrain.android.datastore.takeBackFromTimeBank
 import app.plugbrain.android.datastore.withdrawFromTimeBank
+import app.plugbrain.android.habits.boss.ShopCodec
+import app.plugbrain.android.habits.boss.Stakes
 import app.plugbrain.android.habits.journal.JournalEvent
 import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.util.Clock
-import app.plugbrain.android.util.dayOf
-import app.plugbrain.android.util.startOfDay
 import app.plugbrain.android.util.today
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -30,6 +28,12 @@ import kotlinx.coroutines.sync.withLock
 interface TimeBankAccess {
   /** Minutes banked today. */
   fun balance(): Flow<Int>
+
+  /** What a habit's [minutes] of reward bank today: twice on a double bank day bought in the shop. */
+  suspend fun reward(minutes: Int): Int = minutes
+
+  /** Whether today is a double bank day. */
+  fun isDoubleBank(): Flow<Boolean> = flowOf(false)
 
   /** Adds [minutes], earned by finishing a habit, to today's bank. */
   suspend fun deposit(minutes: Int)
@@ -45,7 +49,8 @@ interface TimeBankAccess {
 
   /**
    * Moves [minutes] from today's bank to [packageName]'s allowance for today.
-   * @return false, changing nothing, when the bank doesn't have them or the app has no limit.
+   * @return false, changing nothing, when the bank doesn't have them, the app has no limit, or a
+   * lost wager closed it all day.
    */
   suspend fun spendOn(packageName: String, minutes: Int): Boolean
 
@@ -66,21 +71,17 @@ class AppLimitsRepository(
 ) : TimeBankAccess {
   private val mutex = Mutex()
 
-  /** The blocking rules' state for [now], from the saved limits and unlocks, and the boss fight on. */
-  fun blockingState(now: () -> Long = clock::now): Flow<BlockingState> =
-    combine(dataStore.getAppLimits(), dataStore.getAppUnlocks(), dataStore.getFightEnd()) { limits, unlocks, fightEnd ->
-      val time = now()
-      val today = clock.dayOf(time)
-      BlockingState(
-        limits = LimitRules.todaysLimits(limits, today, fightEnd),
-        unlocks = unlocks,
-        today = today,
-        dayStart = clock.startOfDay(time),
-        isFightOn = LimitRules.isFightOn(today, fightEnd),
-      )
-    }
+  /**
+   * The blocking rules' state for [now], from the saved limits and unlocks, the boss fight on, and
+   * what fights and the shop do to the limits.
+   */
+  fun blockingState(now: () -> Long = clock::now): Flow<BlockingState> = dataStore.blockingInputs().map { it.stateAt(now(), clock) }
 
   override fun balance(): Flow<Int> = dataStore.getTimeBank().map { it?.balance(clock.today()) ?: 0 }
+
+  override suspend fun reward(minutes: Int): Int = Stakes.reward(minutes, ShopCodec.decodePurchases(dataStore.getPurchases().first()), clock.today())
+
+  override fun isDoubleBank(): Flow<Boolean> = dataStore.getPurchases().map { Stakes.isDoubleBank(ShopCodec.decodePurchases(it), clock.today()) }
 
   override suspend fun deposit(minutes: Int) {
     dataStore.depositToTimeBank(clock.today(), minutes)
@@ -101,7 +102,7 @@ class AppLimitsRepository(
     charge(packageName)
     val now = clock.now()
     val state = blockingState { now }.first()
-    val limit = state.limits[packageName]
+    val limit = state.limits[packageName]?.takeIf { packageName !in state.closedApps }
     val spent = limit != null && dataStore.withdrawFromTimeBank(state.today, minutes)
     if (spent) {
       val used = usageLimit.usedMinutesToday(packageName, state, now)
@@ -134,11 +135,11 @@ class AppLimitsRepository(
   }
 
   // Under the mutex, so two looks at once can't charge the same minutes twice. Between boss fights
-  // there's no allowance to go past, so nothing is overdue.
+  // there's no allowance to go past, so nothing is overdue; nor on a day a lost wager closed the app.
   private suspend fun charge(packageName: String): Int {
     val now = clock.now()
     val state = blockingState { now }.first()
-    val limit = state.limits[packageName]?.takeIf { state.isFightOn } ?: return 0
+    val limit = state.limits[packageName]?.takeIf { state.isFightOn && packageName !in state.closedApps } ?: return 0
     val unlocks = state.unlocks[packageName]
     val used = usageLimit.usedMinutesToday(packageName, state, now)
     val overdue = LimitRules.overdueMinutes(limit, unlocks, state.today, used).toInt()

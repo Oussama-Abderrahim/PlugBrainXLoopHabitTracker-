@@ -111,13 +111,11 @@ class FightGame(
       }
     }
 
-  // The days a shield took [habitId]'s miss: missed while its streak held a shield.
+  // The days a shield took [habitId]'s miss: missed while its streak held a shield, earned or bought.
   private fun shieldedMisses(habitId: String, today: Long): Set<Long> {
-    var streak = Streak()
     val days = mutableSetOf<Long>()
-    for (dated in histories.getValue(habitId).datedOutcomes(today)) {
+    Streak.walk(histories.getValue(habitId), today) { dated, streak ->
       if (dated.outcome == Outcome.MISSED && streak.shields > 0) days += dated.days.first
-      streak = streak.then(dated.outcome)
     }
     return days
   }

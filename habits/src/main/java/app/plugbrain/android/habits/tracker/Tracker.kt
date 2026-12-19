@@ -21,13 +21,14 @@ object Checkmark {
 
 /**
  * The habits, from Loop Habit Tracker or made here, their check marks by habit id and epoch day, and
- * how each is done in the app ([setups], for the habits set up here). Immutable: every change
- * returns a new one.
+ * how each is done in the app ([setups], for the habits set up here). [shields] are the days a
+ * shield was bought in the shop for a habit, by habit id. Immutable: every change returns a new one.
  */
 data class Tracker(
   val habits: List<LoopHabit> = emptyList(),
   val entries: Map<String, Map<Long, Int>> = emptyMap(),
   val setups: Map<String, HabitSetup> = emptyMap(),
+  val shields: Map<String, List<Long>> = emptyMap(),
 ) {
   /** The habits to show, in Loop's order: archived ones stay saved but hidden. */
   val activeHabits: List<LoopHabit> get() = habits.filterNot { it.isArchived }.sortedBy { it.position }

@@ -102,6 +102,7 @@ class HabitsViewModel(
   misses: Flow<MissLedger> = flowOf(MissLedger()),
   bossStatus: Flow<BossStatus?> = flowOf(null),
   private val settleMisses: suspend () -> Unit = {},
+  doubleBank: Flow<Boolean> = flowOf(false),
 ) : ViewModel() {
   val state: StateFlow<HabitsState?> = repository.tracker
     .map { habitsState(it, clock.today()) }
@@ -111,8 +112,8 @@ class HabitsViewModel(
   val boss: StateFlow<BossStatus?> = bossStatus.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
   /** Today's habits in rows by tag, with the day's stats and what the misses cost, for the Today screen. */
-  val today: StateFlow<TodayHabits?> = combine(repository.tracker, misses) { tracker, missed ->
-    todayHabits(tracker, clock.today(), firstDayOfWeek(), missed)
+  val today: StateFlow<TodayHabits?> = combine(repository.tracker, misses, doubleBank) { tracker, missed, isDouble ->
+    todayHabits(tracker, clock.today(), firstDayOfWeek(), missed, isDouble)
   }
     // Streaks, health and XP go through the whole history.
     .flowOn(compute)

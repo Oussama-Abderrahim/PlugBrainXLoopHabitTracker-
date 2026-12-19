@@ -14,7 +14,7 @@ fun Tracker.withHabit(habit: LoopHabit, setup: HabitSetup): Tracker {
 
 /** Without the habit [id], its check marks and its setup. */
 fun Tracker.withoutHabit(id: String): Tracker =
-  copy(habits = habits.filterNot { it.id == id }, entries = entries - id, setups = setups - id)
+  copy(habits = habits.filterNot { it.id == id }, entries = entries - id, setups = setups - id, shields = shields - id)
 
 /**
  * With Loop's export [imported] brought in. Habits new to the tracker come after the others, and
@@ -44,3 +44,6 @@ fun Tracker.mergedWith(imported: Tracker): Tracker {
 }
 
 private fun Tracker.nextPosition(): Int = (habits.maxOfOrNull { it.position } ?: 0) + 1
+
+/** With a shield bought for [habitId] on [day], kept by its streak for the next miss. */
+fun Tracker.withShield(habitId: String, day: Long): Tracker = copy(shields = shields + (habitId to shields[habitId].orEmpty() + day))

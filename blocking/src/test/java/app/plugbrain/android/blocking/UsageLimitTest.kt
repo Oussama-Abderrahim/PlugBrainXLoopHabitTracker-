@@ -48,6 +48,33 @@ class UsageLimitTest {
     }
 
     @Test
+    fun `an app closed all day has nothing left, whatever was unlocked`() {
+        usedMinutes = 0
+        val closed =
+            state.copy(
+                closedApps = setOf(VIDEO),
+                unlocks = mapOf(VIDEO to Unlocks(TODAY, count = 1, allowedMinutes = 42)),
+            )
+
+        assertEquals(0L, usageLimit.minutesLeft(VIDEO, closed, NOW))
+    }
+
+    @Test
+    fun `a free night lets the app run until it ends, and its hours don't count after`() {
+        val night = DAY_START + 540 * MINUTE until DAY_START + 780 * MINUTE
+        val free = state.copy(freeWindows = mapOf(VIDEO to night))
+        // 50 minutes today, 40 of them in the night so far.
+        val windowed =
+            UsageLimit { _, from, _ -> if (from == night.first) 40L else 50L }
+
+        assertEquals(10L, windowed.usedMinutesToday(VIDEO, free, NOW))
+        // At 10 hours in, 3 hours of the night are left.
+        assertEquals(180L, windowed.minutesLeft(VIDEO, free, NOW))
+        // After it, back to the limit, less the use outside it.
+        assertEquals(20L, windowed.minutesLeft(VIDEO, free, night.last + 1 + MINUTE))
+    }
+
+    @Test
     fun `an app without a limit never runs out`() {
         assertEquals(Long.MAX_VALUE, usageLimit.minutesLeft("com.example.other", state, NOW))
     }

@@ -1,13 +1,21 @@
 package app.plugbrain.android.repository
 
+import app.plugbrain.android.blocking.AppLimit
 import app.plugbrain.android.blocking.Unlocks
 import app.plugbrain.android.blocking.UsageLimit
 import app.plugbrain.android.blocking.UsageSource
 import app.plugbrain.android.datastore.DEFAULT_DAILY_LIMIT_MINUTES
 import app.plugbrain.android.datastore.addDistractiveApp
+import app.plugbrain.android.datastore.addPurchase
 import app.plugbrain.android.datastore.getAppUnlocks
 import app.plugbrain.android.datastore.settleFight
 import app.plugbrain.android.datastore.startFight
+import app.plugbrain.android.habits.boss.Difficulty
+import app.plugbrain.android.habits.boss.FightCodec
+import app.plugbrain.android.habits.boss.FightResult
+import app.plugbrain.android.habits.boss.Pass
+import app.plugbrain.android.habits.boss.Purchase
+import app.plugbrain.android.habits.boss.ShopCodec
 import app.plugbrain.android.habits.epochDay
 import app.plugbrain.android.habits.journal.JournalEvent
 import app.plugbrain.android.testing.RecordingJournal
@@ -127,4 +135,52 @@ class AppLimitsRepositoryTest {
     }
 
     private suspend fun unlocks(): Unlocks? = rule.dataStore.getAppUnlocks().first()[VIDEO]
+
+    @Test
+    fun aVictoryBuffAddsToEveryLimitAndACurseTakesOff() {
+        runBlocking {
+            rule.dataStore.addDistractiveApp(VIDEO)
+            val won = FightResult("walter", Difficulty.CHAMPION, won = true, day = today - 1, coins = 210)
+            rule.dataStore.settleFight(FightCodec.encode(listOf(won)))
+            rule.dataStore.startFight("renne", end = today + 3)
+
+            assertEquals(AppLimit(LIMIT + 5), repository.blockingState().first().limits[VIDEO])
+
+            rule.dataStore.settleFight(FightCodec.encode(listOf(won, won.copy(won = false, coins = -50))))
+            rule.dataStore.startFight("renne", end = today + 3)
+
+            assertEquals(AppLimit(LIMIT - 5), repository.blockingState().first().limits[VIDEO])
+        }
+    }
+
+    @Test
+    fun anAppAWagerLostClosedCantBeBoughtTimeNorIsCharged() {
+        runBlocking {
+            rule.dataStore.addDistractiveApp(VIDEO)
+            rule.dataStore.startFight("walter", end = today - 1, wager = VIDEO)
+            rule.dataStore.settleFight("", closed = VIDEO to today)
+            rule.dataStore.startFight("renne", end = today + 3)
+            repository.deposit(30)
+            usedMinutes = LIMIT + 20L
+
+            val state = repository.blockingState().first()
+            assertEquals(setOf(VIDEO), state.closedApps)
+            assertEquals(AppLimit(0), state.limits[VIDEO])
+            assertFalse(repository.spendOn(VIDEO, 10))
+            assertEquals(0, repository.chargeOverdue(VIDEO))
+            assertEquals(30, repository.balance().first())
+        }
+    }
+
+    @Test
+    fun aDoubleBankDayBoughtYesterdayDoublesTodaysRewards() {
+        runBlocking {
+            assertEquals(15, repository.reward(15))
+
+            rule.dataStore.addPurchase(ShopCodec.encodePurchases(listOf(Purchase(today - 1, 250, Pass.DOUBLE_BANK))))
+
+            assertEquals(30, repository.reward(15))
+            assertTrue(repository.isDoubleBank().first())
+        }
+    }
 }

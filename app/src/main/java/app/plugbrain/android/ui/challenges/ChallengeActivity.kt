@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import app.plugbrain.android.ui.boss.draft.BossDraftActivity
+import app.plugbrain.android.ui.challenges.compose.ClosedAppScreen
 import app.plugbrain.android.ui.challenges.compose.HabitChallengeScreen
 import app.plugbrain.android.ui.challenges.compose.NoBossScreen
 import app.plugbrain.android.ui.challenges.compose.NoHabitScreen
@@ -68,12 +69,7 @@ class ChallengeActivity : ComponentActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    // Without an app, the screen was opened from the dashboard to earn time ahead.
-    val gatedApp = intent.getStringExtra(EXTRA_PACKAGE)
-    challengeViewModel.start(gatedApp)
-    if (gatedApp != null) tellOverdueCharged(gatedApp)
-    handleBackButton()
-    stayFullScreen()
+    startGate()
     // Earning time ahead just closes; a gate leaves to the home screen, away from the blocked app.
     val exit: () -> Unit = if (challengeViewModel.isEarning) ::finishAndRemoveTask else ({ challengeViewModel.leave(exitToHomeScreen) })
 
@@ -89,6 +85,7 @@ class ChallengeActivity : ComponentActivity() {
         val habitProgress by challengeViewModel.habitProgress.collectAsState()
         val paidBack = challengeViewModel.banked.collectAsState().value?.paidBack ?: 0
         val needsBoss by challengeViewModel.needsBoss.collectAsState()
+        val isClosed by challengeViewModel.isClosed.collectAsState()
         // Between fights the gate asks for a boss first; a habit is still there for a few minutes.
         var skipBoss by rememberSaveable { mutableStateOf(false) }
         val onUseBankedTime: (Int) -> Unit = { minutes ->
@@ -97,6 +94,7 @@ class ChallengeActivity : ComponentActivity() {
         val current = challenge
         val progress = habitProgress
         when {
+          isClosed -> ClosedAppScreen(modifier = Modifier.fillMaxSize(), onLeave = exit)
           needsBoss && !challengeViewModel.isEarning && !skipBoss -> NoBossScreen(
             modifier = Modifier.fillMaxSize(),
             onPickBoss = { draft.launch(BossDraftActivity.intent(this)) },
@@ -149,6 +147,16 @@ class ChallengeActivity : ComponentActivity() {
         Toast.makeText(this@ChallengeActivity, overdueChargedText(packageName, minutes), Toast.LENGTH_LONG).show()
       }
     }
+  }
+
+  // Asks for the first habit and tells an overdue charged, then holds the screen against back and split screen.
+  private fun startGate() {
+    // Without an app, the screen was opened from the dashboard to earn time ahead.
+    val gatedApp = intent.getStringExtra(EXTRA_PACKAGE)
+    challengeViewModel.start(gatedApp)
+    if (gatedApp != null) tellOverdueCharged(gatedApp)
+    handleBackButton()
+    stayFullScreen()
   }
 
   // resizeableActivity="false" doesn't stop split screen on tablets, foldables or Samsung's

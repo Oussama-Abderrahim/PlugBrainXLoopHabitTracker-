@@ -3,6 +3,7 @@ package app.plugbrain.android.ui.challenges.compose
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,6 +46,44 @@ fun NoBossScreen(
   onLeave: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  GateNotice(title = stringResource(R.string.boss_between_title), text = stringResource(R.string.gate_no_boss_text), modifier = modifier) {
+    PlugButtonPrimary(
+      text = stringResource(R.string.boss_pick),
+      onClick = onPickBoss,
+      icon = Icons.Rounded.Shield,
+      modifier = Modifier.fillMaxWidth(),
+    )
+    PlugButtonSecondary(text = stringResource(R.string.gate_do_habit), onClick = onDoHabit, modifier = Modifier.fillMaxWidth())
+    LeaveButton(onLeave)
+  }
+}
+
+/** The gate of an app a lost wager closed all day: nothing opens it before tomorrow. */
+@Composable
+fun ClosedAppScreen(onLeave: () -> Unit, modifier: Modifier = Modifier) {
+  GateNotice(title = stringResource(R.string.gate_closed_title), text = stringResource(R.string.gate_closed_text), modifier = modifier) {
+    LeaveButton(onLeave)
+  }
+}
+
+@Composable
+private fun LeaveButton(onLeave: () -> Unit) {
+  PlugButtonTertiary(
+    text = stringResource(R.string.challenge_leave_app),
+    onClick = onLeave,
+    icon = Icons.AutoMirrored.Filled.ExitToApp,
+    modifier = Modifier.fillMaxWidth(),
+  )
+}
+
+// The gate's header, a card with [title] and [text], and the [buttons] under it.
+@Composable
+private fun GateNotice(
+  title: String,
+  text: String,
+  modifier: Modifier = Modifier,
+  buttons: @Composable ColumnScope.() -> Unit,
+) {
   val entrance = rememberEntranceState()
   Scaffold(modifier = modifier) { innerPadding ->
     Column(
@@ -80,37 +119,13 @@ fun NoBossScreen(
               horizontalAlignment = Alignment.CenterHorizontally,
               verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-              Text(
-                text = stringResource(R.string.boss_between_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center,
-              )
-              Text(
-                text = stringResource(R.string.gate_no_boss_text),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-              )
+              Text(text = title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
+              Text(text = text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
             }
           }
         }
         EntranceItem(entrance, order = 3) {
-          Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            PlugButtonPrimary(
-              text = stringResource(R.string.boss_pick),
-              onClick = onPickBoss,
-              icon = Icons.Rounded.Shield,
-              modifier = Modifier.fillMaxWidth(),
-            )
-            PlugButtonSecondary(text = stringResource(R.string.gate_do_habit), onClick = onDoHabit, modifier = Modifier.fillMaxWidth())
-            PlugButtonTertiary(
-              text = stringResource(R.string.challenge_leave_app),
-              onClick = onLeave,
-              icon = Icons.AutoMirrored.Filled.ExitToApp,
-              modifier = Modifier.fillMaxWidth(),
-            )
-          }
+          Column(verticalArrangement = Arrangement.spacedBy(12.dp), content = buttons)
         }
       }
     }

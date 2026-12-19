@@ -199,8 +199,35 @@ rest, so an untick takes back its hit.
   never in the repository. The health widget shows the boss's health left, or "Pick a boss". A
   boss beaten or escaped, and a level won or lost, say so in a toast and go in the journal
   (`fight_started`, `fight_won`, `fight_lost`, `level_up`, `level_down`).
-- To come: what coins buy (the shop and its passes), the victory buff and the boss's curse, a
-  wager, a monthly raid, the trophy wall and records in place of the Brain report.
+- **Victory buff and curse** (`Stakes`): a win adds 5 minutes to every blocked app's limit, 10
+  after a Titan, for the 7 days after it; a loss takes 5 off for the 7 days after the boss escapes.
+  The newest replaces the last; a raid leaves neither. Only while a fight is on: between fights the
+  limits are 0 anyway. The boss card and the fight page say which is on and for how long.
+- **The wager**: the draft offers to stake one blocked app on the fight. Lost, that app is closed
+  all the next day, the morning the boss escapes: limit 0, its unlocks ignored, no habit or banked
+  time opens it (the gate says so and only offers Leave), and nothing is charged as overdue. Kept
+  apart from the fight's text (`boss_wager`, then `boss_closed_app`/`boss_closed_day`), so blocking
+  reads it without the habits module. The gate settles a fight over before anything else, so the
+  wager's app can't slip through before the app is opened.
+- **The shop** (`Shop`, `ShopRepository`, `ShopActivity`), from the boss card's Shop button and the
+  fight page. Closed while the coins or the time bank owe. Everything bought is kept
+  (`shop_purchases`, a line each) and comes off the coins for good:
+  - **Treats, on honor**: the app takes the coins, the treat is the player's to go and get. The
+    first menu (coffee out 80, sweet treat 120, movie night 250, gaming evening 300, cheat meal 400,
+    new book 500, day trip 1,200, new game 1,500) can be changed, added to or emptied (`shop_menu`).
+  - **Shield** (120): one more shield on a habit's streak, up to the 2 it can hold, saved in the
+    tracker file as a `Shield` line with its day, so the streak takes it from that day on, that
+    day's miss included, and the fight's heals see it too.
+  - **Skip pass** (150): a must still due today marked skipped, through `HabitTicks`: no miss, its
+    minutes back if it was charged, the streak kept.
+  - **Free night** (200): one blocked app without a limit tonight, 19:00 to 23:00, until 22:00 to
+    buy, one a night. Its use in those hours doesn't count against the limit afterwards, nor is it
+    charged as overdue.
+  - **Double bank day** (250): tomorrow, every habit banks twice its reward, at the gate and on a
+    tick (`TimeBankAccess.reward`); misses still cost their own reward. One a day.
+- What fights and the shop do to blocking is read in one place (`BlockingInputs`), by the service,
+  the time bank and the Limits screen alike.
+- To come: a monthly raid, the trophy wall and records in place of the Brain report.
 
 ### Today: the first screen
 

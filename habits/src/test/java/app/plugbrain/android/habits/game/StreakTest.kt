@@ -5,6 +5,7 @@ import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
 import app.plugbrain.android.habits.tracker.withHabit
+import app.plugbrain.android.habits.tracker.withShield
 import java.time.DayOfWeek
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -58,6 +59,28 @@ class StreakTest {
 
         assertEquals(Streak(current = 9, best = 9, shields = 0), streak(tracker))
         assertEquals(Streak(current = 7, best = 7, shields = 1), streak(Tracker(listOf(wird)).done(wird, TODAY - 7 until TODAY)))
+    }
+
+    @Test
+    fun `a shield bought takes the next miss, even that day's`() {
+        val tracker = Tracker(listOf(wird)).done(wird, TODAY - 6..TODAY - 4).done(wird, listOf(TODAY - 2, TODAY - 1))
+
+        // TODAY - 3 missed: the streak started over.
+        assertEquals(Streak(current = 2, best = 3), streak(tracker))
+        // A shield bought that day, or before, takes it.
+        assertEquals(Streak(current = 5, best = 5), streak(tracker.withShield(wird.id, TODAY - 3)))
+        // Bought after, it waits for the next miss.
+        assertEquals(Streak(current = 2, best = 3, shields = 1), streak(tracker.withShield(wird.id, TODAY - 1)))
+        assertEquals(Streak(current = 2, best = 3, shields = 1), streak(tracker.withShield(wird.id, TODAY)))
+    }
+
+    @Test
+    fun `a shield bought adds to the ones earned, up to the most a streak holds`() {
+        val tracker = Tracker(listOf(wird)).done(wird, TODAY - 14 until TODAY)
+
+        assertEquals(2, streak(tracker).shields)
+        assertEquals(2, streak(tracker.withShield(wird.id, TODAY)).shields)
+        assertEquals(2, streak(Tracker(listOf(wird)).done(wird, TODAY - 7 until TODAY).withShield(wird.id, TODAY)).shields)
     }
 
     @Test

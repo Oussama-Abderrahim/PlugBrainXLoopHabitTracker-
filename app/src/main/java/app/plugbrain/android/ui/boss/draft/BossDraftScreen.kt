@@ -35,10 +35,12 @@ import androidx.compose.ui.unit.dp
 import app.plugbrain.android.R
 import app.plugbrain.android.ui.boss.BossPortrait
 import app.plugbrain.android.ui.boss.LadderLine
+import app.plugbrain.android.ui.boss.bossColor
 import app.plugbrain.android.ui.boss.difficultyColor
 import app.plugbrain.android.ui.boss.difficultyName
 import app.plugbrain.android.ui.boss.numberFormat
 import app.plugbrain.android.ui.designsystem.components.button.PlugButtonPrimary
+import app.plugbrain.android.ui.shop.PassChoice
 import app.plugbrain.android.ui.today.xpColor
 
 private const val CHIP_ALPHA = 0.25f
@@ -56,6 +58,7 @@ fun BossDraftScreen(
   onPick: (index: Int) -> Unit,
   onClose: () -> Unit,
   modifier: Modifier = Modifier,
+  onWager: (packageName: String?) -> Unit = {},
 ) {
   Scaffold(
     modifier = modifier.fillMaxSize(),
@@ -87,6 +90,9 @@ fun BossDraftScreen(
             )
             LadderLine(state.ladder, state.coins)
           }
+        }
+        if (state.apps.isNotEmpty()) {
+          item(key = "wager") { Wager(apps = state.apps, wager = state.wager, onWager = onWager) }
         }
         itemsIndexed(state.offers, key = { _, offer -> offer.offer.boss.id }) { index, offer ->
           OfferCard(
@@ -159,6 +165,29 @@ private fun OfferCard(
         Stat(label = stringResource(R.string.draft_prize), value = pluralStringResource(R.plurals.boss_coins, offer.prize, numbers.format(offer.prize)))
       }
       PlugButtonPrimary(text = stringResource(R.string.draft_fight, boss.name), onClick = onPick, modifier = Modifier.fillMaxWidth())
+    }
+  }
+}
+
+// An app to stake on the fight, or none: lost, it's closed all the next day.
+@Composable
+private fun Wager(apps: List<PassChoice>, wager: String?, onWager: (String?) -> Unit) {
+  Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Text(text = stringResource(R.string.draft_wager), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+    Text(
+      text = stringResource(R.string.draft_wager_text),
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      val colors = FilterChipDefaults.filterChipColors(
+        selectedContainerColor = bossColor().copy(alpha = CHIP_ALPHA),
+        selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+      )
+      FilterChip(selected = wager == null, onClick = { onWager(null) }, label = { Text(stringResource(R.string.draft_no_wager)) }, colors = colors)
+      apps.forEach { app ->
+        FilterChip(selected = wager == app.id, onClick = { onWager(app.id) }, label = { Text(app.name) }, colors = colors)
+      }
     }
   }
 }

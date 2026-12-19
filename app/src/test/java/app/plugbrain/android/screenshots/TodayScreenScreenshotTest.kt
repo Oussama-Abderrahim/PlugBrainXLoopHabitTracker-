@@ -1,12 +1,14 @@
 package app.plugbrain.android.screenshots
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import app.plugbrain.android.habits.DueState
 import app.plugbrain.android.habits.game.Brain
 import app.plugbrain.android.habits.game.HabitHealth
 import app.plugbrain.android.repository.BossStatus
+import app.plugbrain.android.ui.boss.LocalAppName
 import app.plugbrain.android.ui.main.presentation.DashboardStatus
 import app.plugbrain.android.ui.main.presentation.MainScreenState
 import app.plugbrain.android.ui.main.presentation.RequiredPermission
@@ -172,21 +174,23 @@ class TodayScreenScreenshotTest {
         habits: TodayHabits = this.habits,
         boss: BossStatus = BossSamples.fighting,
     ) {
-        PlugBrainTheme(dynamicColor = false, darkTheme = darkTheme) {
-            TodayScreen(
-                state = MainScreenState(status = status, bankedMinutes = 25),
-                habits = habits,
-                onToggle = {},
-                onOpen = {},
-                onReportClick = {},
-                boss = boss,
-                onEarnTimeClick = {},
-                onAppsClick = {},
-                onTurnBackOn = {},
-                onBatteryOptimizationClick = {},
-                onBackgroundPopupsClick = {},
-                date = LocalDate.of(2026, 12, 1),
-            )
+        CompositionLocalProvider(LocalAppName provides { BossSamples.appNames[it] ?: it }) {
+            PlugBrainTheme(dynamicColor = false, darkTheme = darkTheme) {
+                TodayScreen(
+                    state = MainScreenState(status = status, bankedMinutes = 25),
+                    habits = habits,
+                    onToggle = {},
+                    onOpen = {},
+                    onReportClick = {},
+                    boss = boss,
+                    onEarnTimeClick = {},
+                    onAppsClick = {},
+                    onTurnBackOn = {},
+                    onBatteryOptimizationClick = {},
+                    onBackgroundPopupsClick = {},
+                    date = LocalDate.of(2026, 12, 1),
+                )
+            }
         }
     }
 }

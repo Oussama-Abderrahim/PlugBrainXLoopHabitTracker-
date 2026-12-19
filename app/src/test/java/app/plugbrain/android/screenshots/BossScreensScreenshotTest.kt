@@ -5,10 +5,15 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import app.plugbrain.android.habits.boss.Shop
 import app.plugbrain.android.ui.boss.BossPage
 import app.plugbrain.android.ui.boss.BossScreen
+import app.plugbrain.android.ui.boss.LocalAppName
 import app.plugbrain.android.ui.boss.draft.BossDraftScreen
+import app.plugbrain.android.ui.challenges.compose.ClosedAppScreen
 import app.plugbrain.android.ui.challenges.compose.NoBossScreen
+import app.plugbrain.android.ui.shop.MenuEditor
+import app.plugbrain.android.ui.shop.ShopScreen
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 import org.junit.Rule
 import org.junit.Test
@@ -57,13 +62,43 @@ class BossScreensScreenshotTest {
         paparazzi.snapshot { theme(dark = true) { NoBossScreen({}, {}, {}) } }
     }
 
+    @Test
+    fun closedAppGateTest() {
+        paparazzi.snapshotWithLargeFont { theme { ClosedAppScreen({}) } }
+    }
+
+    @Test
+    fun closedAppGateDarkTest() {
+        paparazzi.snapshot { theme(dark = true) { ClosedAppScreen({}) } }
+    }
+
+    @Test
+    fun shopTest() {
+        paparazzi.snapshotWithLargeFont { theme { ShopScreen(BossSamples.shop, { _, _ -> }, {}, {}, {}) } }
+    }
+
+    @Test
+    fun shopDarkTest() {
+        paparazzi.snapshot { theme(dark = true) { ShopScreen(BossSamples.shop, { _, _ -> }, {}, {}, {}) } }
+    }
+
+    @Test
+    fun shopClosedTest() {
+        paparazzi.snapshot { theme { ShopScreen(BossSamples.closedShop, { _, _ -> }, {}, {}, {}) } }
+    }
+
+    @Test
+    fun shopMenuEditorTest() {
+        paparazzi.snapshot { theme { MenuEditor(Shop.FIRST_MENU.take(4), {}, {}) } }
+    }
+
     // Inspection mode skips the gate's entrance animation, as Paparazzi doesn't turn it on.
     @Composable
     private fun theme(
         dark: Boolean = false,
         content: @Composable () -> Unit,
     ) {
-        CompositionLocalProvider(LocalInspectionMode provides true) {
+        CompositionLocalProvider(LocalInspectionMode provides true, LocalAppName provides { BossSamples.appNames[it] ?: it }) {
             PlugBrainTheme(dynamicColor = false, darkTheme = dark, content = content)
         }
     }

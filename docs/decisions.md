@@ -133,7 +133,7 @@ getting a bit heavy now".
 Asked after some weeks of use: "the levels are having no impact. Very arbitrary … the boss health (e.g a boss
 per week, or a target you choose the boss each week or you may challenge a big one. Maybe a reward
 system (cheat meal...)". The picks came from a list of options; the rules were then agreed in four
-stages. Stages 1 and 2, the engine and the fight on screen, are in.
+stages. Stages 1 to 3, the engine, the fight on screen, and the stakes and the shop, are in.
 
 | Decision | Why |
 | --- | --- |
@@ -146,7 +146,13 @@ stages. Stages 1 and 2, the engine and the fight on screen, are in.
 | **Coins**: a prize a day by difficulty; an escape leaves a **debt** as far as you fell short; a **rematch** pays half as much again and refunds the old debt | "Coin debt, as far as you fell short", "The boss comes back" |
 | **Bosses from Trails**, the arcs played only (Sky, Crossbell, Cold Steel); **pictures from the gallery, on the phone only** | "Let's take names from Trails (Falcom) series bosses"; their art can't go in a public repository |
 | The Brain level and its start day are **gone**; XP stays as damage | Replaced: "the levels are having no impact" |
-| To come: the shop and passes (stage 3), the victory buff, the curse and a wager; the monthly raid, the trophy wall and records (stage 4) | Agreed in the rules page |
+| **Victory buff** +5 min on every app (+10 after a Titan), **curse** −5, for 7 days; the newest replaces the last | "Victory buff", "The boss's curse"; never stacking keeps limits readable |
+| **A wager** in the draft: the app named is **closed the whole next day** on a loss, no habit or bank opening it | "Your own wager"; a stake that can't be bought off |
+| **The shop**, closed while coins or the bank owe; treats **on honor**, passes the app applies: shield 120, skip pass 150, free night 19:00–23:00 200, double bank day 250 | "Shop closed while the bank owes", "A reward shop — Suggest a first list", "Rewards the app gives — … passes, like a free night or a shield" |
+| The first menu: coffee out 80, sweet treat 120, movie night 250, gaming evening 300, cheat meal 400, new book 500, day trip 1,200, new game 1,500; **editable** | Suggested in the rules page, "all of it editable" |
+| A free night's minutes **don't count** against the limit afterwards, and aren't charged as overdue | Otherwise the gate would come back at 23:00 owing the whole night |
+| A double bank day doubles **rewards only**; a miss still costs its own | "Habit rewards count twice tomorrow" |
+| To come: the monthly raid, the trophy wall and records (stage 4) | Agreed in the rules page |
 
 ## Screens
 

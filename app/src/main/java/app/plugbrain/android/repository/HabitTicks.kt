@@ -52,6 +52,10 @@ class HabitTicks(
       checks.withValue(habitId, day, if (Checkmark.isYes(checks.value(habitId, day))) null else Checkmark.YES_MANUAL)
     }
 
+  /** A skip pass bought in the shop: [habitId] skipped on [day], excused, a miss given back. @return as [toggle]. */
+  suspend fun skip(habitId: String, day: Long, source: String): List<GameEvent> =
+    change(habitId, day, source) { it.withValue(habitId, day, Checkmark.SKIP) }
+
   /** A tap on a reminder's button: done, and left as it is when it already was. @return as [toggle]. */
   suspend fun done(habitId: String, day: Long, source: String): List<GameEvent> =
     if (tracker.current().value(habitId, day) == Checkmark.YES_MANUAL) {
@@ -91,10 +95,11 @@ class HabitTicks(
     else -> Unit
   }
 
-  // Only today's ticks move the time bank. @return the minutes moved.
+  // Only today's ticks move the time bank, twice the reward on a double bank day. @return the minutes moved.
   private suspend fun moveTimeBank(habitId: String, day: Long, event: JournalEvent): Int {
     val habit = habitRepository.habits().firstOrNull { it.id == habitId }
-    val minutes = habit?.rewardMinutes?.takeIf { day == clock.today() && event != JournalEvent.MARK } ?: return 0
+    val reward = habit?.rewardMinutes?.takeIf { day == clock.today() && event != JournalEvent.MARK } ?: return 0
+    val minutes = timeBank.reward(reward)
     if (event == JournalEvent.TICK) {
       timeBank.deposit(minutes)
     } else {

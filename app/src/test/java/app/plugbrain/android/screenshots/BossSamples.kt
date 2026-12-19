@@ -8,13 +8,21 @@ import app.plugbrain.android.habits.boss.FightResult
 import app.plugbrain.android.habits.boss.FightState
 import app.plugbrain.android.habits.boss.Hit
 import app.plugbrain.android.habits.boss.Ladder
+import app.plugbrain.android.habits.boss.LimitStake
 import app.plugbrain.android.habits.boss.Offer
+import app.plugbrain.android.habits.boss.Pass
+import app.plugbrain.android.habits.boss.Purchase
 import app.plugbrain.android.habits.boss.Roster
+import app.plugbrain.android.habits.boss.Shop
 import app.plugbrain.android.habits.game.FullRow
 import app.plugbrain.android.repository.BossStatus
 import app.plugbrain.android.ui.boss.BossPage
 import app.plugbrain.android.ui.boss.draft.DraftOffer
 import app.plugbrain.android.ui.boss.draft.DraftState
+import app.plugbrain.android.ui.shop.PassBlock
+import app.plugbrain.android.ui.shop.PassChoice
+import app.plugbrain.android.ui.shop.PassOffer
+import app.plugbrain.android.ui.shop.ShopState
 import java.time.LocalDate
 
 /** A fight against Walter four days in, a week from Sunday, and the draft after Luciola escaped. */
@@ -81,6 +89,8 @@ internal object BossSamples {
             FightState(walter, days, healthLeft = 7_308, defeatedOn = null, outcome = FightOutcome.ONGOING, today = today),
             Ladder(level = 6, lossStreak = 1),
             coins = 412,
+            stake = LimitStake("renne", 5, from = today - 5, until = today + 1),
+            wager = "com.instagram.android",
         )
 
     val between =
@@ -88,6 +98,16 @@ internal object BossSamples {
             FightResult("luciola", Difficulty.CHAMPION, won = false, day = today - 1, coins = -51),
             Ladder(level = 6, lossStreak = 2),
             coins = 361,
+            stake = LimitStake("luciola", -5, from = today, until = today + 6),
+            today = today,
+        )
+
+    /** The apps' names, which screenshots can't get from the phone. */
+    val appNames =
+        mapOf(
+            "com.instagram.android" to "Instagram",
+            "com.kiloo.subwaysurf" to "Subway Surfers",
+            "com.facebook.katana" to "Facebook",
         )
 
     val names =
@@ -115,5 +135,32 @@ internal object BossSamples {
             toSaturday = 4,
             ladder = Ladder(level = 6, lossStreak = 2),
             coins = 361,
+            apps = appNames.map { (id, name) -> PassChoice(id, name) },
+            wager = "com.instagram.android",
         )
+
+    val shop =
+        ShopState(
+            coins = 412,
+            bankMinutes = 25,
+            passes =
+                listOf(
+                    PassOffer(Pass.SHIELD, listOf(PassChoice("fajr", "الفجر 🕌", shields = 1), PassChoice("read", "📖 Read 10 pages"))),
+                    PassOffer(Pass.SKIP, block = PassBlock.NOTHING_TO_SKIP),
+                    PassOffer(Pass.FREE_NIGHT, appNames.map { (id, name) -> PassChoice(id, name) }),
+                    PassOffer(Pass.DOUBLE_BANK, block = PassBlock.DOUBLE_BANK_TAKEN),
+                ),
+            treats = Shop.FIRST_MENU,
+            bought =
+                listOf(
+                    Purchase(today, 250, Pass.DOUBLE_BANK),
+                    Purchase(today - 1, 80, name = "☕ Coffee out"),
+                    Purchase(today - 3, 120, Pass.SHIELD, target = "fajr"),
+                ),
+            names = names,
+            today = today,
+        )
+
+    /** The shop closed: a boss escaped and left a debt. */
+    val closedShop = shop.copy(coins = -51, bought = emptyList())
 }

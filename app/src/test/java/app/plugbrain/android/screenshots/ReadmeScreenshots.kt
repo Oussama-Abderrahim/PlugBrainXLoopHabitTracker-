@@ -55,6 +55,7 @@ import app.plugbrain.android.habits.stats.ReportSpan
 import app.plugbrain.android.repository.model.PermissionsState
 import app.plugbrain.android.ui.about.AboutSheet
 import app.plugbrain.android.ui.boss.BossScreen
+import app.plugbrain.android.ui.boss.LocalAppName
 import app.plugbrain.android.ui.boss.draft.BossDraftScreen
 import app.plugbrain.android.ui.challenges.compose.HabitChallengeScreen
 import app.plugbrain.android.ui.challenges.compose.UnlockSheet
@@ -69,6 +70,7 @@ import app.plugbrain.android.ui.main.presentation.AppToday
 import app.plugbrain.android.ui.main.presentation.DashboardStatus
 import app.plugbrain.android.ui.main.presentation.MainScreenState
 import app.plugbrain.android.ui.report.BrainReportScreen
+import app.plugbrain.android.ui.shop.ShopScreen
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 import app.plugbrain.android.ui.theme.Primary300
 import app.plugbrain.android.ui.theme.SoraFontFamily
@@ -320,6 +322,14 @@ class ReadmeScreenshots {
         }
 
     @Test
+    fun shop() =
+        paparazzi.snapshot {
+            framed("The shop", "Coins buy treats and passes") {
+                ShopScreen(state = BossSamples.shop, onBuyPass = { _, _ -> }, onBuyTreat = {}, onSaveMenu = {}, onClose = {})
+            }
+        }
+
+    @Test
     fun brainReport() =
         paparazzi.snapshot {
             framed("Brain report", "Your week, in numbers", dark = true) {
@@ -504,7 +514,7 @@ class ReadmeScreenshots {
         screen: @Composable (shownHeight: Dp) -> Unit,
     ) {
         // The gate's entrance animation and sheets skip straight to their end in inspection mode.
-        CompositionLocalProvider(LocalInspectionMode provides true) {
+        CompositionLocalProvider(LocalInspectionMode provides true, LocalAppName provides { BossSamples.appNames[it] ?: it }) {
             PlugBrainTheme(dynamicColor = false, darkTheme = false) {
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val phoneWidth = maxWidth

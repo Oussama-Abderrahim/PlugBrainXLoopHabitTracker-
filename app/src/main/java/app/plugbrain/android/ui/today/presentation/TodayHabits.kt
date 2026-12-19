@@ -3,6 +3,7 @@ package app.plugbrain.android.ui.today.presentation
 import app.plugbrain.android.habits.Due
 import app.plugbrain.android.habits.DueState
 import app.plugbrain.android.habits.HabitSchedule
+import app.plugbrain.android.habits.boss.Stakes
 import app.plugbrain.android.habits.game.Brain
 import app.plugbrain.android.habits.game.BrainGame
 import app.plugbrain.android.habits.game.HabitHealth
@@ -36,6 +37,7 @@ data class TodayHabits(
   val needsYou: List<HabitTile> = emptyList(),
   val brain: Brain? = null,
   val lostMinutes: Int = 0,
+  val isDoubleBank: Boolean = false,
 )
 
 /** The habits with one [tag], or of one Loop color when they have none (then [tag] is null). */
@@ -72,14 +74,17 @@ data class HabitTile(
  * The tracker's yes/no habits on [today]. Groups are tags, then Loop colors for the habits without a
  * tag, each in the order of its first habit in the list, its habits in list order. Weeks start on
  * [firstDayOfWeek], for the habits due a few times a week. [misses] says what the ones missed cost.
+ * On a [double bank day][isDoubleBank], rewards count twice.
  */
 fun todayHabits(
   tracker: Tracker,
   today: Long,
   firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
   misses: MissLedger = MissLedger(),
+  isDoubleBank: Boolean = false,
 ): TodayHabits {
-  val rewards = tracker.toHabits().associate { it.id to it.rewardMinutes }
+  val factor = if (isDoubleBank) Stakes.DOUBLE_BANK_FACTOR else 1
+  val rewards = tracker.toHabits().associate { it.id to it.rewardMinutes * factor }
   val habits = tracker.activeHabits.filterNot { it.isNumerical }
   val dues = habits.associate { it.id to (tracker.due(it.id, today, firstDayOfWeek) ?: Due(DueState.DUE)) }
   val tiles = habits.map { habit ->
@@ -116,6 +121,7 @@ fun todayHabits(
     needsYou = needsYou(tiles, dues, tracker),
     brain = BrainGame(tracker, firstDayOfWeek).brain(today),
     lostMinutes = misses.lostOn(today),
+    isDoubleBank = isDoubleBank,
   )
 }
 

@@ -9,15 +9,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Storefront
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -26,11 +32,14 @@ import app.plugbrain.android.R
 import app.plugbrain.android.habits.boss.FightResult
 import app.plugbrain.android.habits.boss.FightState
 import app.plugbrain.android.habits.boss.Ladder
+import app.plugbrain.android.habits.boss.LimitStake
 import app.plugbrain.android.repository.BossStatus
 import app.plugbrain.android.ui.designsystem.components.button.PlugButtonPrimary
 import app.plugbrain.android.ui.today.bossName
 import app.plugbrain.android.ui.today.flameColor
 import app.plugbrain.android.ui.today.rankName
+import app.plugbrain.android.ui.today.xpColor
+import app.plugbrain.android.util.appLabel
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.abs
@@ -48,6 +57,7 @@ fun BossCard(
   onPickBoss: () -> Unit,
   modifier: Modifier = Modifier,
   perfectDays: Int = 0,
+  onShop: () -> Unit = {},
 ) {
   Surface(
     shape = RoundedCornerShape(16.dp),
@@ -64,7 +74,48 @@ fun BossCard(
         is BossStatus.Between -> Between(status.result, onPickBoss)
       }
       LadderLine(status.ladder, status.coins, perfectDays)
+      StakesRow(status, onShop)
     }
+  }
+}
+
+/** The name an app has under its icon; screenshots, without the apps, give their own. */
+val LocalAppName = staticCompositionLocalOf<((String) -> String)?> { null }
+
+/** The buff or curse on, the app wagered on the fight, and the way into the shop. */
+@Composable
+internal fun StakesRow(status: BossStatus, onShop: () -> Unit) {
+  val context = LocalContext.current
+  val appName = LocalAppName.current ?: context::appLabel
+  Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
+      status.stake?.let { stake ->
+        Text(text = stakeText(stake, status.today), style = MaterialTheme.typography.bodySmall, color = if (stake.isBuff) MaterialTheme.colorScheme.primary else bossColor())
+      }
+      (status as? BossStatus.Fighting)?.wager?.let { app ->
+        Text(text = stringResource(R.string.boss_wager, appName(app)), style = MaterialTheme.typography.bodySmall, color = bossColor())
+      }
+    }
+    TextButton(onClick = onShop) {
+      Icon(imageVector = Icons.Rounded.Storefront, contentDescription = null, tint = xpColor())
+      Text(text = stringResource(R.string.boss_shop), color = xpColor(), modifier = Modifier.padding(start = 6.dp))
+    }
+  }
+}
+
+/** "Victory buff: +5 min on every app, 6 days left", or a boss's curse. */
+@Composable
+internal fun stakeText(stake: LimitStake, today: Long): String {
+  val days = stake.daysLeft(today)
+  val left = if (today < stake.from) {
+    pluralStringResource(R.plurals.boss_stake_from_tomorrow, days, days)
+  } else {
+    pluralStringResource(R.plurals.boss_stake_days, days, days)
+  }
+  return if (stake.isBuff) {
+    stringResource(R.string.boss_buff, stake.minutes, left)
+  } else {
+    stringResource(R.string.boss_curse, bossName(stake.bossId), -stake.minutes, left)
   }
 }
 

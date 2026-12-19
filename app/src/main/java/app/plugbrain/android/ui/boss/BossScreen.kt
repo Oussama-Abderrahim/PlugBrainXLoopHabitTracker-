@@ -56,6 +56,7 @@ fun BossScreen(
   onPickBoss: () -> Unit,
   onClose: () -> Unit,
   modifier: Modifier = Modifier,
+  onShop: () -> Unit = {},
 ) {
   val fighting = page?.status as? BossStatus.Fighting
   Scaffold(
@@ -87,7 +88,12 @@ fun BossScreen(
         when (val status = page.status) {
           is BossStatus.Fighting -> {
             item(key = "head") { Head(status.state, picture, onPickPicture) }
-            item(key = "ladder") { LadderLine(status.ladder, status.coins) }
+            item(key = "ladder") {
+              Column {
+                LadderLine(status.ladder, status.coins)
+                StakesRow(status, onShop)
+              }
+            }
             items(status.state.days.reversed(), key = { it.day }) { day -> Day(day, page.names) }
           }
           is BossStatus.Between -> item(key = "between") {
@@ -98,6 +104,7 @@ fun BossScreen(
               )
               PlugButtonPrimary(text = stringResource(R.string.boss_pick), onClick = onPickBoss, modifier = Modifier.fillMaxWidth())
               LadderLine(status.ladder, status.coins)
+              StakesRow(status, onShop)
             }
           }
         }

@@ -7,15 +7,12 @@ import androidx.lifecycle.viewModelScope
 import app.plugbrain.android.appsusage.AppsUsageStats
 import app.plugbrain.android.appsusage.InstalledAppsRepository
 import app.plugbrain.android.blocking.AppLimit
+import app.plugbrain.android.blocking.BlockingState
 import app.plugbrain.android.blocking.DayLocked
 import app.plugbrain.android.blocking.LimitRules
 import app.plugbrain.android.blocking.TimeBank
-import app.plugbrain.android.blocking.Unlocks
 import app.plugbrain.android.datastore.DEFAULT_DAILY_LIMIT_MINUTES
-import app.plugbrain.android.datastore.getAppLimits
-import app.plugbrain.android.datastore.getAppUnlocks
 import app.plugbrain.android.datastore.getDayStart
-import app.plugbrain.android.datastore.getFightEnd
 import app.plugbrain.android.datastore.getTimeBank
 import app.plugbrain.android.datastore.getTimestamps
 import app.plugbrain.android.datastore.getUserSettings
@@ -23,12 +20,12 @@ import app.plugbrain.android.datastore.hasSavedSetup
 import app.plugbrain.android.datastore.setAppLimit
 import app.plugbrain.android.datastore.setDayStart
 import app.plugbrain.android.habits.journal.JournalEvent
+import app.plugbrain.android.repository.BlockingInputs
 import app.plugbrain.android.repository.PermissionsRepository
+import app.plugbrain.android.repository.blockingInputs
 import app.plugbrain.android.repository.model.PermissionsState
 import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.util.Clock
-import app.plugbrain.android.util.dayOf
-import app.plugbrain.android.util.startOfDay
 import app.plugbrain.android.util.today
 import java.time.LocalTime
 import kotlinx.coroutines.Job
@@ -42,13 +39,11 @@ import timber.log.Timber
 // TODO Create a separate constants file
 private const val ONE_MINUTE = 60_000L
 
-// What the dashboard reads about the day: the limits, unlocks, time bank and day start as saved.
+// What the dashboard reads about the day: what blocking is worked out from, the time bank and the day start as saved.
 private data class DaySettings(
-  val limits: Map<String, DayLocked<AppLimit>>,
-  val unlocks: Map<String, Unlocks>,
+  val inputs: BlockingInputs,
   val bank: TimeBank?,
   val dayStart: DayLocked<LocalTime>,
-  val fightEnd: Long?,
 )
 
 class MainScreenViewModel(
@@ -82,29 +77,29 @@ class MainScreenViewModel(
         permissionsRepository.getPermissions(),
         dataStore.getUserSettings(),
         dataStore.getTimestamps(),
-        combine(dataStore.getAppLimits(), dataStore.getAppUnlocks(), dataStore.getTimeBank(), dataStore.getDayStart(), dataStore.getFightEnd(), ::DaySettings),
+        combine(dataStore.blockingInputs(), dataStore.getTimeBank(), dataStore.getDayStart(), ::DaySettings),
         installedAppsRepository.getInstalledApps(),
       ) { permissions, settings, timestamps, day, installedApps ->
-        val (limits, unlocks, bank) = day
+        val (inputs, bank) = day
         val now = clock.now()
-        val today = clock.dayOf(now)
+        val state = inputs.stateAt(now, clock)
+        val today = state.today
         val usedMillis = appsUsageStats.getUsagePerPackage(
-          startTime = clock.startOfDay(now),
+          startTime = state.dayStart,
           endTime = now,
           filterPackages = settings.distractiveApps,
         )
         val blockedApps = installedApps.filter { it.packageName in settings.distractiveApps }
-        val limitsToday = LimitRules.todaysLimits(limits, today, day.fightEnd)
         val appsToday = blockedApps.mapNotNull { app ->
-          val saved = limits[app.packageName] ?: return@mapNotNull null
+          val saved = inputs.limits[app.packageName] ?: return@mapNotNull null
           val limit = saved.on(today)
-          val appUnlocks = unlocks[app.packageName]?.takeIf { it.day == today }
+          val appUnlocks = state.unlocks[app.packageName]?.takeIf { it.day == today }
           AppToday(
             app = app,
             limit = limit,
             nextLimit = saved.pending(today),
-            usedMinutes = (usedMillis[app.packageName] ?: 0L) / ONE_MINUTE,
-            allowedMinutes = LimitRules.allowedMinutes(limitsToday[app.packageName] ?: limit, appUnlocks, today),
+            usedMinutes = (usedMillis[app.packageName] ?: 0L) / ONE_MINUTE - freeMinutes(app.packageName, state, now),
+            allowedMinutes = LimitRules.allowedMinutes(state.limits[app.packageName] ?: limit, appUnlocks, today),
             unlocks = appUnlocks?.count ?: 0,
           )
         }
@@ -123,12 +118,18 @@ class MainScreenViewModel(
           dayStart = day.dayStart.on(today),
           nextDayStart = day.dayStart.pending(today),
           permissions = permissions,
-          needsBoss = blockedApps.isNotEmpty() && !LimitRules.isFightOn(today, day.fightEnd),
+          needsBoss = blockedApps.isNotEmpty() && !state.isFightOn,
         )
       }.collect {
         _mainScreenState.value = it
       }
     }
+  }
+
+  // The minutes of a free night, which don't count against the limit.
+  private fun freeMinutes(packageName: String, state: BlockingState, now: Long): Long {
+    val window = state.freeWindows[packageName]?.takeIf { it.first < now } ?: return 0L
+    return (appsUsageStats.getUsagePerPackage(window.first, minOf(window.last + 1, now), setOf(packageName))[packageName] ?: 0L) / ONE_MINUTE
   }
 
   /** Changes an app's daily limit from tomorrow on; the dashboard picks it up from the settings flow. */

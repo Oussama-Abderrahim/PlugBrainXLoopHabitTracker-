@@ -63,6 +63,7 @@ import app.plugbrain.android.ui.reminders.RemindersViewModel
 import app.plugbrain.android.ui.reminders.remindersSummaryText
 import app.plugbrain.android.ui.report.BrainReportActivity
 import app.plugbrain.android.ui.selectapps.AppsSelectionActivity
+import app.plugbrain.android.ui.shop.ShopActivity
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 import app.plugbrain.android.ui.today.TodayScreen
 import app.plugbrain.android.ui.today.gameMessage
@@ -194,6 +195,7 @@ class MainActivity : ComponentActivity() {
       bossPicture = bossPicture(),
       onBossClick = { startActivity(BossActivity.intent(this)) },
       onPickBoss = { startActivity(BossDraftActivity.intent(this)) },
+      onShopClick = { startActivity(ShopActivity.intent(this)) },
       onReportClick = { startActivity(BrainReportActivity.intent(this)) },
       // The gate's screen without an app: habits done there only fill the time bank.
       onEarnTimeClick = { navigateTo(ChallengeActivity::class.java) },

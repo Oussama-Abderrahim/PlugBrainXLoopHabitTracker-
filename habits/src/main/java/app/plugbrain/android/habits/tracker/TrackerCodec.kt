@@ -20,11 +20,12 @@ import java.time.format.DateTimeParseException
  * Habit,<position>,<name>,<type>,<question>,<description>,<frequency>,<per days>,<color>,<unit>,<target type>,<target>,<archived>,<category>,<id>
  * Setup,<habit id>,<COUNTER or CONFIRM>,<target>,<text>,<from>,<until>,<reward minutes>,<unused>,<weekdays>,<BONUS or empty>
  * Entry,<habit id>,<epoch day>,<value>
+ * Shield,<habit id>,<epoch day>
  * ```
  *
  * Weekdays are ISO numbers, Monday 1, separated by spaces ("1 3 5"). Version 1 files have neither
  * ids, which then come from the names, nor setups; older version 2 files have no weekdays or bonus
- * columns, and older versions of the app ignore them. The unused column held a gate level, which
+ * columns, nor shields bought in the shop, and older versions of the app ignore them. The unused column held a gate level, which
  * habits no longer have; it's written empty and ignored.
  */
 object TrackerCodec {
@@ -33,6 +34,7 @@ object TrackerCodec {
   private const val HABIT = "Habit"
   private const val SETUP = "Setup"
   private const val ENTRY = "Entry"
+  private const val SHIELD = "Shield"
   private const val COUNTER = "COUNTER"
   private const val CONFIRM = "CONFIRM"
   private const val BONUS = "BONUS"
@@ -44,6 +46,7 @@ object TrackerCodec {
     tracker.entries.forEach { (id, days) ->
       days.toSortedMap().forEach { (day, value) -> append(csvLine(listOf(ENTRY, id, day.toString(), value.toString()))) }
     }
+    tracker.shields.forEach { (id, days) -> days.forEach { day -> append(csvLine(listOf(SHIELD, id, day.toString()))) } }
   }
 
   /** @throws IllegalArgumentException when [text] isn't a tracker save file. */
@@ -56,7 +59,10 @@ object TrackerCodec {
     rows.filter { it.firstOrNull() == ENTRY }.mapNotNull(::entryOf).forEach { (id, day, value) ->
       entries.getOrPut(id) { mutableMapOf() }[day] = value
     }
-    return Tracker(habits, entries, setups)
+    val shields = rows.filter { it.firstOrNull() == SHIELD }
+      .mapNotNull { row -> row.getOrNull(2)?.toLongOrNull()?.let { row[1] to it } }
+      .groupBy({ it.first }, { it.second })
+    return Tracker(habits, entries, setups, shields)
   }
 
   @Suppress("MagicNumber") // The column order of an Entry line.

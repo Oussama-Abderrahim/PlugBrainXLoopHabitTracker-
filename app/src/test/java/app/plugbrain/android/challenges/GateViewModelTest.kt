@@ -22,6 +22,7 @@ import app.plugbrain.android.ui.challenges.presentation.Banked
 import app.plugbrain.android.ui.challenges.presentation.GateViewModel
 import app.plugbrain.android.util.Clock
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -50,6 +51,7 @@ class GateViewModelTest {
     private val tracker by lazy { TrackerRepository(File(rule.root, "tracker.csv")) }
     private var habits: List<Habit> = emptyList()
     private val today = epochDay(NOW)
+    private val closed = MutableStateFlow<Set<String>>(emptySet())
 
     @Before
     fun setup() {
@@ -63,7 +65,7 @@ class GateViewModelTest {
                 picker = HabitPicker(Random(seed = 1)),
                 tracker = tracker,
             )
-        viewModel = rule.cleared(GateViewModel(repository, clock, bank))
+        viewModel = rule.cleared(GateViewModel(repository, clock, bank, closedApps = closed))
     }
 
     @Test
@@ -327,4 +329,32 @@ class GateViewModelTest {
         id: String,
         target: Int = 100,
     ) = Habit(id = id, name = id, task = HabitTask.Counter(text = id, target = target))
+
+    @Test
+    fun anAppALostWagerClosedShowsAsClosedUntilItIsnt() {
+        runBlocking {
+            closed.value = setOf("com.example.video")
+
+            viewModel.start("com.example.video")
+
+            viewModel.isClosed.awaitMatching { it }
+            closed.value = setOf("com.example.chat")
+            viewModel.isClosed.awaitMatching { !it }
+        }
+    }
+
+    @Test
+    fun aDoubleBankDayShowsAndBanksTwiceTheReward() {
+        runBlocking {
+            bank.doubleBank.value = true
+            habits = listOf(counter("tasbih", target = 1))
+            val reward = habits.single().rewardMinutes
+            showChallenge()
+
+            viewModel.rewardMinutes.awaitMatching { it == 2 * reward }
+            viewModel.stepHabit()
+            viewModel.banked.awaitMatching { it?.minutes == 2 * reward }
+            assertEquals(listOf(2 * reward), bank.deposits)
+        }
+    }
 }

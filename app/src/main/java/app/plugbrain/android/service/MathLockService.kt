@@ -6,26 +6,19 @@ import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import app.plugbrain.android.blocking.AppLimit
 import app.plugbrain.android.blocking.BlockingEngine
 import app.plugbrain.android.blocking.BlockingState
-import app.plugbrain.android.blocking.DayLocked
 import app.plugbrain.android.blocking.Decision
-import app.plugbrain.android.blocking.LimitRules
-import app.plugbrain.android.blocking.Unlocks
 import app.plugbrain.android.blocking.UsageLimit
 import app.plugbrain.android.blocking.Warning
-import app.plugbrain.android.datastore.getAppLimits
-import app.plugbrain.android.datastore.getAppUnlocks
-import app.plugbrain.android.datastore.getFightEnd
 import app.plugbrain.android.datastore.setLastUsageTime
 import app.plugbrain.android.habits.journal.JournalEvent
+import app.plugbrain.android.repository.BlockingInputs
+import app.plugbrain.android.repository.blockingInputs
 import app.plugbrain.android.stats.DailyStats
 import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.ui.challenges.ChallengeActivity
 import app.plugbrain.android.util.Clock
-import app.plugbrain.android.util.dayOf
-import app.plugbrain.android.util.startOfDay
 import app.plugbrain.android.watch.BlockingWatch
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -34,7 +27,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -72,9 +64,7 @@ class MathLockService : AccessibilityService() {
 
   private val warningToasts by lazy { WarningToasts(this) }
 
-  private var limits: Map<String, DayLocked<AppLimit>> = emptyMap()
-  private var unlocks: Map<String, Unlocks> = emptyMap()
-  private var fightEnd: Long? = null
+  private var inputs = BlockingInputs()
 
   private val engine by lazy {
     BlockingEngine(
@@ -138,26 +128,12 @@ class MathLockService : AccessibilityService() {
 
   private fun getData() {
     serviceScope.launch {
-      combine(dataStore.getAppLimits(), dataStore.getAppUnlocks(), dataStore.getFightEnd(), ::Triple).collect { (savedLimits, savedUnlocks, end) ->
-        limits = savedLimits
-        unlocks = savedUnlocks
-        fightEnd = end
-      }
+      dataStore.blockingInputs().collect { inputs = it }
     }
   }
 
-  private fun blockingState(): BlockingState {
-    val now = clock.now()
-    val today = clock.dayOf(now)
-    // Between boss fights every limited app is closed: picking the next boss opens them again.
-    return BlockingState(
-      limits = LimitRules.todaysLimits(limits, today, fightEnd),
-      unlocks = unlocks,
-      today = today,
-      dayStart = clock.startOfDay(now),
-      isFightOn = LimitRules.isFightOn(today, fightEnd),
-    )
-  }
+  // Between boss fights every limited app is closed: picking the next boss opens them again.
+  private fun blockingState(): BlockingState = inputs.stateAt(clock.now(), clock)
 
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {
     if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return

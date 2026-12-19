@@ -32,7 +32,7 @@ No ads, no tracking, no internet needed.
 ---
 
 <div align="center">
-  <img src="assets/readme/brain-enforcer/today.png" alt="Today screen: the boss fight with Walter, 7,308 of 10,500 health and 4 days left, then the day's stats, the habits that need you, then habits as tiles in rows by tag, each with its score ring, a tick once done, a health dot and a streak flame" width="24%" />
+  <img src="assets/readme/brain-enforcer/today.png" alt="Today screen: the boss fight with Walter, 7,308 of 10,500 health and 4 days left, a victory buff, Instagram wagered and the way into the shop, then the day's stats, the habits that need you, then habits as tiles in rows by tag, each with its score ring, a tick once done, a health dot and a streak flame" width="24%" />
   <img src="assets/readme/brain-enforcer/gate.png" alt="The gate over a distracting app: a push-ups counter at 13 of 20 that earns 15 minutes, with Another habit and Use banked time" width="24%" />
   <img src="assets/readme/brain-enforcer/time-bank.png" alt="Limits screen in dark mode: minutes left today, 25 minutes in the time bank, and each app's daily limit, one of them changing from tomorrow" width="24%" />
   <img src="assets/readme/brain-enforcer/any-habit.png" alt="Habit editor: Push-ups, tagged Body, counted on the counter 20 times for a 15 minute reward" width="24%" />
@@ -49,7 +49,7 @@ want more of in your day.
 - ✅ **Done is done.** A habit done today isn't asked for again. When every habit for now is done, only banked time opens the app.
 - 🔒 **No loosening on the spot.** A new app limit only applies from tomorrow, and so does a new start of the day. Today's limit is today's limit.
 - 📊 **Your tracker, built in.** Bring your habits and their history from Loop Habit Tracker, with Loop's own scores. Tick them on the Today screen or from home-screen widgets. Daily, on set weekdays, a few times a week or a month; a must, or a bonus.
-- ⚔️ **Boss fights.** Pick a boss for the days you have: every habit is a hit, every miss heals it. Beat it for coins and a level; let it escape and you owe. No boss, no free minutes.
+- ⚔️ **Boss fights.** Pick a boss for the days you have: every habit is a hit, every miss heals it. Beat it for coins and a level; let it escape and you owe. Spend the coins on treats and passes. No boss, no free minutes.
 - 🔔 **Gentle reminders.** An evening check-in and a nudge or two when a habit slips, never more than you allow, never in quiet hours.
 - 🛡️ **No free minutes.** If Android stops the blocking, a notice says so and About shows what to fix. Time an app ran past its limit while the gate was away is taken from the bank once it's back, the same day.
 - 🔐 **Private by design.** Like PlugBrain: no internet permission, no account, no analytics. Nothing leaves your phone.
@@ -103,14 +103,20 @@ what its tick gave.
   come next: Rank and file, Enforcer, Anguis. One that escapes leaves a debt and comes back for a
   rematch; three losses in a row cost a level. Between fights, the blocked apps stay closed until
   you pick the next boss.
+- **Stakes.** A win gives every app 5 more minutes a day for a week; a loss, the boss's curse,
+  takes 5 off. Wager an app on a fight, and losing closes it all the next day.
+- **The shop.** Coins buy treats, on your honor (a coffee out, a cheat meal, a new game: the menu
+  is yours), and passes the app applies: a shield for a streak, a skip, a free night on one app,
+  a double bank day. It's closed while you owe coins or minutes.
 - **A page per habit.** Its strength over 13 weeks, those weeks day by day, and the weekday it slips
   on.
 - **The Brain report.** A week or a month: musts kept, strength, perfect days, time earned, time in
   the blocked apps, gates walked away from, and the habits that grew stronger or weaker.
 
 <div align="center">
-  <img src="assets/readme/brain-enforcer/boss-fight.png" alt="A boss fight against Walter, Champion and weak to Reading, with 4 days left: the health bar at 7,308 of 10,500, the level, rank and coins, then each day's hits, criticals and the heals of missed musts" width="32%" />
-  <img src="assets/readme/brain-enforcer/boss-draft.png" alt="Picking the next boss in dark mode: Luciola as a Champion rematch weak to Prayers, and Josette as a Minion weak to Body, each with a choice of 3, 4 to Saturday, 5, 7 or 10 days, its health and its prize in coins" width="32%" />
+  <img src="assets/readme/brain-enforcer/boss-fight.png" alt="A boss fight against Walter, Champion and weak to Reading, with 4 days left: the health bar at 7,308 of 10,500, the level, rank and coins, a victory buff and Instagram wagered, then each day's hits, criticals and the heals of missed musts" width="32%" />
+  <img src="assets/readme/brain-enforcer/boss-draft.png" alt="Picking the next boss in dark mode: Instagram wagered on the fight, then Luciola as a Champion rematch weak to Prayers, with a choice of 3, 4 to Saturday, 5, 7 or 10 days, its health and its prize in coins" width="32%" />
+  <img src="assets/readme/brain-enforcer/shop.png" alt="The shop: 412 coins and 25 minutes in the time bank, then the passes (a shield, a skip pass, a free night, a double bank day already bought for tomorrow) and the treats on honor, each with its price" width="32%" />
 </div>
 
 <div align="center">

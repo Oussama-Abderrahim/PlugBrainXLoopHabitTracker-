@@ -22,10 +22,22 @@ data class Unlocks(val day: Long, val count: Int, val allowedMinutes: Long)
 object LimitRules {
   /**
    * Each app's limit on [today]: its own while a boss fight is on, until the fight's last day
-   * [fightEnd]; none at all between fights, so picking the next boss starts the day's free use.
+   * [fightEnd], with [extraMinutes] more, or fewer, from a victory buff or a boss's curse; none at
+   * all between fights, so picking the next boss starts the day's free use. An app [closed] all day,
+   * for a wager lost, has none either.
    */
-  fun todaysLimits(limits: Map<String, DayLocked<AppLimit>>, today: Long, fightEnd: Long?): Map<String, AppLimit> =
-    if (isFightOn(today, fightEnd)) limits.mapValues { it.value.on(today) } else limits.mapValues { NO_FIGHT }
+  fun todaysLimits(
+    limits: Map<String, DayLocked<AppLimit>>,
+    today: Long,
+    fightEnd: Long?,
+    extraMinutes: Int = 0,
+    closed: Set<String> = emptySet(),
+  ): Map<String, AppLimit> = limits.mapValues { (app, limit) ->
+    when {
+      !isFightOn(today, fightEnd) || app in closed -> NO_FIGHT
+      else -> AppLimit((limit.on(today).dailyLimitMinutes + extraMinutes).coerceAtLeast(0))
+    }
+  }
 
   /** Whether a fight ending on [fightEnd] is still on, [today]. */
   fun isFightOn(today: Long, fightEnd: Long?): Boolean = fightEnd != null && today <= fightEnd

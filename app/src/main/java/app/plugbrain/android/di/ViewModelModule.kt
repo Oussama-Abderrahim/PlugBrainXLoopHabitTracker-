@@ -9,6 +9,7 @@ import app.plugbrain.android.reminders.Reminders
 import app.plugbrain.android.repository.AppLimitsRepository
 import app.plugbrain.android.repository.BossRepository
 import app.plugbrain.android.repository.MissedHabits
+import app.plugbrain.android.repository.blockingInputs
 import app.plugbrain.android.stats.JournalRepository
 import app.plugbrain.android.ui.boss.BossViewModel
 import app.plugbrain.android.ui.boss.draft.BossDraftViewModel
@@ -22,11 +23,19 @@ import app.plugbrain.android.ui.onboarding.presentation.OnboardingViewModel
 import app.plugbrain.android.ui.reminders.RemindersViewModel
 import app.plugbrain.android.ui.report.BrainReportViewModel
 import app.plugbrain.android.ui.selectapps.presentation.AppsSelectionViewModel
+import app.plugbrain.android.ui.shop.PassChoice
+import app.plugbrain.android.ui.shop.ShopViewModel
 import app.plugbrain.android.util.Clock
+import app.plugbrain.android.util.appLabel
 import app.plugbrain.android.util.today
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
+import org.koin.core.scope.Scope
 import org.koin.dsl.module
 
 val viewModelModule = module {
@@ -41,16 +50,27 @@ val viewModelModule = module {
       misses = misses.ledger,
       bossStatus = get<BossRepository>().status,
       settleMisses = { misses.settle() },
+      doubleBank = get<AppLimitsRepository>().isDoubleBank(),
     )
   }
   viewModel { HabitEditorViewModel(get(), journal = get()) }
   viewModel { AppsSelectionViewModel(get(), get(), get(), journal = get(), startLimit = get<AppLimitsRepository>()::startLimit) }
   viewModel {
     val clock = get<Clock>()
-    val fightEnd = get<DataStore<Preferences>>().getFightEnd()
-    GateViewModel(get(), clock, get(), journal = get(), bossNeeded = fightEnd.map { !LimitRules.isFightOn(clock.today(), it) })
+    val dataStore = get<DataStore<Preferences>>()
+    val bosses = get<BossRepository>()
+    GateViewModel(
+      get(),
+      clock,
+      get(),
+      journal = get(),
+      bossNeeded = dataStore.getFightEnd().map { !LimitRules.isFightOn(clock.today(), it) },
+      closedApps = dataStore.blockingInputs().map { it.closedOn(clock.today()) },
+      settleFight = { bosses.settle() },
+    )
   }
-  viewModel { BossDraftViewModel(get(), get()) }
+  viewModel { BossDraftViewModel(get(), get(), blockedApps = blockedAppChoices()) }
+  viewModel { ShopViewModel(get(), get(), get(), get(), get(), blockedApps = blockedAppChoices()) }
   viewModel { BossViewModel(get(), get()) }
   viewModel { OnboardingViewModel(get(), get()) }
   viewModel { DataViewModel(get(), get(), get(), get()) }
@@ -67,4 +87,13 @@ val viewModelModule = module {
     val blockedApps = get<DataStore<Preferences>>().getUserSettings().map { it.distractiveApps }.distinctUntilChanged()
     BrainReportViewModel(get(), journal::entries, blockedApps, get())
   }
+}
+
+// The blocked apps, with the names under their icons, for a wager or a free night.
+private fun Scope.blockedAppChoices(): Flow<List<PassChoice>> {
+  val context = androidContext()
+  return get<DataStore<Preferences>>().getUserSettings()
+    .map { settings -> settings.distractiveApps.map { PassChoice(it, context.appLabel(it)) }.sortedBy { it.name.lowercase() } }
+    .distinctUntilChanged()
+    .flowOn(Dispatchers.IO)
 }

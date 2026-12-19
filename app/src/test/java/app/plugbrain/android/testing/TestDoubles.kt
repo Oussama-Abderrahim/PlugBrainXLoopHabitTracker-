@@ -69,7 +69,14 @@ class FakeTimeBank(minutes: Int = 0) : TimeBankAccess {
     val overdue: MutableMap<String, Int> = ConcurrentHashMap()
     val charged: MutableList<Pair<String, Int>> = CopyOnWriteArrayList()
 
+    /** Whether today is a double bank day: rewards count twice. */
+    val doubleBank = MutableStateFlow(false)
+
     override fun balance(): Flow<Int> = balance
+
+    override fun isDoubleBank(): Flow<Boolean> = doubleBank
+
+    override suspend fun reward(minutes: Int): Int = if (doubleBank.value) minutes * 2 else minutes
 
     override suspend fun deposit(minutes: Int) {
         deposits += minutes

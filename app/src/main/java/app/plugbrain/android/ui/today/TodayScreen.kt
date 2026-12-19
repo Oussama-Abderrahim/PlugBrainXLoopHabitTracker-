@@ -87,6 +87,7 @@ fun TodayScreen(
   bossPicture: ImageBitmap? = null,
   onBossClick: () -> Unit = {},
   onPickBoss: () -> Unit = {},
+  onShopClick: () -> Unit = {},
   date: LocalDate = LocalDate.now(),
 ) {
   val onTile: (HabitTile) -> Unit = { tile -> onToggle(tile.id) }
@@ -124,7 +125,7 @@ fun TodayScreen(
       if (habits != null) {
         boss?.let { status ->
           item(key = "boss") {
-            BossCard(status, bossPicture, onOpen = onBossClick, onPickBoss = onPickBoss, perfectDays = habits.brain?.perfectDays ?: 0)
+            BossCard(status, bossPicture, onOpen = onBossClick, onPickBoss = onPickBoss, perfectDays = habits.brain?.perfectDays ?: 0, onShop = onShopClick)
           }
         }
         item(key = "stats") { TodayStats(habits, onReportClick) }
@@ -181,10 +182,10 @@ private fun TodayStats(habits: TodayHabits, onReportClick: () -> Unit) {
       )
       StatTile(
         value = stringResource(R.string.habits_row_reward, habits.earnedMinutes),
-        label = if (habits.lostMinutes > 0) {
-          stringResource(R.string.today_earned_lost, habits.lostMinutes)
-        } else {
-          stringResource(R.string.today_earned)
+        label = when {
+          habits.lostMinutes > 0 -> stringResource(R.string.today_earned_lost, habits.lostMinutes)
+          habits.isDoubleBank -> stringResource(R.string.today_earned_double)
+          else -> stringResource(R.string.today_earned)
         },
         modifier = Modifier.weight(1f).fillMaxHeight(),
       )

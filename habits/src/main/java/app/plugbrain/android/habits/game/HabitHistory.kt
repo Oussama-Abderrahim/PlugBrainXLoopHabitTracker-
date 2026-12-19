@@ -31,6 +31,9 @@ class HabitHistory(
 
   val schedule: HabitSchedule = tracker.schedule(habitId) ?: HabitSchedule.EVERY_DAY
 
+  /** The days a shield was bought for it in the shop, oldest first. */
+  val boughtShields: List<Long> = tracker.shields[habitId].orEmpty().sorted()
+
   /** The first day with a check mark, or null for a habit never marked. */
   val start: Long? = entries.keys.minOrNull()
 

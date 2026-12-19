@@ -59,7 +59,7 @@ class TrackerCodecTest {
                 LoopHabit(name = "Duha, renamed", type = LoopHabit.Type.YES_NO, id = "habit:duha"),
                 it.setups.getValue("habit:duha"),
             )
-        }
+        }.withShield("habit:duha", 20_000L).withShield("habit:duha", 20_003L)
 
     @Test
     fun `a saved tracker reads back the same`() {

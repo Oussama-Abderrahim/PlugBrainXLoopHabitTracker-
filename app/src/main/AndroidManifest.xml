@@ -58,6 +58,10 @@
             android:exported="false"
             android:theme="@style/Theme.PlugBrain" />
         <activity
+            android:name=".ui.shop.ShopActivity"
+            android:exported="false"
+            android:theme="@style/Theme.PlugBrain" />
+        <activity
             android:name=".ui.onboarding.OnboardingActivity"
             android:exported="false"
             android:theme="@style/Theme.PlugBrain" />

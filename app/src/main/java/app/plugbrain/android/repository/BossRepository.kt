@@ -4,6 +4,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import app.plugbrain.android.datastore.getFight
 import app.plugbrain.android.datastore.getFightResults
+import app.plugbrain.android.datastore.getPurchases
+import app.plugbrain.android.datastore.getWager
 import app.plugbrain.android.datastore.settleFight
 import app.plugbrain.android.datastore.startFight
 import app.plugbrain.android.habits.boss.Arc
@@ -15,7 +17,11 @@ import app.plugbrain.android.habits.boss.FightGame
 import app.plugbrain.android.habits.boss.FightResult
 import app.plugbrain.android.habits.boss.FightState
 import app.plugbrain.android.habits.boss.Ladder
+import app.plugbrain.android.habits.boss.LimitStake
 import app.plugbrain.android.habits.boss.Offer
+import app.plugbrain.android.habits.boss.Shop
+import app.plugbrain.android.habits.boss.ShopCodec
+import app.plugbrain.android.habits.boss.Stakes
 import app.plugbrain.android.habits.game.GameEvent
 import app.plugbrain.android.habits.journal.JournalEvent
 import app.plugbrain.android.habits.tracker.Tracker
@@ -36,18 +42,37 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Where the boss game stands: a fight on, or none, and the [ladder] and [coins] either way. A fight
- * over but not yet settled shows as over, with the [result] it will settle to.
+ * Where the boss game stands: a fight on, or none, and the [ladder] and [coins] either way, with the
+ * buff or curse the last fight left while it lasts ([stake]). A fight over but not yet settled shows
+ * as over, with the [result] it will settle to.
  */
 sealed interface BossStatus {
   val ladder: Ladder
   val coins: Int
+  val stake: LimitStake?
 
-  /** A fight on, as it stands today. */
-  data class Fighting(val state: FightState, override val ladder: Ladder, override val coins: Int) : BossStatus
+  /** The day it stands on. */
+  val today: Long
+
+  /** A fight on, as it stands today, with the app [wager]ed on it, if one was. */
+  data class Fighting(
+    val state: FightState,
+    override val ladder: Ladder,
+    override val coins: Int,
+    override val stake: LimitStake? = null,
+    val wager: String? = null,
+  ) : BossStatus {
+    override val today: Long get() = state.today
+  }
 
   /** No fight on: the blocked apps are closed until the next boss is picked. [result] is the last fight's. */
-  data class Between(val result: FightResult?, override val ladder: Ladder, override val coins: Int) : BossStatus
+  data class Between(
+    val result: FightResult?,
+    override val ladder: Ladder,
+    override val coins: Int,
+    override val stake: LimitStake? = null,
+    override val today: Long = 0,
+  ) : BossStatus
 }
 
 /**
@@ -66,10 +91,19 @@ class BossRepository(
 ) {
   private val mutex = Mutex()
 
-  /** The game as it stands, following the check marks and the fights. */
+  /** The game as it stands, following the check marks, the fights and what the shop took. */
   val status: Flow<BossStatus> =
-    combine(tracker.tracker, dataStore.getFight(), dataStore.getFightResults()) { checks, fight, results ->
-      status(checks, FightCodec.decodeFight(fight), FightCodec.decodeResults(results), clock.today())
+    combine(tracker.tracker, dataStore.getFight(), dataStore.getFightResults(), dataStore.getPurchases(), dataStore.getWager()) {
+        checks,
+        fight,
+        results,
+        purchases,
+        wager,
+      ->
+      val spent = Shop.spent(ShopCodec.decodePurchases(purchases))
+      status(checks, FightCodec.decodeFight(fight), FightCodec.decodeResults(results), spent, clock.today()).let {
+        if (it is BossStatus.Fighting) it.copy(wager = wager) else it
+      }
     }.flowOn(compute)
 
   /** The draft between fights, the same all day until a fight is picked or settled. */
@@ -84,13 +118,17 @@ class BossRepository(
   suspend fun healthFor(offer: Offer, days: Int): Long =
     withContext(compute) { FightGame(tracker.current(), weekStart()).healthFor(offer.difficulty, clock.today(), days) }
 
-  /** Starts a fight against [offer] for [days] from today, unless one is on already. */
-  suspend fun pick(offer: Offer, days: Int) = mutex.withLock {
+  /**
+   * Starts a fight against [offer] for [days] from today, unless one is on already, with [wager], an
+   * app's package, closed all the next day if it's lost.
+   */
+  suspend fun pick(offer: Offer, days: Int, wager: String? = null) = mutex.withLock {
     if (FightCodec.decodeFight(dataStore.getFight().first()) != null) return@withLock
     val fight = withContext(compute) { Draft.fight(offer, clock.today(), days, FightGame(tracker.current(), weekStart())) }
-    dataStore.startFight(FightCodec.encode(fight), fight.end)
+    dataStore.startFight(FightCodec.encode(fight), fight.end, wager)
     journal.log(
       JournalEvent.FIGHT_STARTED,
+      app = wager.orEmpty(),
       value = fight.health,
       detail = listOfNotNull(fight.bossId, fight.difficulty.name.lowercase(), "${fight.days}d", fight.weakTo).joinToString(" "),
     )
@@ -106,7 +144,9 @@ class BossRepository(
     val state = withContext(compute) { FightGame(tracker.current(), weekStart()).state(fight, clock.today()) }
     val result = state.result(refund(fight, results)) ?: return@withLock emptyList()
     val after = results + result
-    dataStore.settleFight(FightCodec.encode(after))
+    // A wager lost closes its app the day after the fight's last, the one it's settled on at the latest.
+    val closed = dataStore.getWager().first()?.takeIf { !result.won }?.let { it to fight.end + 1 }
+    dataStore.settleFight(FightCodec.encode(after), closed)
     journal.log(if (result.won) JournalEvent.FIGHT_WON else JournalEvent.FIGHT_LOST, value = result.coins.toLong(), detail = fight.bossId)
     val before = Ladder.of(results).level
     val now = Ladder.of(after).level
@@ -120,17 +160,22 @@ class BossRepository(
 
   private suspend fun results(): List<FightResult> = FightCodec.decodeResults(dataStore.getFightResults().first())
 
-  private fun status(checks: Tracker, fight: Fight?, results: List<FightResult>, today: Long): BossStatus {
+  private fun status(checks: Tracker, fight: Fight?, results: List<FightResult>, spent: Int, today: Long): BossStatus {
     val ladder = Ladder.of(results)
-    val coins = Coins.balance(0, results, spent = 0)
+    val coins = Coins.balance(0, results, spent)
     val state = fight?.let { FightGame(checks, weekStart()).state(it, today) }
     val pending = state?.result(refund(state.fight, results))
     return when {
-      state != null && pending == null -> BossStatus.Fighting(state, ladder, coins + state.dayCoins)
-      pending != null -> (results + pending).let { BossStatus.Between(pending, Ladder.of(it), Coins.balance(0, it, spent = 0)) }
-      else -> BossStatus.Between(results.lastOrNull(), ladder, coins)
+      state != null && pending == null -> BossStatus.Fighting(state, ladder, coins + state.dayCoins, stakeOf(results, today))
+      pending != null -> (results + pending).let {
+        BossStatus.Between(pending, Ladder.of(it), Coins.balance(0, it, spent), stakeOf(it, today), today)
+      }
+      else -> BossStatus.Between(results.lastOrNull(), ladder, coins, stakeOf(results, today), today)
     }
   }
+
+  // The buff or curse of the last fight, while it isn't over.
+  private fun stakeOf(results: List<FightResult>, today: Long): LimitStake? = Stakes.limitStake(results)?.takeIf { it.daysLeft(today) > 0 }
 
   // A rematch won pays back the debt the boss left last time.
   private fun refund(fight: Fight, results: List<FightResult>): Int = if (fight.isRematch) Coins.debtLeftBy(fight.bossId, results) else 0

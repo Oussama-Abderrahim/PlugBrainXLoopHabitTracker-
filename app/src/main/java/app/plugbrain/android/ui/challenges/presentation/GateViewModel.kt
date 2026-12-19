@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.plugbrain.android.habits.HabitChallenge
 import app.plugbrain.android.habits.TaskProgress
+import app.plugbrain.android.habits.boss.Stakes
 import app.plugbrain.android.repository.ChallengeSource
 import app.plugbrain.android.repository.TimeBankAccess
 import app.plugbrain.android.stats.Journal
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -32,9 +34,17 @@ class GateViewModel(
   private val timeBank: TimeBankAccess,
   journal: Journal = Journal.None,
   bossNeeded: Flow<Boolean> = flowOf(false),
+  closedApps: Flow<Set<String>> = flowOf(emptySet()),
+  private val settleFight: suspend () -> Unit = {},
 ) : ViewModel() {
   /** Whether no boss fight is on: the blocked apps are closed until the next boss is picked. */
   val needsBoss: StateFlow<Boolean> = bossNeeded.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+  private val gated = MutableStateFlow<String?>(null)
+
+  /** Whether the gated app is closed all day, for a wager lost: nothing opens it before tomorrow. */
+  val isClosed: StateFlow<Boolean> = combine(gated, closedApps) { app, closed -> app != null && app in closed }
+    .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
   private val gateJournal = GateJournal(journal, clock)
 
@@ -63,9 +73,10 @@ class GateViewModel(
   val bankedMinutes: StateFlow<Int> = timeBank.balance()
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SUBSCRIBED_MILLIS), 0)
 
-  /** What finishing the habit on screen adds to the time bank. */
-  val rewardMinutes: StateFlow<Int> = _challenge.map { it?.habit?.rewardMinutes ?: 0 }
-    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SUBSCRIBED_MILLIS), 0)
+  /** What finishing the habit on screen adds to the time bank: twice its reward on a double bank day. */
+  val rewardMinutes: StateFlow<Int> = combine(_challenge, timeBank.isDoubleBank()) { challenge, isDouble ->
+    (challenge?.habit?.rewardMinutes ?: 0) * if (isDouble) Stakes.DOUBLE_BANK_FACTOR else 1
+  }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(SUBSCRIBED_MILLIS), 0)
 
   // The app this gate is for; null when the screen was opened to earn time ahead.
   private var gatedApp: String? = null
@@ -97,7 +108,10 @@ class GateViewModel(
     if (isStarted) return
     isStarted = true
     gatedApp = packageName
+    gated.value = packageName
     viewModelScope.launch {
+      // A fight over is settled first: a wager it lost closes its app before a habit could open it.
+      settleFight()
       // Before the habit, so what it banks pays the overdue back first, like minutes owed for a miss.
       if (packageName != null) timeBank.chargeOverdue(packageName).takeIf { it > 0 }?.let(overdue::trySend)
       val first = challengeSource.nextChallenge()
@@ -144,7 +158,7 @@ class GateViewModel(
     if (reward != null) return
     val challenge = _challenge.value ?: return
     reward = viewModelScope.launch {
-      val minutes = challenge.habit.rewardMinutes
+      val minutes = timeBank.reward(challenge.habit.rewardMinutes)
       val owed = (-timeBank.balance().first()).coerceAtLeast(0)
       timeBank.deposit(minutes)
       _banked.value = Banked(minutes, paidBack = minOf(minutes, owed))

@@ -7,11 +7,14 @@ import app.plugbrain.android.habits.boss.Ladder
 import app.plugbrain.android.habits.boss.Offer
 import app.plugbrain.android.repository.BossRepository
 import app.plugbrain.android.repository.BossStatus
+import app.plugbrain.android.ui.shop.PassChoice
 import app.plugbrain.android.util.Clock
 import app.plugbrain.android.util.today
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
 /** A boss on offer, for a fight of [days], which gives it [health]. */
@@ -23,13 +26,19 @@ data class DraftOffer(
   val prize: Int get() = offer.prize(days)
 }
 
-/** The draft: the [offers], the [lengths] a fight can have, [toSaturday] among them, and the player's ladder and coins. */
+/**
+ * The draft: the [offers], the [lengths] a fight can have, [toSaturday] among them, and the player's
+ * ladder and coins. The [apps] blocked can be wagered on the fight: the one picked, [wager], is
+ * closed all the next day if it's lost.
+ */
 data class DraftState(
   val offers: List<DraftOffer>,
   val lengths: List<Int>,
   val toSaturday: Int,
   val ladder: Ladder,
   val coins: Int,
+  val apps: List<PassChoice> = emptyList(),
+  val wager: String? = null,
 )
 
 /**
@@ -39,6 +48,7 @@ data class DraftState(
 class BossDraftViewModel(
   private val boss: BossRepository,
   private val clock: Clock,
+  private val blockedApps: Flow<List<PassChoice>> = flowOf(emptyList()),
 ) : ViewModel() {
   private val _state = MutableStateFlow<DraftState?>(null)
   val state: StateFlow<DraftState?> = _state
@@ -56,8 +66,13 @@ class BossDraftViewModel(
       }
       val today = clock.today()
       val offers = boss.offers().map { DraftOffer(it, DEFAULT_DAYS, boss.healthFor(it, DEFAULT_DAYS)) }
-      _state.value = DraftState(offers, Draft.lengths(today), Draft.daysToSaturday(today), status.ladder, status.coins)
+      _state.value = DraftState(offers, Draft.lengths(today), Draft.daysToSaturday(today), status.ladder, status.coins, blockedApps.first())
     }
+  }
+
+  /** Wagers [packageName] on the fight to pick, or nothing when null. */
+  fun setWager(packageName: String?) {
+    _state.value = _state.value?.copy(wager = packageName)
   }
 
   /** Sets the offer at [index] to a fight of [days]. */
@@ -73,7 +88,7 @@ class BossDraftViewModel(
   fun pick(index: Int, onPicked: () -> Unit) {
     viewModelScope.launch {
       val offer = _state.value?.offers?.getOrNull(index) ?: return@launch
-      boss.pick(offer.offer, offer.days)
+      boss.pick(offer.offer, offer.days, _state.value?.wager)
       onPicked()
     }
   }

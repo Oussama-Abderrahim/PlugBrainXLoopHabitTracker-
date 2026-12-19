@@ -80,6 +80,28 @@ class LimitRulesTest {
     }
 
     @Test
+    fun `a buff or a curse changes every limit while a fight is on, never below zero, and a closed app has none`() {
+        val limits = mapOf("video" to DayLocked(AppLimit(30)), "chat" to DayLocked(AppLimit(3)))
+
+        assertEquals(
+            mapOf("video" to AppLimit(35), "chat" to AppLimit(8)),
+            LimitRules.todaysLimits(limits, TODAY, fightEnd = TODAY, extraMinutes = 5),
+        )
+        assertEquals(
+            mapOf("video" to AppLimit(25), "chat" to AppLimit(0)),
+            LimitRules.todaysLimits(limits, TODAY, fightEnd = TODAY, extraMinutes = -5),
+        )
+        assertEquals(
+            mapOf("video" to AppLimit(0), "chat" to AppLimit(3)),
+            LimitRules.todaysLimits(limits, TODAY, fightEnd = TODAY, closed = setOf("video")),
+        )
+        assertEquals(
+            mapOf("video" to AppLimit(0), "chat" to AppLimit(0)),
+            LimitRules.todaysLimits(limits, TODAY, fightEnd = null, extraMinutes = 10),
+        )
+    }
+
+    @Test
     fun `a limit can't be negative`() {
         assertFailsWith<IllegalArgumentException> { AppLimit(dailyLimitMinutes = -1) }
     }

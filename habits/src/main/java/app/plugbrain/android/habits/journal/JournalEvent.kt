@@ -29,9 +29,13 @@ enum class JournalEvent(val code: String, val meaning: String) {
   LEVEL_DOWN("level_down", "Three fights lost in a row took the player down a level. value: the level."),
 
   // Boss fights
-  FIGHT_STARTED("fight_started", "A boss picked in the draft. value: its health. detail: boss, difficulty, days, weak tag."),
+  FIGHT_STARTED("fight_started", "A boss picked in the draft. value: its health. detail: boss, difficulty, days, weak tag. app: the app wagered, if one was."),
   FIGHT_WON("fight_won", "A boss beaten. value: the coins it brought. detail: the boss."),
   FIGHT_LOST("fight_lost", "A boss escaped. value: the coins the fight brought, below zero for a debt. detail: the boss."),
+
+  // The shop
+  BOUGHT("bought", "Something bought in the shop. value: its price in coins. detail: the pass, or the treat's name. habit or app: what a pass is for."),
+  MENU_CHANGED("menu_changed", "The shop's treats were changed. value: how many there are now."),
 
   // Reminders
   REMINDER_SENT(

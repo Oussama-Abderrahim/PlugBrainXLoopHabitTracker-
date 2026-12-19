@@ -47,6 +47,7 @@ class BossDraftActivity : ComponentActivity() {
             }
           },
           onClose = ::finish,
+          onWager = viewModel::setWager,
         )
       }
     }
