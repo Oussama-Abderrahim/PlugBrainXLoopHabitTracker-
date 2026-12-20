@@ -74,6 +74,8 @@ import app.plugbrain.android.ui.shop.ShopScreen
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 import app.plugbrain.android.ui.theme.Primary300
 import app.plugbrain.android.ui.theme.SoraFontFamily
+import app.plugbrain.android.ui.today.QuickShop
+import app.plugbrain.android.ui.today.TodayHabitsScreen
 import app.plugbrain.android.ui.today.TodayScreen
 import app.plugbrain.android.ui.today.presentation.HabitGroup
 import app.plugbrain.android.ui.today.presentation.HabitTile
@@ -126,12 +128,10 @@ class ReadmeScreenshots {
     @Test
     fun today() =
         paparazzi.snapshot {
-            framed("Today", "Your habits, one tap away") {
+            framed("Today", "Your day in the game") {
                 TodayScreen(
                     state = dashboardState(),
                     habits = todayHabits,
-                    onToggle = {},
-                    onOpen = {},
                     onReportClick = {},
                     boss = BossSamples.fighting,
                     onEarnTimeClick = {},
@@ -139,6 +139,22 @@ class ReadmeScreenshots {
                     onTurnBackOn = {},
                     onBatteryOptimizationClick = {},
                     onBackgroundPopupsClick = {},
+                    date = LocalDate.of(2026, 12, 2),
+                )
+            }
+        }
+
+    @Test
+    fun habits() =
+        paparazzi.snapshot {
+            framed("Habits", "Your habits, one tap away") {
+                TodayHabitsScreen(
+                    habits = todayHabits,
+                    onToggle = {},
+                    onOpen = {},
+                    onPastDays = {},
+                    onNewHabit = {},
+                    quickShop = QuickShop(coins = 412, bankMinutes = 25),
                     date = LocalDate.of(2026, 12, 2),
                 )
             }

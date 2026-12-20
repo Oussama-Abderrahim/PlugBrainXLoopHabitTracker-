@@ -71,6 +71,7 @@
     <string name="tab_limits">Limits</string>
     <string name="tab_habits">Habits</string>
     <string name="habits_title">Habits</string>
+    <string name="habits_history_title">Past days</string>
     <string name="habits_import">Import from Loop</string>
     <string name="habits_change">Change</string>
     <string name="habits_new">New habit</string>
@@ -82,7 +83,6 @@
     <string name="today_earned_double">earned today, doubled</string>
     <string name="today_strength_value">%d%%</string>
     <string name="today_strength">habit strength</string>
-    <string name="today_hint">Tap a habit to tick it, hold it to see how it\'s going. Tap the boss for every hit, these numbers for your records.</string>
     <string name="today_tick">Tick</string>
     <string name="today_untick">Untick</string>
     <string name="today_state_done">Done today</string>
@@ -204,6 +204,21 @@
     </plurals>
     <string name="boss_raid_beaten">Beaten</string>
     <string name="boss_trophies">Trophies</string>
+    <string name="boss_records">Records</string>
+    <string name="habits_past_days">Past days, new habits and import</string>
+    <string name="habits_tab_hint">Tap a habit to tick it, hold it to see how it\'s going. The clock above holds the past days.</string>
+    <plurals name="today_needs_you_more">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
+    <string name="quick_shop_title">%1$s missed: −%2$d min</string>
+    <string name="quick_shop_text">The boss heals tonight and the streak breaks. A skip pass gives the minutes back and keeps both; a shield keeps the streak and stops the heal.</string>
+    <string name="quick_shop_skip">⏭️ Skip pass · %s</string>
+    <string name="quick_shop_shield">🛡️ Shield · %s</string>
+    <string name="quick_shop_saved_skip">Skipped: the minutes are back, the streak holds.</string>
+    <string name="quick_shop_saved_shield">Shielded: the streak holds.</string>
+    <string name="quick_shop_failed">Not bought: not enough coins, or a debt besides this miss.</string>
+    <string name="boss_raid_text">All month, alongside your fights: every habit hits it too. Beat it for 300 coins and two levels.</string>
     <string name="trophies_title">Trophies</string>
     <string name="records_achievements">Achievements</string>
     <string name="records_progress">%1$s of %2$s</string>

@@ -24,6 +24,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import app.plugbrain.android.BuildConfig
 import app.plugbrain.android.R
+import app.plugbrain.android.habits.boss.Pass
 import app.plugbrain.android.reminders.logReminderOpened
 import app.plugbrain.android.repository.BossRepository
 import app.plugbrain.android.repository.BossStatus
@@ -42,7 +43,7 @@ import app.plugbrain.android.ui.data.DataViewModel
 import app.plugbrain.android.ui.data.dataSummaryText
 import app.plugbrain.android.ui.daystart.DayStartSheet
 import app.plugbrain.android.ui.habitpage.HabitPageActivity
-import app.plugbrain.android.ui.habits.HabitsScreen
+import app.plugbrain.android.ui.habits.HabitHistoryActivity
 import app.plugbrain.android.ui.habits.editor.HabitEditorActivity
 import app.plugbrain.android.ui.habits.presentation.HabitsViewModel
 import app.plugbrain.android.ui.main.compose.HomeTab
@@ -65,8 +66,11 @@ import app.plugbrain.android.ui.report.BrainReportActivity
 import app.plugbrain.android.ui.selectapps.AppsSelectionActivity
 import app.plugbrain.android.ui.shop.ShopActivity
 import app.plugbrain.android.ui.theme.PlugBrainTheme
+import app.plugbrain.android.ui.today.QuickShop
+import app.plugbrain.android.ui.today.TodayHabitsScreen
 import app.plugbrain.android.ui.today.TodayScreen
 import app.plugbrain.android.ui.today.gameMessage
+import app.plugbrain.android.ui.trophies.TrophiesActivity
 import app.plugbrain.android.watch.BlockingWatch
 import app.plugbrain.android.watch.OverdueCharges
 import java.io.IOException
@@ -149,9 +153,22 @@ class MainActivity : ComponentActivity() {
         habitsViewModel.won.collect { Toast.makeText(this@MainActivity, gameMessage(resources, it), Toast.LENGTH_SHORT).show() }
       }
     }
+    // What the quick shop did for a miss.
+    lifecycleScope.launch {
+      repeatOnLifecycle(Lifecycle.State.STARTED) {
+        habitsViewModel.saved.collect { (pass, bought) ->
+          val message = when {
+            !bought -> R.string.quick_shop_failed
+            pass == Pass.SKIP -> R.string.quick_shop_saved_skip
+            else -> R.string.quick_shop_saved_shield
+          }
+          showToast(message)
+        }
+      }
+    }
   }
 
-  /** Three tabs: today's habits and cards, the habit tracker from Loop, and the limits. */
+  /** Three tabs: today in the game, today's habits, and the limits. */
   @OptIn(ExperimentalMaterial3Api::class)
   @Composable
   private fun Home() {
@@ -159,7 +176,7 @@ class MainActivity : ComponentActivity() {
     var explainedPermission by rememberSaveable { mutableStateOf<RequiredPermission?>(null) }
     HomeTabs(selected = tab, onSelect = { tab = it }) {
       when (tab) {
-        HomeTab.Today -> Today(onTurnBackOn = { explainedPermission = it })
+        HomeTab.Today -> Today(onTurnBackOn = { explainedPermission = it }, onHabits = { tab = HomeTab.Habits })
         HomeTab.Habits -> Habits()
         HomeTab.Limits -> Dashboard(onTurnBackOn = { explainedPermission = it })
       }
@@ -183,20 +200,20 @@ class MainActivity : ComponentActivity() {
   }
 
   @Composable
-  private fun Today(onTurnBackOn: (RequiredPermission) -> Unit) {
+  private fun Today(onTurnBackOn: (RequiredPermission) -> Unit, onHabits: () -> Unit) {
     val state by mainScreenViewModel.mainScreenState.collectAsState()
     val habits by habitsViewModel.today.collectAsState()
     TodayScreen(
       state = state,
       habits = habits,
-      onToggle = habitsViewModel::flipToday,
-      onOpen = { habitId -> startActivity(HabitPageActivity.intent(this, habitId)) },
       boss = habitsViewModel.boss.collectAsState().value,
       bossPicture = bossPicture(),
       onBossClick = { startActivity(BossActivity.intent(this)) },
       onPickBoss = { startActivity(BossDraftActivity.intent(this)) },
       onShopClick = { startActivity(ShopActivity.intent(this)) },
+      onTrophiesClick = { startActivity(TrophiesActivity.intent(this)) },
       onReportClick = { startActivity(BrainReportActivity.intent(this)) },
+      onHabitsClick = onHabits,
       // The gate's screen without an app: habits done there only fill the time bank.
       onEarnTimeClick = { navigateTo(ChallengeActivity::class.java) },
       onAppsClick = { navigateTo(AppsSelectionActivity::class.java) },
@@ -208,31 +225,18 @@ class MainActivity : ComponentActivity() {
 
   @Composable
   private fun Habits() {
-    val state by habitsViewModel.state.collectAsState()
-    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-      if (uri != null) {
-        habitsViewModel.import(
-          open = { contentResolver.openInputStream(uri) ?: throw IOException("Can't open $uri") },
-          onResult = ::showImportResult,
-        )
-      }
-    }
-    HabitsScreen(
-      state = state,
-      onToggle = habitsViewModel::toggle,
-      onImportClick = { importLauncher.launch(ZIP_TYPES) },
-      onAddClick = { startActivity(HabitEditorActivity.intent(this, habitId = null)) },
-      onOpenClick = { habitId -> startActivity(HabitPageActivity.intent(this, habitId)) },
+    val habits by habitsViewModel.today.collectAsState()
+    val state by mainScreenViewModel.mainScreenState.collectAsState()
+    val boss by habitsViewModel.boss.collectAsState()
+    TodayHabitsScreen(
+      habits = habits,
+      onToggle = habitsViewModel::flipToday,
+      onOpen = { habitId -> startActivity(HabitPageActivity.intent(this, habitId)) },
+      onPastDays = { startActivity(HabitHistoryActivity.intent(this)) },
+      onNewHabit = { startActivity(HabitEditorActivity.intent(this, habitId = null)) },
+      quickShop = boss?.let { QuickShop(coins = it.coins, bankMinutes = state?.bankedMinutes ?: 0) },
+      onSave = habitsViewModel::save,
     )
-  }
-
-  private fun showImportResult(habitCount: Int?) {
-    val message = if (habitCount == null) {
-      getString(R.string.habits_import_failed)
-    } else {
-      resources.getQuantityString(R.plurals.habits_imported, habitCount, habitCount)
-    }
-    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
   }
 
   /** The dashboard and the sheets it opens. */

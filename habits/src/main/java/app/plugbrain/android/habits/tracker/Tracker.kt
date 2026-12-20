@@ -62,17 +62,11 @@ data class Tracker(
   }
 
   /**
-   * A tap on a yes/no day: done, then skipped (a day off that excuses a miss and keeps a streak),
-   * then not done again. A no, as Loop marks one, counts as not done: a tap makes it done.
+   * A tap on a yes/no day: done, then not done again. A no, as Loop marks one, or a skip counts as
+   * not done: a tap makes it done. Skipping isn't free: it takes a skip pass from the shop.
    */
-  fun toggled(habitId: String, day: Long): Tracker {
-    val next = when (value(habitId, day)) {
-      Checkmark.YES_MANUAL -> Checkmark.SKIP
-      Checkmark.SKIP -> null
-      else -> Checkmark.YES_MANUAL
-    }
-    return withValue(habitId, day, next)
-  }
+  fun toggled(habitId: String, day: Long): Tracker =
+    withValue(habitId, day, if (value(habitId, day) == Checkmark.YES_MANUAL) null else Checkmark.YES_MANUAL)
 
   /** [habitId]'s score on [today], from 0 to 1, as Loop works it out. */
   fun score(habitId: String, today: Long): Double {

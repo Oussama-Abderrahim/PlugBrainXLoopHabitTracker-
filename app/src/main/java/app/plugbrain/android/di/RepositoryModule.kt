@@ -56,7 +56,10 @@ val repositoryModule = module {
   single { BossRepository(get(), get(), get(), journal = get()) }
   single { BossPictures(androidContext()) }
   single { HabitTicks(get(), get(), get(), get(), get(), journal = get(), misses = get(), boss = get()) }
-  single { ShopRepository(get(), get(), get(), get(), get(), get(), journal = get()) }
+  single {
+    val misses = get<MissedHabits>()
+    ShopRepository(get(), get(), get(), get(), get(), get(), journal = get(), missedMinutes = { habitId, day -> misses.ledger.first().lost(habitId, day) })
+  }
   single { HomeWidgets(androidContext(), get(), get(), get(), get(), get()) }
   single { Reminders(androidContext(), get(), get(), get(), get(), get(), get()) }
   single { BlockingWatch(androidContext(), get(), get(), get(), get()) }

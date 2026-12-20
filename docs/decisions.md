@@ -160,14 +160,29 @@ trophies and records.
 | Records count **from the game's first fight** | Years of Loop history would hand out gold at once, as the Brain level did |
 | No loot chest | A maybe; left for later |
 
+## Two tabs for the day, no free skips, the quick shop
+
+Asked after stage 4: "Let's avoid tapping to skip and free skips", "The first screen is now a bit
+too cluttered, let's move today's habits cards to a new tab … The habits tab is very redundant",
+"we can add a sort of quick shop feature if an important habit is missed".
+
+| Decision | Why |
+| --- | --- |
+| **No free skips**: a tap marks done or not done; a day is skipped only with a skip pass | The 150-coin pass meant nothing while a tap skipped for free |
+| **Today is the game**: the boss, the raid, level, coins and stakes with Shop, Trophies and Records, the stats, then the status and the time bank | "its own interface with the boss, stats and similar info reorganized" |
+| **Habits is the day's tiles**; the Loop-style list becomes **Past days**, behind a clock button, with New habit and Import | The old tab was only for earlier days and editing, which the tiles' pages and this button cover |
+| **The quick shop**: a missed must gets a card with a skip pass and a shield, buyable while the bank's only debt is that miss's; the miss's notification has the skip pass | A miss usually puts the bank below zero, which would close the shop just when it's needed |
+
 ## Screens
 
-- **Today is the first tab**: the boss card (a tap opens the fight page), stats (done, earned,
-  strength; a tap opens the records), the habits that need you, habits as tiles in rows by tag (tap ticks, hold opens the
-  habit's page, with Edit on it), then the status and time bank cards. The status card jumps to the top when
-  blocking needs attention. Five tiles a row, three with a large font.
-- **Habits** tab: the Loop-style history list (last 4 days) with New habit and Import; a tap on a
-  habit's name opens its page.
+- **Today is the first tab**: the boss card (a tap opens the fight page), the raid, the player's
+  card with Shop, Trophies and Records, the stats (a tap opens the records), the habits that need
+  you, then the status and time bank cards. The status card jumps to the top when blocking needs
+  attention.
+- **Habits** tab: today's habits as tiles in rows by tag (tap ticks, hold opens the habit's page,
+  with Edit), the ones that need you first, and the quick shop for a missed must. Five tiles a
+  row, three with a large font. A clock opens **Past days**, the Loop-style list (last 4 days)
+  with New habit and Import.
 - **Limits** tab: the two cards, daily limits, and setup (blocked apps, day start, reminders,
   your data).
 - **Widgets**: a 1×1 habit tile (tap ticks or clears today, a dot for its health, a ✗ once missed), a 2×2 habit

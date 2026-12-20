@@ -13,6 +13,8 @@ import app.plugbrain.android.ui.main.presentation.DashboardStatus
 import app.plugbrain.android.ui.main.presentation.MainScreenState
 import app.plugbrain.android.ui.main.presentation.RequiredPermission
 import app.plugbrain.android.ui.theme.PlugBrainTheme
+import app.plugbrain.android.ui.today.QuickShop
+import app.plugbrain.android.ui.today.TodayHabitsScreen
 import app.plugbrain.android.ui.today.TodayScreen
 import app.plugbrain.android.ui.today.presentation.HabitGroup
 import app.plugbrain.android.ui.today.presentation.HabitTile
@@ -158,13 +160,43 @@ class TodayScreenScreenshotTest {
         )
 
     @Test
-    fun todayScreenMissedTest() {
-        paparazzi.snapshotWithLargeFont { today(active, habits = missedMorning) }
+    fun habitsTabTest() {
+        paparazzi.snapshotWithLargeFont { habitsTab(habits) }
     }
 
     @Test
-    fun todayScreenMissedDarkTest() {
-        paparazzi.snapshot { today(active, darkTheme = true, habits = missedMorning) }
+    fun habitsTabDarkTest() {
+        paparazzi.snapshot { habitsTab(habits, darkTheme = true) }
+    }
+
+    // The miss can be saved: 412 coins, and the bank's only debt is the one the miss left.
+    @Test
+    fun habitsTabMissedTest() {
+        paparazzi.snapshotWithLargeFont { habitsTab(missedMorning, quickShop = QuickShop(coins = 412, bankMinutes = -10)) }
+    }
+
+    @Test
+    fun habitsTabMissedDarkTest() {
+        paparazzi.snapshot { habitsTab(missedMorning, darkTheme = true, quickShop = QuickShop(coins = 130, bankMinutes = -10)) }
+    }
+
+    @Composable
+    private fun habitsTab(
+        habits: TodayHabits,
+        darkTheme: Boolean = false,
+        quickShop: QuickShop? = null,
+    ) {
+        PlugBrainTheme(dynamicColor = false, darkTheme = darkTheme) {
+            TodayHabitsScreen(
+                habits = habits,
+                onToggle = {},
+                onOpen = {},
+                onPastDays = {},
+                onNewHabit = {},
+                quickShop = quickShop,
+                date = LocalDate.of(2026, 12, 1),
+            )
+        }
     }
 
     @Composable
@@ -179,8 +211,6 @@ class TodayScreenScreenshotTest {
                 TodayScreen(
                     state = MainScreenState(status = status, bankedMinutes = 25),
                     habits = habits,
-                    onToggle = {},
-                    onOpen = {},
                     onReportClick = {},
                     boss = boss,
                     onEarnTimeClick = {},

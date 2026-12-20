@@ -57,7 +57,7 @@ class HabitTicksTest {
     }
 
     @Test
-    fun `a tap past done, to skipped, takes the reward back and starts the gate count over`() {
+    fun `a tap past done clears it, never a free skip, takes the reward back and starts the gate count over`() {
         runBlocking {
             tracker.update { Tracker(listOf(istighfarInLoop)).withValue(istighfar.id, today, Checkmark.YES_MANUAL) }
             bank.deposit(15)
@@ -65,7 +65,7 @@ class HabitTicksTest {
 
             ticks.toggle(istighfar.id, today, "test")
 
-            assertEquals(Checkmark.SKIP, tracker.current().value(istighfar.id, today))
+            assertEquals(null, tracker.current().value(istighfar.id, today))
             assertEquals(listOf(15), bank.takenBack)
             assertEquals(0, bank.balance().first())
             assertEquals(mapOf(istighfar.id to 0), rule.dataStore.getHabitProgress(today).first())
@@ -148,15 +148,14 @@ class HabitTicksTest {
     }
 
     @Test
-    fun `a third tap, from skipped back to unknown, changes nothing in the bank`() {
+    fun `a tap on a day skipped with a pass marks it done`() {
         runBlocking {
             tracker.update { Tracker(listOf(istighfarInLoop)).withValue(istighfar.id, today, Checkmark.SKIP) }
 
             ticks.toggle(istighfar.id, today, "test")
 
-            assertEquals(null, tracker.current().value(istighfar.id, today))
-            assertEquals(emptyList<Int>(), bank.deposits)
-            assertEquals(emptyList<Int>(), bank.takenBack)
+            assertEquals(Checkmark.YES_MANUAL, tracker.current().value(istighfar.id, today))
+            assertEquals(listOf(15), bank.deposits)
         }
     }
 
@@ -177,13 +176,14 @@ class HabitTicksTest {
         runBlocking {
             tracker.update { Tracker(listOf(istighfarInLoop)) }
 
-            // Done, skipped, cleared.
-            repeat(3) { ticks.toggle(istighfar.id, today, "habits") }
+            // Done, cleared, then a pass's skip.
+            repeat(2) { ticks.toggle(istighfar.id, today, "habits") }
+            ticks.skip(istighfar.id, today, "shop")
             ticks.flip(istighfar.id, today - 1, "widget")
 
             assertEquals(listOf("tick", "untick", "mark", "tick"), journal.events)
             assertEquals(listOf(15L, 15L, 0L, 0L), journal.entries.map { it.value })
-            assertEquals("cleared", journal.entries[2].detail)
+            assertEquals("skipped", journal.entries[2].detail)
             assertEquals(today - 1, journal.entries[3].day)
             assertEquals("widget", journal.entries[3].source)
         }

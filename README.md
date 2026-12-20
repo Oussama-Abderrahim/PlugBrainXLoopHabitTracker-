@@ -32,7 +32,7 @@ No ads, no tracking, no internet needed.
 ---
 
 <div align="center">
-  <img src="assets/readme/brain-enforcer/today.png" alt="Today screen: the boss fight with Walter, 7,308 of 10,500 health and 4 days left, the month's raid on Arianrhod, a victory buff, Instagram wagered and the way into the shop, then the day's stats, the habits that need you, then habits as tiles in rows by tag, each with its score ring, a tick once done, a health dot and a streak flame" width="24%" />
+  <img src="assets/readme/brain-enforcer/today.png" alt="Today screen: the boss fight with Walter, 7,308 of 10,500 health and 4 days left, Instagram wagered, the month's raid on Arianrhod, the level, coins and a victory buff with Shop, Trophies and Records, then the day's stats and the habits that need you" width="24%" />
   <img src="assets/readme/brain-enforcer/gate.png" alt="The gate over a distracting app: a push-ups counter at 13 of 20 that earns 15 minutes, with Another habit and Use banked time" width="24%" />
   <img src="assets/readme/brain-enforcer/time-bank.png" alt="Limits screen in dark mode: minutes left today, 25 minutes in the time bank, and each app's daily limit, one of them changing from tomorrow" width="24%" />
   <img src="assets/readme/brain-enforcer/any-habit.png" alt="Habit editor: Push-ups, tagged Body, counted on the counter 20 times for a 15 minute reward" width="24%" />
@@ -48,7 +48,7 @@ want more of in your day.
 - ⏰ **A must has a deadline.** A daily must with a time of day that isn't done in it is marked missed and costs its minutes. Ticked later? It counts as done in time, and they come back.
 - ✅ **Done is done.** A habit done today isn't asked for again. When every habit for now is done, only banked time opens the app.
 - 🔒 **No loosening on the spot.** A new app limit only applies from tomorrow, and so does a new start of the day. Today's limit is today's limit.
-- 📊 **Your tracker, built in.** Bring your habits and their history from Loop Habit Tracker, with Loop's own scores. Tick them on the Today screen or from home-screen widgets. Daily, on set weekdays, a few times a week or a month; a must, or a bonus.
+- 📊 **Your tracker, built in.** Bring your habits and their history from Loop Habit Tracker, with Loop's own scores. Tick them on the Habits tab or from home-screen widgets. Daily, on set weekdays, a few times a week or a month; a must, or a bonus.
 - ⚔️ **Boss fights.** Pick a boss for the days you have: every habit is a hit, every miss heals it. Beat it for coins and a level; let it escape and you owe. Spend the coins on treats and passes, take on a monthly raid, and earn trophies and badges. No boss, no free minutes.
 - 🔔 **Gentle reminders.** An evening check-in and a nudge or two when a habit slips, never more than you allow, never in quiet hours.
 - 🛡️ **No free minutes.** If Android stops the blocking, a notice says so and About shows what to fix. Time an app ran past its limit while the gate was away is taken from the bank once it's back, the same day.
@@ -58,7 +58,7 @@ want more of in your day.
 
 1. **Pick the apps that distract you** and give each a daily limit, Digital Wellbeing style. Heads-ups come at 5 and 1 minute left.
 1. **Set up your habits,** or bring them in from Loop's *Export as CSV*. Each one is a counter ("سبحان الله وبحمده ×100", "Push-ups ×20") or something you do away from the phone and tick ("the wird", "Duha"). Give it a reward in minutes, a tag, and a time of day if it has one.
-1. **Do your habits through the day.** Tick them on the Today screen or a widget, and each one adds its reward to the time bank. Ticked by mistake? Untick it and the minutes go back.
+1. **Do your habits through the day.** Tick them on the Habits tab or a widget, and each one adds its reward to the time bank. Ticked by mistake? Untick it and the minutes go back.
 1. **When an app's time is up,** the gate covers it. Spend banked minutes on that app, do a counter habit right there, or tap **Leave App**. If Android kept the gate away, the minutes past the limit are taken from the bank once it's back, the same day.
 
 ## Habits
@@ -71,13 +71,15 @@ want more of in your day.
 Either kind can have a time of day, such as "until 12:00". The gate only asks for a timed counter
 then. For a must due every day or on set weekdays, it's a deadline too: missed, it's marked ✗ and its
 minutes leave the bank, which can owe them. Ticked later, it counts as done in time, forgotten only,
-and they come back; skipped, too. What the bank owes is paid back first: the next habit's minutes go
-there before any app gets them.
+and they come back. Or save it from the quick shop with a skip pass, which gives them back and keeps
+the streak; skipping is never free. What the bank owes is paid back first: the next habit's minutes
+go there before any app gets them.
 
 A habit is due every day, on set days of the week, or a few times a week or a month. It's a **must**,
 or a **bonus**: a bonus earns its minutes and XP, and missing it costs nothing.
 
 <div align="center">
+  <img src="assets/readme/brain-enforcer/habits.png" alt="The Habits tab: today's habits as tiles in rows by tag, the ones that need you first, each with its score ring, a tick once done, a health dot and a streak flame" width="32%" />
   <img src="assets/readme/brain-enforcer/how-often.png" alt="Habit editor for Qiyam: due on Mondays and Thursdays, a bonus rather than a must, with an optional time of day and a 20 minute reward" width="32%" />
   <img src="assets/readme/brain-enforcer/paid-back.png" alt="The gate in dark mode after 20 push-ups: 10 of the 15 minutes earned paid back what the bank owed, so the app can be unlocked for 5 minutes, or Stay Focused" width="32%" />
 </div>

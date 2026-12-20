@@ -110,14 +110,13 @@ class TrackerTest {
     }
 
     @Test
-    fun `a tap cycles a day through done, skipped and not done`() {
+    fun `a tap marks a day done, then not done, never skipped`() {
         val yes = tracker.toggled(fajr.id, TODAY)
         assertEquals(Checkmark.YES_MANUAL, yes.value(fajr.id, TODAY))
 
-        val skipped = yes.toggled(fajr.id, TODAY)
-        assertEquals(Checkmark.SKIP, skipped.value(fajr.id, TODAY))
-
-        assertNull(skipped.toggled(fajr.id, TODAY).value(fajr.id, TODAY))
+        assertNull(yes.toggled(fajr.id, TODAY).value(fajr.id, TODAY))
+        // A skip, from a pass or from Loop, is undone by a tap that marks it done.
+        assertEquals(Checkmark.YES_MANUAL, tracker.withValue(fajr.id, TODAY, Checkmark.SKIP).toggled(fajr.id, TODAY).value(fajr.id, TODAY))
     }
 
     @Test

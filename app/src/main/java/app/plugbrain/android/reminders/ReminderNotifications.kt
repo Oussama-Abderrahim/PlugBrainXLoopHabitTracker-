@@ -9,6 +9,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import app.plugbrain.android.R
+import app.plugbrain.android.habits.boss.Pass
 import app.plugbrain.android.habits.game.HabitHealth
 import app.plugbrain.android.ui.main.MainActivity
 
@@ -80,7 +81,8 @@ class ReminderNotifications(private val context: Context) {
     return builder
   }
 
-  // "Fajr missed: -10 min", with Done: done but not ticked, which gives them back.
+  // "Fajr missed: -10 min", with Done: done but not ticked, which gives them back; and the quick
+  // shop's skip pass, which gives them back too and keeps the streak.
   private fun missed(reminder: Reminder.Missed): NotificationCompat.Builder {
     val habit = reminder.habit
     val text = resources.getQuantityString(R.plurals.reminder_missed_text, reminder.minutes, reminder.minutes)
@@ -89,6 +91,11 @@ class ReminderNotifications(private val context: Context) {
       .setContentText(text)
       .setStyle(NotificationCompat.BigTextStyle().bigText(text))
       .addAction(0, resources.getString(R.string.reminder_done), action(ReminderActionsReceiver.done(context, habit.id, reminder.day), "done", habit.id))
+      .addAction(
+        0,
+        resources.getString(R.string.quick_shop_skip, Pass.SKIP.price.toString()),
+        action(ReminderActionsReceiver.skipPass(context, habit.id, reminder.day), "skip", habit.id),
+      )
   }
 
   private fun nudge(reminder: Reminder, title: String, text: String): NotificationCompat.Builder {

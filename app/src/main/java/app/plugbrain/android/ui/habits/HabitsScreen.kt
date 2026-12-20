@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -71,8 +72,8 @@ import java.time.format.TextStyle
 private const val NUMERICAL_SCALE = 1000
 
 /**
- * The habits from Loop Habit Tracker, like Loop's own list: each habit in its color with its score,
- * and its last days to tap through done, not done and unknown.
+ * The habits' past days, like Loop's own list: each habit in its color with its score, and its last
+ * days to tap through done and not done. A new habit and Loop's import are here too.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,12 +84,18 @@ fun HabitsScreen(
   onAddClick: () -> Unit,
   onOpenClick: (habitId: String) -> Unit,
   modifier: Modifier = Modifier,
+  onClose: () -> Unit = {},
 ) {
   Scaffold(
     modifier = modifier.fillMaxSize(),
     topBar = {
       TopAppBar(
-        title = { Text(text = stringResource(R.string.habits_title), style = MaterialTheme.typography.headlineMedium) },
+        title = { Text(text = stringResource(R.string.habits_history_title), style = MaterialTheme.typography.headlineMedium) },
+        navigationIcon = {
+          IconButton(onClick = onClose) {
+            Icon(imageVector = Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.habit_page_back))
+          }
+        },
         actions = {
           if (!state?.rows.isNullOrEmpty()) {
             IconButton(onClick = onImportClick) {

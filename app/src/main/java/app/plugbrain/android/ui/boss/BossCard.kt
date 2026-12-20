@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.MilitaryTech
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,11 +25,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.plugbrain.android.R
 import app.plugbrain.android.habits.boss.FightResult
@@ -46,9 +50,9 @@ import java.util.Locale
 import kotlin.math.abs
 
 /**
- * The boss on the Today screen: during a fight, its health, the days left and today's damage, and a
- * tap opens the fight; between fights, the last fight's result and the way to pick the next boss.
- * Either way, the level, rank and coins below, and the perfect days in a row.
+ * The boss on the Today screen: during a fight, its health, the days left, today's damage and the
+ * app wagered on it, and a tap opens the fight; between fights, the last fight's result and the way
+ * to pick the next boss.
  */
 @Composable
 fun BossCard(
@@ -57,8 +61,78 @@ fun BossCard(
   onOpen: () -> Unit,
   onPickBoss: () -> Unit,
   modifier: Modifier = Modifier,
+) {
+  val appName = LocalAppName.current ?: LocalContext.current::appLabel
+  GameSurface(onClick = if (status is BossStatus.Fighting) onOpen else onPickBoss, modifier = modifier) {
+    when (status) {
+      is BossStatus.Fighting -> {
+        Fighting(status.state, picture)
+        status.wager?.let { app ->
+          Text(text = stringResource(R.string.boss_wager, appName(app)), style = MaterialTheme.typography.bodySmall, color = bossColor())
+        }
+      }
+      is BossStatus.Between -> Between(status.result, onPickBoss)
+    }
+  }
+}
+
+/** The month's raid, in a card of its own. */
+@Composable
+fun RaidCard(raid: FightState, modifier: Modifier = Modifier) {
+  GameSurface(modifier = modifier) {
+    RaidRow(raid)
+    Text(text = stringResource(R.string.boss_raid_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+  }
+}
+
+/**
+ * The player in the game: level, rank, coins and perfect days, the buff or curse on, and the way to
+ * the shop, the trophies and the records.
+ */
+@Composable
+fun GameCard(
+  status: BossStatus,
+  onShop: () -> Unit,
+  onTrophies: () -> Unit,
+  onRecords: () -> Unit,
+  modifier: Modifier = Modifier,
   perfectDays: Int = 0,
-  onShop: () -> Unit = {},
+) {
+  GameSurface(modifier = modifier) {
+    LadderLine(status.ladder, status.coins, perfectDays)
+    status.stake?.let { stake ->
+      Text(text = stakeText(stake, status.today), style = MaterialTheme.typography.bodySmall, color = if (stake.isBuff) MaterialTheme.colorScheme.primary else bossColor())
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+      GameButton(Icons.Rounded.Storefront, stringResource(R.string.boss_shop), onShop, Modifier.weight(1f))
+      GameButton(Icons.Rounded.EmojiEvents, stringResource(R.string.boss_trophies), onTrophies, Modifier.weight(1f))
+      GameButton(Icons.Rounded.MilitaryTech, stringResource(R.string.boss_records), onRecords, Modifier.weight(1f))
+    }
+  }
+}
+
+// An icon over its label, a third of the card wide.
+@Composable
+private fun GameButton(icon: ImageVector, text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+  Column(
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(2.dp),
+    modifier = modifier
+      .clip(RoundedCornerShape(12.dp))
+      .clickable(onClick = onClick)
+      .padding(vertical = 8.dp),
+  ) {
+    Icon(imageVector = icon, contentDescription = null, tint = xpColor())
+    Text(text = text, style = MaterialTheme.typography.labelLarge, color = xpColor(), textAlign = TextAlign.Center)
+  }
+}
+
+// A card of the game on Today, tappable when [onClick] is given.
+@Composable
+private fun GameSurface(
+  modifier: Modifier = Modifier,
+  onClick: (() -> Unit)? = null,
+  content: @Composable ColumnScope.() -> Unit,
 ) {
   Surface(
     shape = RoundedCornerShape(16.dp),
@@ -67,17 +141,9 @@ fun BossCard(
     modifier = modifier
       .fillMaxWidth()
       .clip(RoundedCornerShape(16.dp))
-      .clickable(onClickLabel = stringResource(R.string.boss_open), onClick = if (status is BossStatus.Fighting) onOpen else onPickBoss),
+      .then(if (onClick != null) Modifier.clickable(onClickLabel = stringResource(R.string.boss_open), onClick = onClick) else Modifier),
   ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
-      when (status) {
-        is BossStatus.Fighting -> Fighting(status.state, picture)
-        is BossStatus.Between -> Between(status.result, onPickBoss)
-      }
-      status.raid?.let { RaidRow(it, modifier = Modifier.padding(top = 4.dp)) }
-      LadderLine(status.ladder, status.coins, perfectDays)
-      StakesRow(status, onShop)
-    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(12.dp), content = content)
   }
 }
 

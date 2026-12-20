@@ -218,7 +218,8 @@ rest, so an untick takes back its hit.
   - **Shield** (120): one more shield on a habit's streak, up to the 2 it can hold, saved in the
     tracker file as a `Shield` line with its day, so the streak takes it from that day on, that
     day's miss included, and the fight's heals see it too.
-  - **Skip pass** (150): a must still due today marked skipped, through `HabitTicks`: no miss, its
+  - **Skip pass** (150): a must still due today, or missed today or last night, marked skipped,
+  through `HabitTicks`; the only way to skip a day: no miss, its
     minutes back if it was charged, the streak kept.
   - **Free night** (200): one blocked app without a limit tonight, 19:00 to 23:00, until 22:00 to
     buy, one a night. Its use in those hours doesn't count against the limit afterwards, nor is it
@@ -248,30 +249,40 @@ rest, so an untick takes back its hit.
 
 ### Today: the first screen
 
-The main screen has three tabs: **Today** (first), **Habits** and **Limits**. Today is the daily
-view, modeled on a home screen of habit widgets:
+The main screen has three tabs: **Today** (first), **Habits** and **Limits**. Today is the day in
+the game; Habits, the day's habits.
 
-- **Stats**: the musts done today out of the ones due today (and the bonus habits done), the
-  minutes they earned, and habit strength (the average Loop score).
-- **Habits as tiles**, five to a row (three with a large system font), each like its widget: the
-  score ring in its color and a tick once done, faded when it rests today. A tap ticks or unticks today (with the reward going
-  in or back out of the bank); holding a tile opens the habit's page. A missed must shows a red ✗
-  and what it cost ("Missed, −10 min"); a tap on it ticks it as done in time, only ticked late:
-  the minutes come back, and it earns its reward. The earned
-  stat adds what misses cost today ("earned, −10 min missed").
+- **Today**: the boss card (health, days left, today's damage, the app wagered; a tap opens the
+  fight page), the month's raid, then a card for the player (level, rank, coins, perfect days in a
+  row, the buff or curse on) with **Shop**, **Trophies** and **Records**. Then the stats: the musts
+  done today out of the ones due today (and the bonus habits done), the minutes they earned, and
+  habit strength (the average Loop score); a tap opens the records. Then the habits that need you,
+  in a line that goes to the Habits tab, and the two cards of the Limits screen, the blocking status
+  and the time bank. When blocking needs the user (paused, a permission, or no app chosen) or shows
+  a notice, its card comes first.
+- **Habits**: today's habits as tiles, five to a row (three with a large system font), each like
+  its widget: the score ring in its color and a tick once done, faded when it rests today. The ones
+  that need you come first. A tap ticks or unticks today (with the reward going in or back out of
+  the bank); holding a tile opens the habit's page, with Edit. A missed must shows a red ✗ and what
+  it cost ("Missed, −10 min"); a tap on it ticks it as done in time, only ticked late: the minutes
+  come back, and it earns its reward.
 - **Rows by tag**: each tag is a titled row, in the order of its first habit in the list. Habits
   without a tag are grouped by Loop color. The tag is set in the editor (with the tags in use
   offered as suggestions) and saved as Loop's category, which a Loop import doesn't overwrite.
-- **The boss card** opens the fight page, and **the stats** open the records.
-- **The two cards** of the Limits screen, the blocking status and the time bank, come after the
-  habits, so ticking needs no scrolling. When blocking needs the user (paused, a permission, or no
-  app chosen) or shows a notice, its card comes first instead.
+- **The quick shop**: a must missed today gets a card at the top of the Habits tab, with what it
+  cost and two passes to save it: a **skip pass** (150), which gives the minutes back, keeps the
+  streak and stops the boss's heal, and a **shield** (120), which keeps the streak and stops the
+  heal. Both can be bought while the bank's only debt is the one this miss left; anything else
+  waits for the shop to open. The miss's notification has the skip pass too.
+- The clock and the + at the top of the Habits tab open **Past days** and the editor.
 
-### Habits tab: the tracker, with add, edit and delete
+### Past days: the tracker, with add, edit and delete
 
-The **Habits** tab is the tracker, like Loop's main list, for the last few days. Each habit shows in its Loop color with its score ring, how it's done, what it earns and when
-("×100 · +10 min · until 12:00 · 3× a week · bonus"), and its last 4 days; a tap cycles a day through done, skipped
-and not done (a no from Loop counts as not done). Skipping a missed must excuses it.
+**Past days**, from the Habits tab, is the tracker, like Loop's main list, for the last few days.
+Each habit shows in its Loop color with its score ring, how it's done, what it earns and when
+("×100 · +10 min · until 12:00 · 3× a week · bonus"), and its last 4 days; a tap marks a day done,
+or not done again (a no from Loop, or a skip, counts as not done). A tap never skips: skipping
+takes a skip pass from the shop.
 
 - A tap on a habit's name opens its page, with **Edit** at the top.
 - **New habit** (the button at the bottom) and Edit open the editor: name, Loop
@@ -382,8 +393,8 @@ due a few times a week or month, are never missed this way: their time of day st
 | Then | The minutes | The day |
 | --- | --- | --- |
 | **Ticked later** (any tick: Today, a widget, the Habits tab, the notification) | Counts as done in time, forgotten only: the minutes come back, and it earns its reward | Done |
-| **Skipped** (a tap in the Habits tab) | The minutes come back | A day off: neither counts nor breaks the streak |
-| **Unticked or unskipped** again | Missed again | Not done |
+| **Skipped** (a skip pass, from the quick shop, its notification or the shop) | The minutes come back | A day off: neither counts nor breaks the streak |
+| **Unticked** again | Missed again | Not done |
 
 - **When it's settled**: the reminders' alarm comes as each time of day ends, reminders on or not;
   then after every tick, when the app starts and each time it's opened. An inexact alarm, so a

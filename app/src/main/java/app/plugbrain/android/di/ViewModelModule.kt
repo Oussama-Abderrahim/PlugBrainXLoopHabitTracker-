@@ -52,6 +52,7 @@ val viewModelModule = module {
       bossStatus = get<BossRepository>().status,
       settleMisses = { misses.settle() },
       doubleBank = get<AppLimitsRepository>().isDoubleBank(),
+      shop = get(),
     )
   }
   viewModel { HabitEditorViewModel(get(), journal = get()) }

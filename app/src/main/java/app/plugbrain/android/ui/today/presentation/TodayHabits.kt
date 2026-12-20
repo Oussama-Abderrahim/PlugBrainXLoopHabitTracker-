@@ -38,7 +38,10 @@ data class TodayHabits(
   val brain: Brain? = null,
   val lostMinutes: Int = 0,
   val isDoubleBank: Boolean = false,
-)
+) {
+  /** The musts missed today, once each, for the quick shop. */
+  val missedMusts: List<HabitTile> get() = groups.flatMap { it.tiles }.filter { it.isMissed && !it.isBonus }.distinctBy { it.id }
+}
 
 /** The habits with one [tag], or of one Loop color when they have none (then [tag] is null). */
 data class HabitGroup(
@@ -51,7 +54,7 @@ data class HabitGroup(
  * still due today: a habit not due, or whose week or month has all it needs, rests. Then its
  * [health], and its [streak]: days in a row, or weeks or months for a habit counted in them.
  * [isMissed] once it's marked not done today, by hand or as its time of day ended, which cost
- * [lostMinutes].
+ * [lostMinutes]. Its streak holds [shields].
  */
 data class HabitTile(
   val id: String,
@@ -66,6 +69,7 @@ data class HabitTile(
   val streak: Int = 0,
   val isMissed: Boolean = false,
   val lostMinutes: Int = 0,
+  val shields: Int = 0,
 ) {
   val isResting: Boolean get() = !isDone && (due == DueState.MET || due == DueState.OFF)
 }
@@ -89,6 +93,7 @@ fun todayHabits(
   val dues = habits.associate { it.id to (tracker.due(it.id, today, firstDayOfWeek) ?: Due(DueState.DUE)) }
   val tiles = habits.map { habit ->
     val history = HabitHistory(tracker, habit.id, firstDayOfWeek)
+    val streak = Streak.of(history, today)
     val value = tracker.value(habit.id, today)
     HabitTile(
       id = habit.id,
@@ -100,7 +105,8 @@ fun todayHabits(
       due = dues.getValue(habit.id).state,
       isBonus = tracker.setup(habit.id)?.isBonus == true,
       health = HabitHealth.of(tracker, history, today),
-      streak = Streak.of(history, today).current,
+      streak = streak.current,
+      shields = streak.shields,
       isMissed = value == Checkmark.NO,
       lostMinutes = misses.lost(habit.id, today),
     )

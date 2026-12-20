@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.plugbrain.android.habits.HabitSchedule
 import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.TimeWindow
+import app.plugbrain.android.habits.boss.Pass
 import app.plugbrain.android.habits.game.GameEvent
 import app.plugbrain.android.habits.journal.JournalEvent
 import app.plugbrain.android.habits.journal.JournalSource
@@ -14,6 +15,7 @@ import app.plugbrain.android.habits.tracker.Tracker
 import app.plugbrain.android.habits.tracker.mergedWith
 import app.plugbrain.android.repository.BossStatus
 import app.plugbrain.android.repository.HabitTicks
+import app.plugbrain.android.repository.ShopRepository
 import app.plugbrain.android.repository.TrackerRepository
 import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.ui.today.presentation.TodayHabits
@@ -103,6 +105,7 @@ class HabitsViewModel(
   bossStatus: Flow<BossStatus?> = flowOf(null),
   private val settleMisses: suspend () -> Unit = {},
   doubleBank: Flow<Boolean> = flowOf(false),
+  private val shop: ShopRepository? = null,
 ) : ViewModel() {
   val state: StateFlow<HabitsState?> = repository.tracker
     .map { habitsState(it, clock.today()) }
@@ -127,6 +130,24 @@ class HabitsViewModel(
   /** A tap on one day of a habit, as in Loop: unknown, then done, then not done. A gate habit done today earns its reward. */
   fun toggle(habitId: String, day: Long) {
     viewModelScope.launch { ticks.toggle(habitId, day, JournalSource.HABITS).forEach { _won.emit(it) } }
+  }
+
+  private val _saved = MutableSharedFlow<Pair<Pass, Boolean>>(extraBufferCapacity = WON_BUFFER)
+
+  /** Each pass bought from the quick shop to save a miss, and whether it was bought, to tell once. */
+  val saved: SharedFlow<Pair<Pass, Boolean>> = _saved
+
+  /** Saves [habitId]'s miss today with [pass], a skip or a shield, from the quick shop. */
+  fun save(habitId: String, pass: Pass) {
+    val shop = shop ?: return
+    viewModelScope.launch {
+      val bought = when (pass) {
+        Pass.SKIP -> shop.buySkip(habitId)
+        Pass.SHIELD -> shop.buyShield(habitId)
+        Pass.FREE_NIGHT, Pass.DOUBLE_BANK -> false
+      }
+      _saved.emit(pass to bought)
+    }
   }
 
   /** A tap on a habit's tile on the Today screen: done today, or not done once it was. */

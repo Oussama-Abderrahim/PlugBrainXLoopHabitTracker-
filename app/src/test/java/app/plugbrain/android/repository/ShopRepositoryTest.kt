@@ -59,6 +59,9 @@ class ShopRepositoryTest {
     }
     private val habits = HabitRepository { listOf(Habit(fajr.id, "Fajr", HabitTask.Confirm("Fajr"), rewardMinutes = 5)) }
     private val ticks by lazy { HabitTicks(tracker, habits, rule.dataStore, bank, { now }, journal) }
+
+    // The minutes each habit's miss cost, by habit.
+    private val missed = mutableMapOf<String, Int>()
     private val shop by lazy {
         ShopRepository(
             rule.dataStore,
@@ -70,6 +73,7 @@ class ShopRepositoryTest {
             journal,
             weekStart = { DayOfWeek.SUNDAY },
             zone = { ZoneOffset.UTC },
+            missedMinutes = { habitId, _ -> missed[habitId] ?: 0 },
         )
     }
 
@@ -174,6 +178,46 @@ class ShopRepositoryTest {
             shop.setMenu(listOf(Treat("Sushi", 350)))
 
             assertEquals(listOf(Treat("Sushi", 350)), shop.menu.first())
+        }
+    }
+
+    @Test
+    fun a_miss_can_be_saved_while_the_only_debt_is_the_one_it_left() {
+        runBlocking {
+            coins(500)
+            tracker.update { it.withValue(dhuhr.id, today, Checkmark.NO) }
+            // The bank had 30, the miss took 40.
+            missed[dhuhr.id] = 40
+            bank.takeBack(40)
+
+            // Anything else waits for the bank to be paid back; saving the miss doesn't.
+            assertFalse(shop.buyTreat(Treat("Coffee out", 80)))
+            assertTrue(shop.buySkip(dhuhr.id))
+            assertEquals(Checkmark.SKIP, tracker.current().value(dhuhr.id, today))
+        }
+    }
+
+    @Test
+    fun a_miss_isnt_saved_on_top_of_another_debt() {
+        runBlocking {
+            coins(500)
+            tracker.update { it.withValue(dhuhr.id, today, Checkmark.NO) }
+            missed[dhuhr.id] = 10
+            bank.takeBack(60)
+
+            assertFalse(shop.buySkip(dhuhr.id))
+            assertFalse(shop.buyShield(dhuhr.id))
+        }
+    }
+
+    @Test
+    fun a_skip_pass_saves_yesterdays_miss_but_no_earlier() {
+        runBlocking {
+            coins(500)
+            tracker.update { it.withValue(dhuhr.id, today - 1, null) }
+
+            assertTrue(shop.buySkip(dhuhr.id, today - 1))
+            assertFalse(shop.buySkip(fajr.id, today - 2))
         }
     }
 }
