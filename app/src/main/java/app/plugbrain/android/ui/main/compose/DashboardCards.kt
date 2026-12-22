@@ -134,12 +134,16 @@ internal fun batteryNotice(isBatteryOptimized: Boolean, onClick: () -> Unit): (@
     null
   }
 
-/** Today's time bank: minutes earned by habits, to spend at a gate, and a way to earn more. */
+/**
+ * Today's time bank: minutes earned by habits, to spend at a gate, and a way to earn more. A day that
+ * started owing [debtCutMinutes] says every limit is that much shorter today.
+ */
 @Composable
 internal fun TimeBankCard(
   bankedMinutes: Int,
   onEarnTimeClick: () -> Unit,
   modifier: Modifier = Modifier,
+  debtCutMinutes: Int = 0,
 ) {
   PlugStatusCard(
     label = stringResource(R.string.dashboard_time_bank),
@@ -149,7 +153,11 @@ internal fun TimeBankCard(
     headlineSupportingText = stringResource(
       if (bankedMinutes < 0) R.string.dashboard_time_bank_owed else R.string.dashboard_time_bank_supporting,
     ),
-    body = stringResource(R.string.dashboard_time_bank_body),
+    body = if (debtCutMinutes > 0) {
+      pluralStringResource(R.plurals.dashboard_time_bank_debt_cut, debtCutMinutes, debtCutMinutes)
+    } else {
+      stringResource(R.string.dashboard_time_bank_body)
+    },
     actionText = stringResource(R.string.dashboard_earn_time),
     onAction = onEarnTimeClick,
     modifier = modifier.fillMaxWidth(),

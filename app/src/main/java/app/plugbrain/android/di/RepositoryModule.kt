@@ -1,9 +1,13 @@
 package app.plugbrain.android.di
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import app.plugbrain.android.BuildConfig
 import app.plugbrain.android.appsusage.InstalledAppsRepository
+import app.plugbrain.android.datastore.getUserSettings
 import app.plugbrain.android.habits.HabitPicker
 import app.plugbrain.android.habits.MyHabits
+import app.plugbrain.android.habits.tracker.isInSeason
 import app.plugbrain.android.reminders.Reminders
 import app.plugbrain.android.repository.AppLimitsRepository
 import app.plugbrain.android.repository.BossRepository
@@ -13,6 +17,7 @@ import app.plugbrain.android.repository.HabitRepository
 import app.plugbrain.android.repository.HabitTicks
 import app.plugbrain.android.repository.MissedHabits
 import app.plugbrain.android.repository.PermissionsRepository
+import app.plugbrain.android.repository.ReviewRepository
 import app.plugbrain.android.repository.ShopRepository
 import app.plugbrain.android.repository.TimeBankAccess
 import app.plugbrain.android.repository.TrackerRepository
@@ -23,11 +28,15 @@ import app.plugbrain.android.stats.DayClose
 import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.stats.JournalRepository
 import app.plugbrain.android.ui.boss.BossPictures
+import app.plugbrain.android.util.Clock
+import app.plugbrain.android.util.today
 import app.plugbrain.android.watch.BlockingWatch
 import app.plugbrain.android.watch.OverdueCharges
 import app.plugbrain.android.widgets.HomeWidgets
 import java.io.File
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -37,7 +46,9 @@ val repositoryModule = module {
   single { TrackerRepository(File(androidContext().filesDir, "tracker.csv"), starter = MyHabits.starter) }
   single {
     val tracker = get<TrackerRepository>()
-    HabitRepository { tracker.current().toHabits() }
+    val clock = get<Clock>()
+    // A seasonal habit is only asked for in its season.
+    HabitRepository { tracker.current().let { checks -> checks.toHabits().filter { checks.isInSeason(it.id, clock.today()) } } }
   }
   // Habits unlock the apps.
   single<ChallengeSource> {
@@ -61,7 +72,19 @@ val repositoryModule = module {
     ShopRepository(get(), get(), get(), get(), get(), get(), journal = get(), missedMinutes = { habitId, day -> misses.ledger.first().lost(habitId, day) })
   }
   single { HomeWidgets(androidContext(), get(), get(), get(), get(), get()) }
-  single { Reminders(androidContext(), get(), get(), get(), get(), get(), get()) }
+  single { Reminders(androidContext(), get(), get(), get(), get(), get(), get(), get()) }
+  single {
+    val journal = get<JournalRepository>()
+    ReviewRepository(
+      tracker = get(),
+      dataStore = get(),
+      clock = get(),
+      journal = journal,
+      entries = journal::entries,
+      blockedApps = get<DataStore<Preferences>>().getUserSettings().map { it.distractiveApps }.distinctUntilChanged(),
+      results = get<BossRepository>().results,
+    )
+  }
   single { BlockingWatch(androidContext(), get(), get(), get(), get()) }
   single { OverdueCharges(androidContext(), get()) }
   single { JournalRepository(File(androidContext().filesDir, "journal.csv"), get()) } bind Journal::class

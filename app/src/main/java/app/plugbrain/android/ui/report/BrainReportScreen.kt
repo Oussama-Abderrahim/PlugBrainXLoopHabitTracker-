@@ -46,6 +46,7 @@ import app.plugbrain.android.habits.stats.BrainReport
 import app.plugbrain.android.habits.stats.HabitPeriod
 import app.plugbrain.android.habits.stats.ReportSpan
 import app.plugbrain.android.habits.stats.reportPeriod
+import app.plugbrain.android.ui.designsystem.components.button.PlugButtonSecondary
 import app.plugbrain.android.ui.habitpage.PERCENT
 import app.plugbrain.android.ui.habits.loopColor
 import app.plugbrain.android.ui.main.compose.shortDuration
@@ -80,6 +81,7 @@ fun BrainReportScreen(
   modifier: Modifier = Modifier,
   records: List<Record> = emptyList(),
   onTrophies: () -> Unit = {},
+  onReview: (() -> Unit)? = null,
 ) {
   Scaffold(
     modifier = modifier.fillMaxSize(),
@@ -107,11 +109,12 @@ fun BrainReportScreen(
           item(key = "achievements") { AchievementsTitle(onTrophies) }
           items(records.chunked(2), key = { row -> row.first().badge.name }) { row -> BadgeRow(row) }
         }
+        onReview?.let { open -> item(key = "review") { PlugButtonSecondary(text = stringResource(R.string.report_review), onClick = open, modifier = Modifier.fillMaxWidth()) } }
         item(key = "span") { SpanPicker(selected = report.span, onSpan = onSpan) }
         item(key = "period") { PeriodNavigator(state, onPrevious, onNext) }
         state.previous?.let { previous -> item(key = "verdict") { Verdict(report, previous) } }
-        item(key = "tiles") { Tiles(report) }
-        item(key = "highlights") { Highlights(report) }
+        item(key = "tiles") { ReportTiles(report) }
+        item(key = "highlights") { ReportHighlights(report) }
         if (report.stronger.isNotEmpty()) {
           item(key = "stronger") { ChangesCard(stringResource(R.string.report_stronger), report.stronger, isUp = true) }
         }
@@ -201,8 +204,9 @@ private fun periodDates(report: BrainReport, locale: Locale): String {
   return LocalDate.ofEpochDay(report.days.first).format(format) + " – " + LocalDate.ofEpochDay(report.days.last).format(format)
 }
 
+/** The musts kept and the strength, in two tiles. */
 @Composable
-private fun Tiles(report: BrainReport) {
+internal fun ReportTiles(report: BrainReport) {
   val strength = (report.strength * PERCENT).roundToInt()
   val change = strength - (report.strengthBefore * PERCENT).roundToInt()
   Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
@@ -224,8 +228,9 @@ private fun Tiles(report: BrainReport) {
   }
 }
 
+/** Perfect days, time earned and lost, time in the blocked apps, gates walked away from. */
 @Composable
-private fun Highlights(report: BrainReport) {
+internal fun ReportHighlights(report: BrainReport) {
   val earned = stringResource(R.string.habits_row_reward, report.minutesEarned.toInt())
   SectionCard(title = stringResource(R.string.report_highlights), subtitle = journalNote(report)) {
     StatRow(label = stringResource(R.string.report_perfect_days), value = report.perfectDays.toString(), valueColor = flameColor())

@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import app.plugbrain.android.blocking.BlockingState
 import app.plugbrain.android.blocking.LimitRules
 import app.plugbrain.android.blocking.UsageLimit
+import app.plugbrain.android.datastore.carryIntoTimeBank
 import app.plugbrain.android.datastore.depositToTimeBank
 import app.plugbrain.android.datastore.getPurchases
 import app.plugbrain.android.datastore.getTimeBank
@@ -46,6 +47,9 @@ interface TimeBankAccess {
    * above zero gives them back. The misses write it in the journal.
    */
   suspend fun forMisses(minutes: Int)
+
+  /** As [forMisses], for musts missed before today: they count in what today started owing, which cuts its limits. */
+  suspend fun forPastMisses(minutes: Int) = forMisses(minutes)
 
   /**
    * Moves [minutes] from today's bank to [packageName]'s allowance for today.
@@ -95,6 +99,10 @@ class AppLimitsRepository(
 
   override suspend fun forMisses(minutes: Int) {
     dataStore.depositToTimeBank(clock.today(), minutes)
+  }
+
+  override suspend fun forPastMisses(minutes: Int) {
+    dataStore.carryIntoTimeBank(clock.today(), minutes)
   }
 
   override suspend fun spendOn(packageName: String, minutes: Int): Boolean = mutex.withLock {

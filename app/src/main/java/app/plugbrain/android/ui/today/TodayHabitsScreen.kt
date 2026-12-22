@@ -76,7 +76,7 @@ fun TodayHabitsScreen(
   onNewHabit: () -> Unit,
   modifier: Modifier = Modifier,
   quickShop: QuickShop? = null,
-  onSave: (habitId: String, pass: Pass) -> Unit = { _, _ -> },
+  onSave: (habitId: String, pass: Pass, isYesterday: Boolean) -> Unit = { _, _, _ -> },
   date: LocalDate = LocalDate.now(),
 ) {
   val onTile: (HabitTile) -> Unit = { tile -> onToggle(tile.id) }
@@ -101,7 +101,8 @@ fun TodayHabitsScreen(
         modifier = Modifier.padding(innerPadding),
       ) {
         if (quickShop != null) {
-          items(habits.missedMusts, key = { "missed:" + it.id }) { tile -> SaveMissCard(tile, quickShop, onSave) }
+          items(habits.missedMusts, key = { "missed:" + it.id }) { tile -> SaveMissCard(tile, quickShop, isYesterday = false, onSave) }
+          items(habits.missedYesterday, key = { "yesterday:" + it.id }) { tile -> SaveMissCard(tile, quickShop, isYesterday = true, onSave) }
         }
         if (habits.needsYou.isNotEmpty()) {
           // The same tiles as in their rows, first: a tick in either ticks both.
@@ -133,9 +134,10 @@ fun TodayHabitsScreen(
   }
 }
 
-// "Fajr missed: −10 min", and the passes that save it, at their price.
+// "Fajr missed: −10 min", and the passes that save it, at their price. Yesterday's takes only a
+// skip: a shield bought today guards the streak from today on.
 @Composable
-private fun SaveMissCard(tile: HabitTile, shop: QuickShop, onSave: (String, Pass) -> Unit) {
+private fun SaveMissCard(tile: HabitTile, shop: QuickShop, isYesterday: Boolean, onSave: (String, Pass, Boolean) -> Unit) {
   val numbers = numberFormat()
   Surface(
     shape = RoundedCornerShape(16.dp),
@@ -145,22 +147,24 @@ private fun SaveMissCard(tile: HabitTile, shop: QuickShop, onSave: (String, Pass
   ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(16.dp)) {
       Text(
-        text = stringResource(R.string.quick_shop_title, tile.name, tile.lostMinutes),
+        text = stringResource(if (isYesterday) R.string.quick_shop_title_yesterday else R.string.quick_shop_title, tile.name, tile.lostMinutes),
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurface,
       )
-      Text(text = stringResource(R.string.quick_shop_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      Text(text = stringResource(if (isYesterday) R.string.quick_shop_text_yesterday else R.string.quick_shop_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
       FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PlugButtonSecondary(
           text = stringResource(R.string.quick_shop_skip, numbers.format(Pass.SKIP.price)),
-          onClick = { onSave(tile.id, Pass.SKIP) },
+          onClick = { onSave(tile.id, Pass.SKIP, isYesterday) },
           enabled = shop.canSave(tile, Pass.SKIP),
         )
-        PlugButtonSecondary(
-          text = stringResource(R.string.quick_shop_shield, numbers.format(Pass.SHIELD.price)),
-          onClick = { onSave(tile.id, Pass.SHIELD) },
-          enabled = shop.canSave(tile, Pass.SHIELD),
-        )
+        if (!isYesterday) {
+          PlugButtonSecondary(
+            text = stringResource(R.string.quick_shop_shield, numbers.format(Pass.SHIELD.price)),
+            onClick = { onSave(tile.id, Pass.SHIELD, false) },
+            enabled = shop.canSave(tile, Pass.SHIELD),
+          )
+        }
       }
     }
   }

@@ -33,6 +33,7 @@ import app.plugbrain.android.habits.boss.Stakes
 import app.plugbrain.android.habits.game.GameEvent
 import app.plugbrain.android.habits.journal.JournalEntry
 import app.plugbrain.android.habits.journal.JournalEvent
+import app.plugbrain.android.habits.season.RamadanPack
 import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.util.Clock
 import app.plugbrain.android.util.firstDayOfWeek
@@ -194,8 +195,9 @@ class BossRepository(
   private suspend fun settleFight(): List<GameEvent> {
     val fight = FightCodec.decodeFight(dataStore.getFight().first()) ?: return emptyList()
     val results = results()
-    val state = withContext(compute) { FightGame(tracker.current(), weekStart()).state(fight, clock.today()) }
-    return state.result(refund(fight, results))?.let { result ->
+    val checks = tracker.current()
+    val state = withContext(compute) { FightGame(checks, weekStart()).state(fight, clock.today()) }
+    return state.result(refund(fight, results))?.let { RamadanPack.coinsOf(it, checks.ramadanShift) }?.let { result ->
       val after = results + result
       if (dataStore.getGameStart().first() == null) dataStore.setGameStart(gameStart.first() ?: fight.start)
       // A wager lost closes its app the day after the fight's last, the one it's settled on at the latest.
@@ -211,7 +213,8 @@ class BossRepository(
   private suspend fun settleRaid(): List<GameEvent> {
     val raid = FightCodec.decodeFight(dataStore.getRaid().first()) ?: return emptyList()
     val results = results()
-    val result = withContext(compute) { FightGame(tracker.current(), weekStart()).state(raid, clock.today()).raidResult() }
+    val checks = tracker.current()
+    val result = withContext(compute) { FightGame(checks, weekStart()).state(raid, clock.today()).raidResult() }?.let { RamadanPack.coinsOf(it, checks.ramadanShift) }
     return result?.let {
       val after = results + result
       dataStore.settleRaid(FightCodec.encode(after))

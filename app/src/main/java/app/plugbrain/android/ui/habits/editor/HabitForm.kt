@@ -6,6 +6,7 @@ import app.plugbrain.android.habits.HabitSetup
 import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.TimeWindow
 import app.plugbrain.android.habits.loop.LoopHabit
+import app.plugbrain.android.habits.season.Season
 import java.time.DayOfWeek
 import java.time.LocalTime
 
@@ -47,6 +48,7 @@ data class HabitForm(
   val timesPerMonth: Int = DEFAULT_TIMES_PER_MONTH,
   val loopFrequency: Pair<Int, Int> = 1 to 1,
   val isBonus: Boolean = false,
+  val season: Season? = null,
   val showErrors: Boolean = false,
 ) {
   val isNew: Boolean get() = id == null
@@ -86,6 +88,7 @@ data class HabitForm(
       rewardMinutes = rewardMinutes,
       weekdays = schedule().weekdays,
       isBonus = isBonus,
+      season = season,
     )
   }
 
@@ -108,6 +111,7 @@ data class HabitForm(
         end = setup.window?.end ?: LocalTime.NOON,
         rewardMinutes = setup.rewardMinutes,
         isBonus = setup.isBonus,
+        season = setup.season,
       ).withSchedule(HabitSchedule.of(habit.frequencyNumerator, habit.frequencyDenominator, setup.weekdays))
     }
   }

@@ -16,6 +16,8 @@ data class MainScreenState(
   val needsBackgroundPopups: Boolean = false,
   /** Minutes in today's time bank, earned by habits, to spend at a gate. */
   val bankedMinutes: Int = 0,
+  /** What today started owing to the time bank: every limit is that much shorter today. */
+  val debtCutMinutes: Int = 0,
   /** When each day starts: limits, the time bank and today's habits start over then. */
   val dayStart: LocalTime = LocalTime.MIDNIGHT,
   /** The day start chosen today, which applies from tomorrow; null when it wasn't changed. */

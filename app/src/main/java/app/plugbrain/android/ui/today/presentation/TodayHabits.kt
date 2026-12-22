@@ -10,8 +10,12 @@ import app.plugbrain.android.habits.game.HabitHealth
 import app.plugbrain.android.habits.game.HabitHistory
 import app.plugbrain.android.habits.game.Streak
 import app.plugbrain.android.habits.misses.MissLedger
+import app.plugbrain.android.habits.season.Ramadan
+import app.plugbrain.android.habits.season.RamadanDates
+import app.plugbrain.android.habits.season.RamadanPack
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
+import app.plugbrain.android.habits.tracker.habitsOn
 import java.time.DayOfWeek
 
 /**
@@ -26,6 +30,8 @@ import java.time.DayOfWeek
  *   behind, or whose week or month needs every day left; the worst first, musts before bonuses.
  * @param brain the XP, from every habit done, and the perfect days in a row.
  * @param lostMinutes what the musts missed today, at the end of their time of day, cost.
+ * @param missedYesterday the musts missed yesterday that still cost minutes, as yesterday's tiles
+ *   with what each costs: a skip pass can save them still.
  */
 data class TodayHabits(
   val groups: List<HabitGroup>,
@@ -38,9 +44,40 @@ data class TodayHabits(
   val brain: Brain? = null,
   val lostMinutes: Int = 0,
   val isDoubleBank: Boolean = false,
+  val missedYesterday: List<HabitTile> = emptyList(),
+  val ramadan: RamadanState? = null,
 ) {
   /** The musts missed today, once each, for the quick shop. */
   val missedMusts: List<HabitTile> get() = groups.flatMap { it.tiles }.filter { it.isMissed && !it.isBonus }.distinctBy { it.id }
+}
+
+/**
+ * Ramadan on [today], for its card: the [dates] of the one on or coming within [RamadanState.AHEAD_DAYS]
+ * days, moved by [shift] days from the Umm al-Qura calendar's, and whether its habits are [isPackAdded].
+ */
+data class RamadanState(
+  val dates: RamadanDates,
+  val today: Long,
+  val shift: Int = 0,
+  val isPackAdded: Boolean = false,
+) {
+  /** Ramadan's day number today, from 1, or null before it. */
+  val day: Int? get() = dates.dayOf(today)
+
+  val daysToGo: Int get() = (dates.first - today).toInt()
+
+  val isLastTen: Boolean get() = dates.isLastTen(today)
+
+  companion object {
+    /** How long before Ramadan its card comes, to add its habits in time. */
+    const val AHEAD_DAYS = 30
+
+    /** Ramadan on [today] for [tracker], or null when it's further than [AHEAD_DAYS] days. */
+    fun of(tracker: Tracker, today: Long): RamadanState? {
+      val dates = Ramadan.around(today, tracker.ramadanShift)
+      return RamadanState(dates, today, tracker.ramadanShift, RamadanPack.isAdded(tracker)).takeIf { dates.first - today <= AHEAD_DAYS }
+    }
+  }
 }
 
 /** The habits with one [tag], or of one Loop color when they have none (then [tag] is null). */
@@ -89,7 +126,8 @@ fun todayHabits(
 ): TodayHabits {
   val factor = if (isDoubleBank) Stakes.DOUBLE_BANK_FACTOR else 1
   val rewards = tracker.toHabits().associate { it.id to it.rewardMinutes * factor }
-  val habits = tracker.activeHabits.filterNot { it.isNumerical }
+  // A seasonal habit shows only in its season.
+  val habits = tracker.habitsOn(today).filterNot { it.isNumerical }
   val dues = habits.associate { it.id to (tracker.due(it.id, today, firstDayOfWeek) ?: Due(DueState.DUE)) }
   val tiles = habits.map { habit ->
     val history = HabitHistory(tracker, habit.id, firstDayOfWeek)
@@ -128,6 +166,10 @@ fun todayHabits(
     brain = BrainGame(tracker, firstDayOfWeek).brain(today),
     lostMinutes = misses.lostOn(today),
     isDoubleBank = isDoubleBank,
+    missedYesterday = misses.chargedOn(today - 1).mapNotNull { missed ->
+      tiles.firstOrNull { it.id == missed.habitId }?.copy(isDone = false, isMissed = true, lostMinutes = missed.cost)
+    },
+    ramadan = RamadanState.of(tracker, today),
   )
 }
 

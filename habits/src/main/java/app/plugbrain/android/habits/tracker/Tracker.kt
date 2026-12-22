@@ -5,6 +5,7 @@ import app.plugbrain.android.habits.Habit
 import app.plugbrain.android.habits.HabitSchedule
 import app.plugbrain.android.habits.HabitSetup
 import app.plugbrain.android.habits.loop.LoopHabit
+import app.plugbrain.android.habits.season.Ramadan
 import java.time.DayOfWeek
 
 /** Loop's check mark values, kept as Loop stores them so they can go back to it. A day without one is unknown. */
@@ -22,13 +23,16 @@ object Checkmark {
 /**
  * The habits, from Loop Habit Tracker or made here, their check marks by habit id and epoch day, and
  * how each is done in the app ([setups], for the habits set up here). [shields] are the days a
- * shield was bought in the shop for a habit, by habit id. Immutable: every change returns a new one.
+ * shield was bought in the shop for a habit, by habit id. [ramadanShift] moves Ramadan from the Umm
+ * al-Qura calendar's dates, for the seasonal habits ([Ramadan]). Immutable: every change returns a
+ * new one.
  */
 data class Tracker(
   val habits: List<LoopHabit> = emptyList(),
   val entries: Map<String, Map<Long, Int>> = emptyMap(),
   val setups: Map<String, HabitSetup> = emptyMap(),
   val shields: Map<String, List<Long>> = emptyMap(),
+  val ramadanShift: Int = 0,
 ) {
   /** The habits to show, in Loop's order: archived ones stay saved but hidden. */
   val activeHabits: List<LoopHabit> get() = habits.filterNot { it.isArchived }.sortedBy { it.position }
@@ -43,9 +47,11 @@ data class Tracker(
 
   private fun setupOf(habit: LoopHabit): HabitSetup = setups[habit.id] ?: HabitSetup.defaultFor(habit)
 
-  /** When [id] is due: its Loop frequency, or the weekdays set here. Null for an unknown habit. */
-  fun schedule(id: String): HabitSchedule? =
-    habit(id)?.let { HabitSchedule.of(it.frequencyNumerator, it.frequencyDenominator, setupOf(it).weekdays) }
+  /** When [id] is due: its Loop frequency, or the weekdays set here, in its season. Null for an unknown habit. */
+  fun schedule(id: String): HabitSchedule? = habit(id)?.let {
+    val setup = setupOf(it)
+    HabitSchedule.of(it.frequencyNumerator, it.frequencyDenominator, setup.weekdays, setup.season, ramadanShift)
+  }
 
   /** Where [habitId] stands on [day], with weeks starting on [firstDayOfWeek]. Null for an unknown habit. */
   fun due(habitId: String, day: Long, firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY): Due? =
@@ -68,15 +74,26 @@ data class Tracker(
   fun toggled(habitId: String, day: Long): Tracker =
     withValue(habitId, day, if (value(habitId, day) == Checkmark.YES_MANUAL) null else Checkmark.YES_MANUAL)
 
-  /** [habitId]'s score on [today], from 0 to 1, as Loop works it out. */
+  /** [habitId]'s score on [today], from 0 to 1, as Loop works it out; out of its season, it stays as it was. */
   fun score(habitId: String, today: Long): Double {
     val habit = habit(habitId) ?: return 0.0
-    return HabitScore.compute(habit, entries[habitId].orEmpty(), today)
+    return HabitScore.compute(habit, entries[habitId].orEmpty(), today, isOff = offSeason(habitId))
   }
 }
 
 /** [habitId]'s score on each of [days], oldest first. */
 fun Tracker.scores(habitId: String, days: LongRange): List<Double> {
   val habit = habit(habitId) ?: return List(days.count()) { 0.0 }
-  return HabitScore.series(habit, entries[habitId].orEmpty(), days)
+  return HabitScore.series(habit, entries[habitId].orEmpty(), days, isOff = offSeason(habitId))
 }
+
+/** Whether [habitId] is in its season on [day]: always for a habit without one. */
+fun Tracker.isInSeason(habitId: String, day: Long): Boolean =
+  setup(habitId)?.season?.let { Ramadan.isIn(it, day, ramadanShift) } ?: true
+
+/** The active habits in season on [day]: a seasonal one is hidden the rest of the year. */
+fun Tracker.habitsOn(day: Long): List<LoopHabit> = activeHabits.filter { isInSeason(it.id, day) }
+
+// The days out of [habitId]'s season, which leave its score as it was; null for a habit without one.
+private fun Tracker.offSeason(habitId: String): ((Long) -> Boolean)? =
+  setup(habitId)?.season?.let { season -> { day: Long -> !Ramadan.isIn(season, day, ramadanShift) } }

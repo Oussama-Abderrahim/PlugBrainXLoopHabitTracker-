@@ -6,6 +6,7 @@ import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.TimeWindow
 import app.plugbrain.android.habits.loop.LoopHabit
 import app.plugbrain.android.habits.loop.parseCsvRows
+import app.plugbrain.android.habits.season.Season
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.DateTimeParseException
@@ -18,14 +19,15 @@ import java.time.format.DateTimeParseException
  * ```
  * PlugBrainTracker,2
  * Habit,<position>,<name>,<type>,<question>,<description>,<frequency>,<per days>,<color>,<unit>,<target type>,<target>,<archived>,<category>,<id>
- * Setup,<habit id>,<COUNTER or CONFIRM>,<target>,<text>,<from>,<until>,<reward minutes>,<unused>,<weekdays>,<BONUS or empty>
+ * Setup,<habit id>,<COUNTER or CONFIRM>,<target>,<text>,<from>,<until>,<reward minutes>,<unused>,<weekdays>,<BONUS or empty>,<season or empty>
  * Entry,<habit id>,<epoch day>,<value>
  * Shield,<habit id>,<epoch day>
+ * Ramadan,<days its start is moved by>
  * ```
  *
  * Weekdays are ISO numbers, Monday 1, separated by spaces ("1 3 5"). Version 1 files have neither
  * ids, which then come from the names, nor setups; older version 2 files have no weekdays or bonus
- * columns, nor shields bought in the shop, and older versions of the app ignore them. The unused column held a gate level, which
+ * columns, nor shields bought in the shop, nor seasons, and older versions of the app ignore them. The unused column held a gate level, which
  * habits no longer have; it's written empty and ignored.
  */
 object TrackerCodec {
@@ -35,6 +37,7 @@ object TrackerCodec {
   private const val SETUP = "Setup"
   private const val ENTRY = "Entry"
   private const val SHIELD = "Shield"
+  private const val RAMADAN = "Ramadan"
   private const val COUNTER = "COUNTER"
   private const val CONFIRM = "CONFIRM"
   private const val BONUS = "BONUS"
@@ -47,6 +50,7 @@ object TrackerCodec {
       days.toSortedMap().forEach { (day, value) -> append(csvLine(listOf(ENTRY, id, day.toString(), value.toString()))) }
     }
     tracker.shields.forEach { (id, days) -> days.forEach { day -> append(csvLine(listOf(SHIELD, id, day.toString()))) } }
+    if (tracker.ramadanShift != 0) append(csvLine(listOf(RAMADAN, tracker.ramadanShift.toString())))
   }
 
   /** @throws IllegalArgumentException when [text] isn't a tracker save file. */
@@ -62,7 +66,8 @@ object TrackerCodec {
     val shields = rows.filter { it.firstOrNull() == SHIELD }
       .mapNotNull { row -> row.getOrNull(2)?.toLongOrNull()?.let { row[1] to it } }
       .groupBy({ it.first }, { it.second })
-    return Tracker(habits, entries, setups, shields)
+    val shift = rows.firstOrNull { it.firstOrNull() == RAMADAN }?.getOrNull(1)?.toIntOrNull() ?: 0
+    return Tracker(habits, entries, setups, shields, shift)
   }
 
   @Suppress("MagicNumber") // The column order of an Entry line.
@@ -127,6 +132,7 @@ object TrackerCodec {
     "",
     setup.weekdays.sorted().joinToString(" ") { it.value.toString() },
     if (setup.isBonus) BONUS else "",
+    setup.season?.name.orEmpty(),
   )
 
   @Suppress("MagicNumber") // The column order of setupFields.
@@ -139,6 +145,7 @@ object TrackerCodec {
         rewardMinutes = (row[7].toIntOrNull() ?: Habit.DEFAULT_REWARD_MINUTES).coerceAtLeast(0),
         weekdays = weekdaysOf(row.getOrNull(9).orEmpty()),
         isBonus = row.getOrNull(10) == BONUS,
+        season = Season.entries.firstOrNull { season -> season.name == row.getOrNull(11) },
       )
     }
   }

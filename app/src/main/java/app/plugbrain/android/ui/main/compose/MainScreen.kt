@@ -111,7 +111,7 @@ fun MainScreen(
           onTurnBackOn = onTurnBackOn,
         )
         if (state.appsToday.isNotEmpty()) {
-          TimeBankCard(bankedMinutes = state.bankedMinutes, onEarnTimeClick = onEarnTimeClick)
+          TimeBankCard(bankedMinutes = state.bankedMinutes, onEarnTimeClick = onEarnTimeClick, debtCutMinutes = state.debtCutMinutes)
           DailyLimitsSection(appsToday = state.appsToday, onAppLimitClick = onAppLimitClick)
         }
         SetupSection(

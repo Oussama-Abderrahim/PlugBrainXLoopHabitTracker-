@@ -17,6 +17,8 @@ data class BlockingState(
   val closedApps: Set<String> = emptySet(),
   /** Apps free for a while, for a free night: the hours, in epoch milliseconds, end excluded, don't count. */
   val freeWindows: Map<String, LongRange> = emptyMap(),
+  /** What the day started owing to the time bank, which every limit is cut by today; 0 for nothing. */
+  val debtCutMinutes: Int = 0,
 ) {
   val distractiveApps: Set<String> get() = limits.keys
 }

@@ -1,5 +1,7 @@
 package app.plugbrain.android.habits
 
+import app.plugbrain.android.habits.season.Ramadan
+import app.plugbrain.android.habits.season.Season
 import app.plugbrain.android.habits.tracker.Checkmark
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -15,11 +17,16 @@ import java.time.temporal.TemporalAdjusters
  * - A few times a week: n in 7, counted in the calendar week.
  * - A few times a month: n in 30, counted in the calendar month.
  * - Any other frequency from Loop (every other day, 3 in 10): counted over the last [perDays] days.
+ *
+ * A seasonal habit, of Ramadan's nights say, is due only in its [season], with Ramadan moved by
+ * [seasonShift] days.
  */
 data class HabitSchedule(
   val times: Int = 1,
   val perDays: Int = 1,
   val weekdays: Set<DayOfWeek> = emptySet(),
+  val season: Season? = null,
+  val seasonShift: Int = 0,
 ) {
   enum class Kind { DAILY, WEEKDAYS, WEEKLY, MONTHLY, OTHER }
 
@@ -35,8 +42,9 @@ data class HabitSchedule(
   /** Done on the days it's due, a habit due on days needs once a day; else [times] in its period. */
   val timesPerPeriod: Int get() = if (kind == Kind.DAILY || kind == Kind.WEEKDAYS) 1 else times
 
-  /** Whether [day] is one of the habit's days. Only a habit on set days has days off. */
-  fun isDueOn(day: Long): Boolean = weekdays.isEmpty() || LocalDate.ofEpochDay(day).dayOfWeek in weekdays
+  /** Whether [day] is one of the habit's days. Only a habit on set days, or in a season, has days off. */
+  fun isDueOn(day: Long): Boolean =
+    (weekdays.isEmpty() || LocalDate.ofEpochDay(day).dayOfWeek in weekdays) && (season == null || Ramadan.isIn(season, day, seasonShift))
 
   /**
    * The days [day] is counted with: the day itself for a habit due on days, else its calendar week
@@ -77,9 +85,9 @@ data class HabitSchedule(
 
     val EVERY_DAY = HabitSchedule()
 
-    /** The schedule of a habit Loop keeps as [numerator] in [denominator] days, on [weekdays] if set here. */
-    fun of(numerator: Int, denominator: Int, weekdays: Set<DayOfWeek> = emptySet()): HabitSchedule =
-      HabitSchedule(times = numerator.coerceAtLeast(1), perDays = denominator.coerceAtLeast(1), weekdays = weekdays)
+    /** The schedule of a habit Loop keeps as [numerator] in [denominator] days, on [weekdays] if set here, in its [season]. */
+    fun of(numerator: Int, denominator: Int, weekdays: Set<DayOfWeek> = emptySet(), season: Season? = null, seasonShift: Int = 0): HabitSchedule =
+      HabitSchedule(times = numerator.coerceAtLeast(1), perDays = denominator.coerceAtLeast(1), weekdays = weekdays, season = season, seasonShift = seasonShift)
   }
 }
 

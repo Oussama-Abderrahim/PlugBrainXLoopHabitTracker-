@@ -6,6 +6,8 @@ import app.cash.paparazzi.Paparazzi
 import app.plugbrain.android.habits.HabitSetup
 import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.boss.Badge
+import app.plugbrain.android.habits.boss.Difficulty
+import app.plugbrain.android.habits.boss.FightResult
 import app.plugbrain.android.habits.boss.Record
 import app.plugbrain.android.habits.journal.JournalEntry
 import app.plugbrain.android.habits.journal.JournalEvent
@@ -13,6 +15,7 @@ import app.plugbrain.android.habits.loop.LoopHabit
 import app.plugbrain.android.habits.stats.BrainReport
 import app.plugbrain.android.habits.stats.HabitReport
 import app.plugbrain.android.habits.stats.ReportSpan
+import app.plugbrain.android.habits.stats.WeeklyReview
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
 import app.plugbrain.android.habits.tracker.withHabit
@@ -105,6 +108,25 @@ internal object ReportSamples {
             hasNext = hasNext,
             previous = BrainReport.of(tracker, span, report.days.first - 1, today, journal, setOf("com.video")),
         )
+    }
+
+    // The samples' today is a Wednesday: the last review is the Thursday before, 3 December.
+    private val thursday = today - 6
+
+    /** The Thursday review of the week to 3 December, with a boss beaten and one escaped. */
+    val review: WeeklyReview by lazy {
+        WeeklyReview.of(
+            tracker = tracker,
+            thursday = thursday,
+            today = today,
+            journal = journal,
+            blockedApps = setOf("com.video"),
+            results =
+                listOf(
+                    FightResult("walter", Difficulty.CHAMPION, won = true, day = thursday - 2, coins = 210),
+                    FightResult("renne", Difficulty.MINION, won = false, day = thursday, coins = -30),
+                ),
+        )!!
     }
 
     /** A player two months in: some badges earned, others on the way. */

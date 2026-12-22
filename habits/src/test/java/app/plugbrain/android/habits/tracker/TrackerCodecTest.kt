@@ -116,10 +116,11 @@ class TrackerCodecTest {
     }
 
     @Test
-    fun `weekdays and bonus are written in their own columns`() {
+    fun `weekdays, bonus and season are written in their own columns`() {
         val line = TrackerCodec.encode(tracker).lines().first { it.startsWith("Setup,habit:duha") }
 
-        assertEquals("1 5,BONUS", line.split(",").takeLast(2).joinToString(","))
+        // No season: all year.
+        assertEquals("1 5,BONUS,", line.split(",").takeLast(3).joinToString(","))
     }
 
     @Test

@@ -21,10 +21,12 @@ import app.plugbrain.android.habits.game.GameEvent
 import app.plugbrain.android.habits.journal.JournalEvent
 import app.plugbrain.android.habits.journal.JournalSource
 import app.plugbrain.android.habits.misses.TimedDay
+import app.plugbrain.android.habits.stats.WeeklyReview
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
 import app.plugbrain.android.repository.HabitTicks
 import app.plugbrain.android.repository.MissedHabits
+import app.plugbrain.android.repository.ReviewRepository
 import app.plugbrain.android.repository.TrackerRepository
 import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.util.Clock
@@ -32,6 +34,7 @@ import app.plugbrain.android.util.firstDayOfWeek
 import app.plugbrain.android.util.today
 import app.plugbrain.android.watch.BlockingWatchReceiver
 import java.time.ZoneId
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -43,7 +46,22 @@ private const val CHECK_IN_ID = 1
 private const val WINDOW_ID = 2
 private const val SLIPPING_ID = 3
 private const val MISSED_ID = 4
-private val REMINDER_IDS = setOf(CHECK_IN_ID, WINDOW_ID, SLIPPING_ID, MISSED_ID)
+private const val MISSED_DAY_ID = 5
+private const val REVIEW_ID = 6
+private val REMINDER_IDS = setOf(CHECK_IN_ID, WINDOW_ID, SLIPPING_ID, MISSED_ID, MISSED_DAY_ID, REVIEW_ID)
+private val NUDGE_IDS = setOf(WINDOW_ID, SLIPPING_ID)
+
+// What the reminders shown are checked against: whether they're [isStale], yesterday's or with
+// reminders off, the musts [missed] still to tick, and whether the review is still to read.
+private class Shown(val isStale: Boolean, val missed: Set<String>, val hasMissedYesterday: Boolean, val isReviewFresh: Boolean)
+
+// Whether the reminder [id] about [habitId] has no more reason to be shown.
+private fun isGone(id: Int, habitId: String?, now: Shown): Boolean = when (id) {
+  REVIEW_ID -> !now.isReviewFresh
+  MISSED_ID -> now.isStale || habitId !in now.missed
+  MISSED_DAY_ID -> now.isStale || !now.hasMissedYesterday
+  else -> now.isStale
+}
 private const val ALARM_FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
 /**
@@ -69,6 +87,7 @@ class Reminders(
   private val clock: Clock,
   private val journal: Journal,
   private val misses: MissedHabits,
+  private val reviews: ReviewRepository,
 ) {
   private val notifications = ReminderNotifications(context)
   private val manager = NotificationManagerCompat.from(context)
@@ -89,6 +108,7 @@ class Reminders(
       var plan: ReminderPlan? = null
       dataStore.updateReminderLog { log -> plannerOf(settings, clock).plan(clock.now(), today, checks, log).also { plan = it }.log }
       plan?.let { show(it, today) }
+      reviews.takeToTell()?.let { post(reviewOf(it), silently = ReminderTimes(settings, clock.dayStart(clock.now())).isQuiet(clock.now())) }
     }
     schedule(settings)
   }
@@ -126,15 +146,17 @@ class Reminders(
     mutex.withLock { refreshShown() }
   }
 
-  // Each must just missed that cost minutes, in place of its nudge; silent in the quiet hours.
+  // Each must just missed that cost minutes, in place of its nudge, or all of a day's together;
+  // silent in the quiet hours.
   private suspend fun tell(missed: List<TimedDay>, checks: Tracker, settings: ReminderSettings) {
     val picks = ReminderPicks(settings, firstDayOfWeek())
     val silently = ReminderTimes(settings, clock.dayStart(clock.now())).isQuiet(clock.now())
-    missed.filter { it.minutes > 0 }.forEach { day ->
-      val reminder = picks.missed(checks, day.habitId, day.minutes, day.day)
-      manager.cancel(day.habitId, WINDOW_ID)
+    picks.missedAll(checks, missed).forEach { reminder ->
+      val habitId = habitOf(reminder)?.id
+      habitId?.let { manager.cancel(it, WINDOW_ID) }
       post(reminder, silently)
-      journal.log(JournalEvent.REMINDER_SENT, habit = day.habitId, value = day.minutes.toLong(), detail = reminder.kind, day = day.day)
+      val day = (reminder as? Reminder.Missed)?.day ?: (reminder as? Reminder.MissedDay)?.day
+      journal.log(JournalEvent.REMINDER_SENT, habit = habitId.orEmpty(), value = valueOf(reminder), detail = reminder.kind, day = day ?: clock.today())
     }
   }
 
@@ -147,8 +169,8 @@ class Reminders(
   }
 
   // The check-in loses the habits done or muted, and goes once none is left; a nudge goes once its
-  // habit is done, a miss once it's ticked or given back. Yesterday's, and all of them once
-  // reminders are off, go.
+  // habit is done, a miss once it's ticked or given back, the review once it's read. Yesterday's,
+  // and all of them once reminders are off, go, but the review.
   private suspend fun refreshShown() {
     val shown = context.getSystemService(NotificationManager::class.java)?.activeNotifications.orEmpty().filter { it.id in REMINDER_IDS }
     if (shown.isEmpty()) return
@@ -156,16 +178,21 @@ class Reminders(
     val log = dataStore.getReminderLog().first()
     val today = clock.today()
     val checks = tracker.current()
+    val charged = misses.ledger.first().days.filter { it.cost > 0 }
+    val now = Shown(
+      isStale = !settings.isOn || log.day != today,
+      missed = charged.filter { it.isPeriod || isOpen(checks.value(it.habitId, it.day)) }.map { it.habitId }.toSet(),
+      hasMissedYesterday = charged.any { it.day == today - 1 },
+      isReviewFresh = reviews.fresh.first() != null,
+    )
     val picks = ReminderPicks(settings, firstDayOfWeek())
-    val isStale = !settings.isOn || log.day != today
-    val missed = misses.ledger.first().days.filter { it.isCharged && isOpen(checks.value(it.habitId, it.day)) }.map { it.habitId }
     shown.forEach { notification ->
       val habitId = notification.tag
       when {
-        isStale -> manager.cancel(habitId, notification.id)
-        notification.id == CHECK_IN_ID -> picks.checkIn(checks, today, log)?.let { post(it, silently = true) } ?: manager.cancel(CHECK_IN_ID)
-        notification.id == MISSED_ID -> if (habitId !in missed) manager.cancel(habitId, MISSED_ID)
-        habitId != null && !picks.isDue(checks, habitId, today, log) -> manager.cancel(habitId, notification.id)
+        notification.id == CHECK_IN_ID && !now.isStale ->
+          picks.checkIn(checks, today, log)?.let { post(it, silently = true) } ?: manager.cancel(CHECK_IN_ID)
+        isGone(notification.id, habitId, now) || (notification.id in NUDGE_IDS && habitId != null && !picks.isDue(checks, habitId, today, log)) ->
+          manager.cancel(habitId, notification.id)
       }
     }
   }
@@ -181,7 +208,11 @@ class Reminders(
     val look = PendingIntent.getBroadcast(context, 0, ReminderActionsReceiver.check(context), ALARM_FLAGS)
     val checks = tracker.current()
     // The next reminder, or the next miss to settle, reminders on or not.
-    val next = listOfNotNull(plannerOf(settings, clock).next(clock.now(), clock.today(), checks), misses.nextEnd(checks)).minOrNull()
+    val next = listOfNotNull(
+      plannerOf(settings, clock).next(clock.now(), clock.today(), checks),
+      misses.nextEnd(checks),
+      reviews.nextAt().takeIf { settings.isOn },
+    ).minOrNull()
     if (next == null) alarms.cancel(look) else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, look)
   }
 
@@ -210,6 +241,8 @@ private fun idOf(reminder: Reminder): Int = when (reminder) {
   is Reminder.WindowEnding -> WINDOW_ID
   is Reminder.Slipping -> SLIPPING_ID
   is Reminder.Missed -> MISSED_ID
+  is Reminder.MissedDay -> MISSED_DAY_ID
+  is Reminder.Review -> REVIEW_ID
 }
 
 private fun habitOf(reminder: Reminder): ReminderHabit? = when (reminder) {
@@ -217,6 +250,7 @@ private fun habitOf(reminder: Reminder): ReminderHabit? = when (reminder) {
   is Reminder.WindowEnding -> reminder.habit
   is Reminder.Slipping -> reminder.habit
   is Reminder.Missed -> reminder.habit
+  is Reminder.MissedDay, is Reminder.Review -> null
 }
 
 // For the journal: the habits left for the check-in, the minutes left before a time of day ends,
@@ -226,7 +260,19 @@ private fun valueOf(reminder: Reminder): Long? = when (reminder) {
   is Reminder.WindowEnding -> reminder.minutesLeft.toLong()
   is Reminder.Slipping -> null
   is Reminder.Missed -> reminder.minutes.toLong()
+  is Reminder.MissedDay -> reminder.minutes.toLong()
+  is Reminder.Review -> reminder.keptPercent?.toLong()
 }
+
+// The review, as its notification tells it.
+private fun reviewOf(review: WeeklyReview): Reminder.Review = Reminder.Review(
+  thursday = review.thursday,
+  keptPercent = review.week.mustRate?.let { (it * PERCENT).roundToInt() },
+  beforePercent = review.before?.mustRate?.let { (it * PERCENT).roundToInt() },
+  rescue = review.rescue?.name,
+)
+
+private const val PERCENT = 100
 
 private fun plannerOf(settings: ReminderSettings, clock: Clock) =
   ReminderPlanner(settings, clock.dayStart(clock.now()), ZoneId.systemDefault(), firstDayOfWeek())

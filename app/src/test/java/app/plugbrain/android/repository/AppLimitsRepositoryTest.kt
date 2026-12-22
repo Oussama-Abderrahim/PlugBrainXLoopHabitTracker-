@@ -10,6 +10,7 @@ import app.plugbrain.android.datastore.addPurchase
 import app.plugbrain.android.datastore.getAppUnlocks
 import app.plugbrain.android.datastore.settleFight
 import app.plugbrain.android.datastore.startFight
+import app.plugbrain.android.datastore.takeBackFromTimeBank
 import app.plugbrain.android.habits.boss.Difficulty
 import app.plugbrain.android.habits.boss.FightCodec
 import app.plugbrain.android.habits.boss.FightResult
@@ -30,7 +31,8 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-private const val NOW = 20_000L * 24 * 60 * 60_000L + 15 * 60 * 60_000L
+private const val DAY = 24 * 60 * 60_000L
+private const val NOW = 20_000L * DAY + 15 * 60 * 60_000L
 private const val VIDEO = "com.example.video"
 private const val LIMIT = DEFAULT_DAILY_LIMIT_MINUTES
 
@@ -150,6 +152,33 @@ class AppLimitsRepositoryTest {
             rule.dataStore.startFight("renne", end = today + 3)
 
             assertEquals(AppLimit(LIMIT - 5), repository.blockingState().first().limits[VIDEO])
+        }
+    }
+
+    @Test
+    fun aDayStartedOwingCutsEveryLimitByTheDebtAllDay() {
+        runBlocking {
+            rule.dataStore.addDistractiveApp(VIDEO)
+            rule.dataStore.takeBackFromTimeBank(today - 1, 6)
+
+            assertEquals(AppLimit(LIMIT - 6), repository.blockingState().first().limits[VIDEO])
+            assertEquals(6, repository.blockingState().first().debtCutMinutes)
+
+            // Paid back today, the cut stays until tomorrow.
+            repository.deposit(20)
+            assertEquals(14, repository.balance().first())
+            assertEquals(AppLimit(LIMIT - 6), repository.blockingState().first().limits[VIDEO])
+
+            // Today's misses cut tomorrow's limits, not today's; yesterday's, settled today, today's.
+            repository.forMisses(-10)
+            assertEquals(AppLimit(LIMIT - 6), repository.blockingState().first().limits[VIDEO])
+            repository.forPastMisses(-5)
+            assertEquals(AppLimit(LIMIT - 11), repository.blockingState().first().limits[VIDEO])
+
+            // A debt bigger than the limit leaves nothing, never less.
+            rule.dataStore.takeBackFromTimeBank(today, 500)
+            val tomorrow = AppLimitsRepository(rule.dataStore, UsageLimit(UsageSource { _, _, _ -> 0L }), Clock { NOW + DAY }, journal)
+            assertEquals(AppLimit(0), tomorrow.blockingState().first().limits[VIDEO])
         }
     }
 

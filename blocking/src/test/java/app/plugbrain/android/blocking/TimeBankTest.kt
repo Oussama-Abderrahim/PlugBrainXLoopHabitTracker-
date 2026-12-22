@@ -42,8 +42,8 @@ class TimeBankTest {
         val owing = TimeBank(TODAY - 1, -10)
 
         assertEquals(-10, owing.balance(TODAY))
-        assertEquals(TimeBank(TODAY, 5), owing.deposit(TODAY, 15))
-        assertEquals(TimeBank(TODAY, -25), owing.deposit(TODAY, -15))
+        assertEquals(TimeBank(TODAY, 5, startedOwing = 10), owing.deposit(TODAY, 15))
+        assertEquals(TimeBank(TODAY, -25, startedOwing = 10), owing.deposit(TODAY, -15))
     }
 
     @Test
@@ -53,5 +53,29 @@ class TimeBankTest {
         assertEquals(0, yesterday.balance(TODAY))
         assertEquals(TimeBank(TODAY, 10), yesterday.deposit(TODAY, 10))
         assertNull(yesterday.withdraw(TODAY, 5))
+    }
+
+    @Test
+    fun `a day keeps what it started owing, though it's paid back`() {
+        val owing = TimeBank(TODAY - 1, -10)
+        assertEquals(10, owing.owedAtStart(TODAY))
+        assertEquals(0, TimeBank(TODAY - 1, 25).owedAtStart(TODAY))
+
+        val paid = owing.deposit(TODAY, 30)
+        assertEquals(TimeBank(TODAY, 20, startedOwing = 10), paid)
+        assertEquals(10, paid.owedAtStart(TODAY))
+        // The next day starts owing nothing.
+        assertEquals(0, paid.owedAtStart(TODAY + 1))
+    }
+
+    @Test
+    fun `yesterday's misses settled as the day starts are what it started owing, and given back stop counting`() {
+        val yesterday = TimeBank(TODAY - 1, 40)
+
+        val missed = yesterday.carried(TODAY, -30)
+        assertEquals(TimeBank(TODAY, -30, startedOwing = 30), missed)
+
+        assertEquals(TimeBank(TODAY, -20, startedOwing = 20), missed.carried(TODAY, 10))
+        assertEquals(TimeBank(TODAY, 50, startedOwing = 0), TimeBank(TODAY, 20).carried(TODAY, 30))
     }
 }

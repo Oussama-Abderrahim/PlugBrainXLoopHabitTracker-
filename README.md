@@ -45,7 +45,8 @@ want more of in your day.
 
 - 📿 **Habits are the toll.** Past an app's daily limit, the gate asks for a habit you can do on the spot: 100 tasbih on the counter, 20 push-ups, one tap or volume press each. Done, and the app opens.
 - 🏦 **A time bank.** Every habit earns minutes, at the gate or ahead of time: the morning adhkar, the prayer, the wird, the workout. Spend them at the gate on the app you want. They're gone when the day starts over.
-- ⏰ **A must has a deadline.** A daily must with a time of day that isn't done in it is marked missed and costs its minutes. Ticked later? It counts as done in time, and they come back.
+- ⏰ **Every must has a deadline.** One with a time of day, when it ends; any other, when its day ends; a few times a week or month, when its week or month ends, for each time short. Undone, it costs its minutes. Ticked later? It counts as done in time, and they come back.
+- 📉 **Debt bites.** Start a day owing the time bank, and every app's limit is cut by the debt until tomorrow, even once it's paid back.
 - ✅ **Done is done.** A habit done today isn't asked for again. When every habit for now is done, only banked time opens the app.
 - 🔒 **No loosening on the spot.** A new app limit only applies from tomorrow, and so does a new start of the day. Today's limit is today's limit.
 - 📊 **Your tracker, built in.** Bring your habits and their history from Loop Habit Tracker, with Loop's own scores. Tick them on the Habits tab or from home-screen widgets. Daily, on set weekdays, a few times a week or a month; a must, or a bonus.
@@ -69,14 +70,17 @@ want more of in your day.
 | **Done, then ticked** | 📖 the wird, 🕌 a prayer, 💧 water, 🚶 10k steps | Away from the phone, then ticked | No, its minutes wait in the bank |
 
 Either kind can have a time of day, such as "until 12:00". The gate only asks for a timed counter
-then. For a must due every day or on set weekdays, it's a deadline too: missed, it's marked ✗ and its
-minutes leave the bank, which can owe them. Ticked later, it counts as done in time, forgotten only,
-and they come back. Or save it from the quick shop with a skip pass, which gives them back and keeps
-the streak; skipping is never free. What the bank owes is paid back first: the next habit's minutes
-go there before any app gets them.
+then. Every must has a deadline: the end of its time of day, or of its day, or of its week or month
+for one due a few times in them. Missed, it's marked ✗ and its minutes leave the bank, which can owe
+them, once for each time a week or month falls short. Ticked later, it counts as done in time,
+forgotten only, and they come back. Or save it from the quick shop with a skip pass, today's miss or
+yesterday's, which gives them back and keeps the streak; skipping is never free. What the bank owes
+is paid back first: the next habit's minutes go there before any app gets them. And a day that
+starts owing has every limit cut by the debt.
 
 A habit is due every day, on set days of the week, or a few times a week or a month. It's a **must**,
-or a **bonus**: a bonus earns its minutes and XP, and missing it costs nothing.
+or a **bonus**: a bonus earns its minutes and XP, and missing it costs nothing. And it can be **only
+in Ramadan**: its days, its nights from the eve of the 1st, or the last ten nights.
 
 <div align="center">
   <img src="assets/readme/brain-enforcer/habits.png" alt="The Habits tab: today's habits as tiles in rows by tag, the ones that need you first, each with its score ring, a tick once done, a health dot and a streak flame" width="32%" />
@@ -118,6 +122,13 @@ what its tick gave.
   silver and gold, from bosses slain to weeks without debt. Then your week or month: whether it's
   ahead of the one before, musts kept, strength, perfect days, time earned, time in the blocked
   apps, gates walked away from, and the habits that grew stronger or weaker.
+- **The Thursday review.** Thursday evening, your week from Friday: ahead of the last one or not,
+  what went well, the fights, and the must missed most, with one change to keep it (an hour more, a
+  shorter count, five days a week), made only if you tap it.
+- **Ramadan.** From a month before, a card counts down and adds Ramadan's habits in one tap: the
+  fast, a juz a day, tarawih, sadaqa, and qiyam on the last ten nights. Each shows only in its
+  season, its streak waiting for the next. All month, the coins a fight pays count twice. Dates
+  from the Umm al-Qura calendar, a day either way for a local sighting.
 
 <div align="center">
   <img src="assets/readme/brain-enforcer/boss-fight.png" alt="A boss fight against Walter, Champion and weak to Reading, with 4 days left: the health bar at 7,308 of 10,500, the month's raid, the level, rank and coins, a victory buff and Instagram wagered, then each day's hits, criticals and the heals of missed musts" width="32%" />
@@ -129,6 +140,11 @@ what its tick gave.
   <img src="assets/readme/brain-enforcer/habit-page.png" alt="A habit's page: 92% strength, 110 days in a row with a shield, its strength over 13 weeks, and a calendar of those weeks where Fridays are often missed" width="32%" />
   <img src="assets/readme/brain-enforcer/records.png" alt="Records in dark mode: twelve badges in bronze, silver and gold, such as Slayer at 12 of 25 bosses beaten and Unbroken at 112 of 365 days, then this week, ahead of the week before" width="32%" />
   <img src="assets/readme/brain-enforcer/trophies.png" alt="The trophy wall: Walter beaten with 2 days to spare, the raid on Arianrhod, Leonhardt as a Titan, and more, each with its date and coins" width="32%" />
+</div>
+
+<div align="center">
+  <img src="assets/readme/brain-enforcer/review.png" alt="The Thursday review: ahead of the week before with 67% of musts kept against 53%, what went well (Walter beaten, two perfect days), the week's fights, and Walk to rescue, missed 5 of 7, with a button to make it 5 days a week" width="32%" />
+  <img src="assets/readme/brain-enforcer/ramadan.png" alt="Today in dark mode on the 23rd day of Ramadan: the last ten nights, coins counting twice, the week's review to read, then the boss fight, the raid and the player's card" width="32%" />
 </div>
 
 ## Staying on

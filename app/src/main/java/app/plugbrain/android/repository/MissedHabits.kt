@@ -13,7 +13,10 @@ import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
 import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.util.Clock
+import app.plugbrain.android.util.firstDayOfWeek
 import app.plugbrain.android.util.today
+import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -22,10 +25,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Musts missed at the end of their time of day ([Misses]): marked not done, their reward taken from
- * the time bank, and written in the journal. Ticked later, they count as done in time: the minutes
- * come back. Settled as each time of day ends (the reminders' alarm looks then), after every tick,
- * and whenever the app looks.
+ * Musts missed ([Misses]) as their time of day, their day, or their week or month ends: marked not
+ * done, their reward taken from the time bank, and written in the journal. Ticked later, they count
+ * as done in time: the minutes come back. Settled as each one ends (the reminders' alarm looks then),
+ * after every tick, and whenever the app looks.
  */
 class MissedHabits(
   private val tracker: TrackerRepository,
@@ -34,25 +37,30 @@ class MissedHabits(
   private val clock: Clock,
   private val journal: Journal = Journal.None,
   private val zone: () -> ZoneId = ZoneId::systemDefault,
+  private val weekStart: () -> DayOfWeek = { firstDayOfWeek() },
 ) {
   private val mutex = Mutex()
 
   /** The days settled lately: what each miss costs now. */
   val ledger: Flow<MissLedger> = dataStore.getMissedHabits().map(MissLedger::decode)
 
-  /** Settles the musts whose time of day ended since the last look. @return the ones just missed, to tell. */
+  /** Settles the musts that ended since the last look. @return the ones just missed, to tell. */
   suspend fun settle(): List<TimedDay> = mutex.withLock {
-    val settled = rules().settle(tracker.current(), saved(), clock.today(), clock.now())
+    val today = clock.today()
+    val settled = rules().settle(tracker.current(), saved(), today, clock.now())
     if (settled.toMark.isNotEmpty()) {
       tracker.update { checks -> settled.toMark.fold(checks) { marked, day -> marked.markedMissed(day) } }
     }
-    if (settled.bankChange != 0) timeBank.forMisses(settled.bankChange)
+    // Yesterday's misses are what today starts owing, and cut its limits; today's cut tomorrow's.
+    val past = settled.changes.filter { it.day.day < today }.sumOf { if (it is MissChange.Missed) -it.minutes else it.minutes }
+    if (past != 0) timeBank.forPastMisses(past)
+    if (settled.bankChange != past) timeBank.forMisses(settled.bankChange - past)
     dataStore.setMissedHabits(settled.ledger.encode())
     settled.changes.forEach { log(it) }
     settled.missed
   }
 
-  /** The next time a must's time of day ends, to settle it then; null when none has one. */
+  /** The next time a must ends, to settle it then; null when none can be missed. */
   fun nextEnd(checks: Tracker): Long? = rules().nextEnd(checks, clock.today(), clock.now())
 
   private suspend fun saved(): MissLedger = MissLedger.decode(dataStore.getMissedHabits().first())
@@ -60,16 +68,20 @@ class MissedHabits(
   private fun rules(): Misses {
     val dayStart = clock.dayStart(clock.now())
     val zone = zone()
-    return Misses { window, day -> window.endsOn(day, dayStart, zone) }
+    return Misses(
+      endOf = { window, day -> window.endsOn(day, dayStart, zone) },
+      dayEnd = { day -> LocalDate.ofEpochDay(day + 1).atTime(dayStart).atZone(zone).toInstant().toEpochMilli() },
+      firstDayOfWeek = weekStart(),
+    )
   }
 
   private suspend fun log(change: MissChange) {
     val day = change.day
     when (change) {
       is MissChange.Missed ->
-        journal.log(JournalEvent.HABIT_MISSED, habit = day.habitId, value = day.minutes.toLong(), detail = if (change.isLater) "later" else "", day = day.day)
+        journal.log(JournalEvent.HABIT_MISSED, habit = day.habitId, value = change.minutes.toLong(), detail = if (change.isLater) "later" else "", day = day.day)
       is MissChange.Excused ->
-        journal.log(JournalEvent.MISS_EXCUSED, habit = day.habitId, value = day.minutes.toLong(), detail = if (change.isSkipped) "skipped" else "in_time", day = day.day)
+        journal.log(JournalEvent.MISS_EXCUSED, habit = day.habitId, value = change.minutes.toLong(), detail = if (change.isSkipped) "skipped" else "in_time", day = day.day)
     }
   }
 }

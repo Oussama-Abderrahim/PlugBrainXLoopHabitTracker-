@@ -1,5 +1,6 @@
 package app.plugbrain.android.screenshots
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import app.cash.paparazzi.DeviceConfig
@@ -7,8 +8,10 @@ import app.cash.paparazzi.Paparazzi
 import app.plugbrain.android.habits.DueState
 import app.plugbrain.android.habits.game.Brain
 import app.plugbrain.android.habits.game.HabitHealth
+import app.plugbrain.android.habits.season.Ramadan
 import app.plugbrain.android.repository.BossStatus
 import app.plugbrain.android.ui.boss.LocalAppName
+import app.plugbrain.android.ui.main.compose.TimeBankCard
 import app.plugbrain.android.ui.main.presentation.DashboardStatus
 import app.plugbrain.android.ui.main.presentation.MainScreenState
 import app.plugbrain.android.ui.main.presentation.RequiredPermission
@@ -18,6 +21,7 @@ import app.plugbrain.android.ui.today.TodayHabitsScreen
 import app.plugbrain.android.ui.today.TodayScreen
 import app.plugbrain.android.ui.today.presentation.HabitGroup
 import app.plugbrain.android.ui.today.presentation.HabitTile
+import app.plugbrain.android.ui.today.presentation.RamadanState
 import app.plugbrain.android.ui.today.presentation.TodayHabits
 import org.junit.Rule
 import org.junit.Test
@@ -32,6 +36,10 @@ class TodayScreenScreenshotTest {
         )
 
     private val active = DashboardStatus.Active(usedMinutes = 22, allowedMinutes = 60)
+
+    private val ramadan = Ramadan.of(1448)
+    private val lastTen = RamadanState(ramadan, today = ramadan.first + 22, isPackAdded = true)
+    private val ahead = RamadanState(ramadan, today = ramadan.first - 21)
 
     private fun group(
         tag: String,
@@ -129,6 +137,41 @@ class TodayScreenScreenshotTest {
         paparazzi.snapshot { today(DashboardStatus.Paused(RequiredPermission.AccessibilityStopped)) }
     }
 
+    // The last ten nights of Ramadan 1448, its habits added, a Thursday review to read, and a day
+    // that started owing.
+    @Test
+    fun todayRamadanTest() {
+        paparazzi.snapshotWithLargeFont { today(active, habits = habits.copy(ramadan = lastTen), isReviewReady = true) }
+    }
+
+    @Test
+    fun todayRamadanDarkTest() {
+        paparazzi.snapshot { today(active, darkTheme = true, habits = habits.copy(ramadan = lastTen), isReviewReady = true) }
+    }
+
+    // Three weeks before Ramadan, its habits still to add.
+    @Test
+    fun todayRamadanAheadTest() {
+        paparazzi.snapshotWithLargeFont { today(active, habits = habits.copy(ramadan = ahead)) }
+    }
+
+    @Test
+    fun timeBankDebtCutTest() {
+        paparazzi.snapshotWithLargeFont {
+            PlugBrainTheme(dynamicColor = false) { Column { TimeBankCard(bankedMinutes = -12, onEarnTimeClick = {}, debtCutMinutes = 25) } }
+        }
+    }
+
+    @Test
+    fun timeBankDebtCutDarkTest() {
+        paparazzi.snapshot {
+            PlugBrainTheme(
+                dynamicColor = false,
+                darkTheme = true,
+            ) { TimeBankCard(bankedMinutes = 8, onEarnTimeClick = {}, debtCutMinutes = 25) }
+        }
+    }
+
     @Test
     fun todayScreenEmptyTest() {
         paparazzi.snapshot { today(active, habits = TodayHabits(emptyList(), 0, 0, 0, 0f), boss = BossSamples.between) }
@@ -157,6 +200,8 @@ class TodayScreenScreenshotTest {
             strength = 0.6f,
             brain = Brain(xp = 9_000, perfectDays = 1),
             lostMinutes = 10,
+            // A walk not done yesterday, charged as the day ended.
+            missedYesterday = listOf(HabitTile("walk", "🚶 Walk", "#F57C00", 0.4f, false, 15, isMissed = true, lostMinutes = 15)),
         )
 
     @Test
@@ -205,6 +250,7 @@ class TodayScreenScreenshotTest {
         darkTheme: Boolean = false,
         habits: TodayHabits = this.habits,
         boss: BossStatus = BossSamples.fighting,
+        isReviewReady: Boolean = false,
     ) {
         CompositionLocalProvider(LocalAppName provides { BossSamples.appNames[it] ?: it }) {
             PlugBrainTheme(dynamicColor = false, darkTheme = darkTheme) {
@@ -218,6 +264,7 @@ class TodayScreenScreenshotTest {
                     onTurnBackOn = {},
                     onBatteryOptimizationClick = {},
                     onBackgroundPopupsClick = {},
+                    isReviewReady = isReviewReady,
                     date = LocalDate.of(2026, 12, 1),
                 )
             }

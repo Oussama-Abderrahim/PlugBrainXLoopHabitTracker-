@@ -115,6 +115,7 @@ class MainScreenViewModel(
           isBatteryOptimized = !permissions.batteryOptimizationExemption,
           needsBackgroundPopups = !permissions.backgroundPopups,
           bankedMinutes = bank?.balance(today) ?: 0,
+          debtCutMinutes = state.debtCutMinutes.takeIf { state.isFightOn } ?: 0,
           dayStart = day.dayStart.on(today),
           nextDayStart = day.dayStart.pending(today),
           permissions = permissions,

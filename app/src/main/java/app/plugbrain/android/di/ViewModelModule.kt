@@ -22,6 +22,7 @@ import app.plugbrain.android.ui.main.presentation.MainScreenViewModel
 import app.plugbrain.android.ui.onboarding.presentation.OnboardingViewModel
 import app.plugbrain.android.ui.reminders.RemindersViewModel
 import app.plugbrain.android.ui.report.BrainReportViewModel
+import app.plugbrain.android.ui.review.ReviewViewModel
 import app.plugbrain.android.ui.selectapps.presentation.AppsSelectionViewModel
 import app.plugbrain.android.ui.shop.PassChoice
 import app.plugbrain.android.ui.shop.ShopViewModel
@@ -75,6 +76,7 @@ val viewModelModule = module {
   viewModel { ShopViewModel(get(), get(), get(), get(), get(), blockedApps = blockedAppChoices()) }
   viewModel { BossViewModel(get(), get()) }
   viewModel { TrophiesViewModel(get()) }
+  viewModel { ReviewViewModel(get()) }
   viewModel { OnboardingViewModel(get(), get()) }
   viewModel { DataViewModel(get(), get(), get(), get()) }
   viewModel {

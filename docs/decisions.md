@@ -173,14 +173,38 @@ too cluttered, let's move today's habits cards to a new tab … The habits tab i
 | **Habits is the day's tiles**; the Loop-style list becomes **Past days**, behind a clock button, with New habit and Import | The old tab was only for earlier days and editing, which the tiles' pages and this button cover |
 | **The quick shop**: a missed must gets a card with a skip pass and a shield, buyable while the bank's only debt is that miss's; the miss's notification has the skip pass | A miss usually puts the bank below zero, which would close the shop just when it's needed |
 
+## Harsher misses, debt that cuts limits, the Thursday review, Ramadan
+
+Asked once the quick shop was in: "we may need to make the penalties harsher as I don't feel them
+right now". Of the harsher penalties offered, "Go with every must missed costs minutes and debt
+shrinks limits". Of the Level Two ideas not picked before: "let's do the Sunday habits review, but
+do them Thursday evening", and "seasonal event for Ramadan".
+
+| Decision | Why |
+| --- | --- |
+| **Every must missed costs its reward**: one without a time of day as its day ends, one due a few times a week or month as its period ends, for each time short | "Every must missed costs minutes"; only timed musts cost before, so most misses were free |
+| A day skipped in a week or month counts as a time done | A skip pass bought for it has to save something |
+| Loop's rolling frequencies (every other day) aren't charged | Their days roll on, with no end to settle on |
+| Yesterday's misses together in **one notification** at the day start, and a quick-shop card each, with the skip pass only | A pile of notifications at 04:00 helps nobody; a shield bought today guards from today on |
+| **A day that starts owing cuts every limit by the debt, all day**, even once it's paid back | "Debt shrinks limits"; the debt carried in is the stake, so paying it back in the morning doesn't undo it |
+| The cut floors a limit at 0 and adds to the buff or the curse | One limit for the gate, the service and the Limits tab |
+| Yesterday's misses, settled as the day starts, count in what it **started owing** | Missed as their day ended, they're the debt the day carries, not the next day's |
+| **The review on Thursday at 20:00**, of the seven days from Friday | "do them Thursday evening": the weekend starts with the week read |
+| Its rescue suggests one change, **made only on a tap**; never a shorter dhikr | "Suggestions that change a habit always ask first"; 33 or 100 is the dhikr itself |
+| **Ramadan from the Umm al-Qura calendar**, movable a day either way | Java has it, no network; where the moon is sighted locally the start can differ by a day |
+| Seasons for its **days, nights and last ten nights**, nights from the eve | Tarawih starts the night before the 1st; Laylat al-Qadr's odd nights start on the eve of the 21st |
+| Out of season a habit is **hidden, not due, its score frozen** | "Seasonal habits need to be switched on and off cleanly, without hurting streaks" |
+| **Ramadan's habits in one tap**, and **coins count twice** all month | The seasonal event's own habits and double rewards; double coins, not minutes, as Ramadan is for less phone |
+
 ## Screens
 
-- **Today is the first tab**: the boss card (a tap opens the fight page), the raid, the player's
-  card with Shop, Trophies and Records, the stats (a tap opens the records), the habits that need
-  you, then the status and time bank cards. The status card jumps to the top when blocking needs
-  attention.
+- **Today is the first tab**: Ramadan's card while it's on, the Thursday review until it's read,
+  the boss card (a tap opens the fight page), the raid, the player's card with Shop, Trophies and
+  Records, the stats (a tap opens the records), Ramadan's card the month before, the habits that
+  need you, then the status and time bank cards. The status card jumps to the top when blocking
+  needs attention.
 - **Habits** tab: today's habits as tiles in rows by tag (tap ticks, hold opens the habit's page,
-  with Edit), the ones that need you first, and the quick shop for a missed must. Five tiles a
+  with Edit), the ones that need you first, and the quick shop for a must missed today or yesterday. Five tiles a
   row, three with a large font. A clock opens **Past days**, the Loop-style list (last 4 days)
   with New habit and Import.
 - **Limits** tab: the two cards, daily limits, and setup (blocked apps, day start, reminders,

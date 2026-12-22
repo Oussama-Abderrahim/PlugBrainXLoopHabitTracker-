@@ -102,8 +102,19 @@ data class BrainReport(
       journal: List<JournalEntry> = emptyList(),
       blockedApps: Set<String> = emptySet(),
       firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
+    ): BrainReport? = over(tracker, span, reportPeriod(span, day, firstDayOfWeek), today, journal, blockedApps, firstDayOfWeek)
+
+    /** The report of any [days], as [of] makes it, for a week that doesn't start on [firstDayOfWeek]. */
+    @Suppress("LongParameterList") // What a report reads: the habits, the days, the journal, the apps.
+    fun over(
+      tracker: Tracker,
+      span: ReportSpan,
+      days: LongRange,
+      today: Long,
+      journal: List<JournalEntry> = emptyList(),
+      blockedApps: Set<String> = emptySet(),
+      firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
     ): BrainReport? {
-      val days = reportPeriod(span, day, firstDayOfWeek)
       if (days.first > today) return null
       val counted = days.first..minOf(days.last, today)
       val habits = tracker.activeHabits.filterNot { it.isNumerical }.map { habit ->

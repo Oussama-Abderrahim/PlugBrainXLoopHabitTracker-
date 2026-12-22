@@ -2,6 +2,7 @@ package app.plugbrain.android.reminders
 
 import app.plugbrain.android.datastore.model.ReminderLog
 import app.plugbrain.android.habits.game.HabitHealth
+import app.plugbrain.android.habits.misses.Misses
 
 /** A reminder to show, as a notification. */
 sealed interface Reminder {
@@ -12,12 +13,14 @@ sealed interface Reminder {
   val kind: String
 
   /**
-   * The evening check-in: the musts [left] today, the ones that need a push first, and the longest
-   * [streak] a day missed would cost, when one is long enough to keep.
+   * The evening check-in: the musts [left] today, the ones that need a push first, the longest
+   * [streak] a day missed would cost, when one is long enough to keep, and the minutes missing them
+   * would cost, [stakeMinutes].
    */
   data class CheckIn(
     val left: List<ReminderHabit>,
     val streak: StreakAtStake? = null,
+    val stakeMinutes: Int = 0,
   ) : Reminder {
     override val key: String get() = CHECK_IN
     override val kind: String get() = CHECK_IN
@@ -36,14 +39,42 @@ sealed interface Reminder {
     override val kind: String get() = "window_ending"
   }
 
-  /** A must missed as its time of day ended, on [day]: it took [minutes] from the time bank. */
+  /**
+   * A must missed on [day], as it [ended]: its time of day, its day, or its week or month. It took
+   * [minutes] from the time bank.
+   */
   data class Missed(
     val habit: ReminderHabit,
     val minutes: Int,
     val day: Long,
+    val ended: Misses.Settles = Misses.Settles.AT_TIME_END,
   ) : Reminder {
     override val key: String get() = MISSED_PREFIX + habit.id
     override val kind: String get() = "missed"
+  }
+
+  /** Several musts missed as [day] ended, or their week or month: together they took [minutes]. */
+  data class MissedDay(
+    val habits: List<ReminderHabit>,
+    val minutes: Int,
+    val day: Long,
+  ) : Reminder {
+    override val key: String get() = MISSED_DAY
+    override val kind: String get() = MISSED_DAY
+  }
+
+  /**
+   * The weekly review of the week up to [thursday]: the share of musts kept, [keptPercent], and the
+   * week before's, [beforePercent], null without musts, and the must to [rescue], if one is.
+   */
+  data class Review(
+    val thursday: Long,
+    val keptPercent: Int?,
+    val beforePercent: Int?,
+    val rescue: String?,
+  ) : Reminder {
+    override val key: String get() = REVIEW
+    override val kind: String get() = REVIEW
   }
 
   /** A habit slipping, or falling behind ([HabitHealth.BEHIND]). */
@@ -60,6 +91,8 @@ sealed interface Reminder {
     const val SLIPPING = "slipping"
     const val WINDOW_PREFIX = "window:"
     const val MISSED_PREFIX = "missed:"
+    const val MISSED_DAY = "missed_day"
+    const val REVIEW = "review"
   }
 }
 

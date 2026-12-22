@@ -1,6 +1,7 @@
 package app.plugbrain.android.habits
 
 import app.plugbrain.android.habits.loop.LoopHabit
+import app.plugbrain.android.habits.season.Season
 import java.time.DayOfWeek
 
 /**
@@ -15,6 +16,8 @@ import java.time.DayOfWeek
  *   ([HabitSchedule]).
  * - [isBonus]: a plus rather than a must: doing it earns, missing it costs nothing, not even a
  *   streak.
+ * - [season]: the part of the year it's for, such as Ramadan's nights, or null for all year. Out of
+ *   it, it's hidden and never due.
  */
 data class HabitSetup(
   val task: HabitTask,
@@ -22,6 +25,7 @@ data class HabitSetup(
   val rewardMinutes: Int = Habit.DEFAULT_REWARD_MINUTES,
   val weekdays: Set<DayOfWeek> = emptySet(),
   val isBonus: Boolean = false,
+  val season: Season? = null,
 ) {
   init {
     require(rewardMinutes >= 0) { "A reward can't be negative, got $rewardMinutes" }

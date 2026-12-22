@@ -11,6 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +29,7 @@ import app.plugbrain.android.habits.boss.Pass
 import app.plugbrain.android.reminders.logReminderOpened
 import app.plugbrain.android.repository.BossRepository
 import app.plugbrain.android.repository.BossStatus
+import app.plugbrain.android.repository.ReviewRepository
 import app.plugbrain.android.repository.model.PermissionsState
 import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.ui.about.AboutSheet
@@ -63,6 +65,7 @@ import app.plugbrain.android.ui.reminders.RemindersHost
 import app.plugbrain.android.ui.reminders.RemindersViewModel
 import app.plugbrain.android.ui.reminders.remindersSummaryText
 import app.plugbrain.android.ui.report.BrainReportActivity
+import app.plugbrain.android.ui.review.ReviewActivity
 import app.plugbrain.android.ui.selectapps.AppsSelectionActivity
 import app.plugbrain.android.ui.shop.ShopActivity
 import app.plugbrain.android.ui.theme.PlugBrainTheme
@@ -88,6 +91,7 @@ class MainActivity : ComponentActivity() {
   private val watch: BlockingWatch by inject()
   private val overdueCharges: OverdueCharges by inject()
   private val bosses: BossRepository by inject()
+  private val reviews: ReviewRepository by inject()
   private val pictures: BossPictures by inject()
 
   // The picture of the boss fought, if the player gave it one.
@@ -99,6 +103,9 @@ class MainActivity : ComponentActivity() {
 
   // Set once we know onboarding is done; until then nothing is shown or refreshed.
   private var isReady = false
+
+  // The tab a reminder asked for, until it's shown.
+  private val askedTab = mutableStateOf<HomeTab?>(null)
 
   override fun onResume() {
     super.onResume()
@@ -121,7 +128,10 @@ class MainActivity : ComponentActivity() {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
     // Once: a rotation creates the activity again with the same intent.
-    if (savedInstanceState == null) journal.logReminderOpened(intent, lifecycleScope)
+    if (savedInstanceState == null) {
+      journal.logReminderOpened(intent, lifecycleScope)
+      if (intent?.getStringExtra(EXTRA_TAB) == TAB_HABITS) askedTab.value = HomeTab.Habits
+    }
     lifecycleScope.launch {
       if (mainScreenViewModel.needsOnboarding()) {
         startActivity(Intent(this@MainActivity, OnboardingActivity::class.java))
@@ -136,6 +146,7 @@ class MainActivity : ComponentActivity() {
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     journal.logReminderOpened(intent, lifecycleScope)
+    if (intent.getStringExtra(EXTRA_TAB) == TAB_HABITS) askedTab.value = HomeTab.Habits
   }
 
   private fun showMainScreen() {
@@ -174,6 +185,12 @@ class MainActivity : ComponentActivity() {
   private fun Home() {
     var tab by rememberSaveable { mutableStateOf(HomeTab.Today) }
     var explainedPermission by rememberSaveable { mutableStateOf<RequiredPermission?>(null) }
+    askedTab.value?.let { asked ->
+      LaunchedEffect(asked) {
+        tab = asked
+        askedTab.value = null
+      }
+    }
     HomeTabs(selected = tab, onSelect = { tab = it }) {
       when (tab) {
         HomeTab.Today -> Today(onTurnBackOn = { explainedPermission = it }, onHabits = { tab = HomeTab.Habits })
@@ -214,6 +231,10 @@ class MainActivity : ComponentActivity() {
       onTrophiesClick = { startActivity(TrophiesActivity.intent(this)) },
       onReportClick = { startActivity(BrainReportActivity.intent(this)) },
       onHabitsClick = onHabits,
+      isReviewReady = reviews.fresh.collectAsState(null).value != null,
+      onReviewClick = { startActivity(ReviewActivity.intent(this)) },
+      onAddRamadanPack = habitsViewModel::addRamadanPack,
+      onShiftRamadan = habitsViewModel::shiftRamadan,
       // The gate's screen without an app: habits done there only fill the time bank.
       onEarnTimeClick = { navigateTo(ChallengeActivity::class.java) },
       onAppsClick = { navigateTo(AppsSelectionActivity::class.java) },
@@ -353,6 +374,12 @@ class MainActivity : ComponentActivity() {
     } catch (e: ActivityNotFoundException) {
       Timber.w(e, "No app to open %s", url)
     }
+  }
+
+  companion object {
+    /** The tab to open on, from a reminder: [TAB_HABITS]. */
+    const val EXTRA_TAB = "app.plugbrain.android.TAB"
+    const val TAB_HABITS = "habits"
   }
 }
 

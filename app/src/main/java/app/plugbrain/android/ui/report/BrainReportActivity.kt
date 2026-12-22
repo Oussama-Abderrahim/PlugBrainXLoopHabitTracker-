@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import app.plugbrain.android.ui.review.ReviewActivity
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 import app.plugbrain.android.ui.trophies.TrophiesActivity
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -30,6 +31,7 @@ class BrainReportActivity : ComponentActivity() {
           onClose = ::finish,
           records = viewModel.records.collectAsState().value,
           onTrophies = { startActivity(TrophiesActivity.intent(this)) },
+          onReview = { startActivity(ReviewActivity.intent(this)) },
         )
       }
     }

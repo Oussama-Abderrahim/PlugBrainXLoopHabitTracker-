@@ -20,6 +20,8 @@ enum class JournalEvent(val code: String, val meaning: String) {
   HABIT_CREATED("habit_created", "A habit made in the app. detail: how it's set up."),
   HABIT_EDITED("habit_edited", "A habit changed. detail: how it's set up now."),
   HABIT_DELETED("habit_deleted", "A habit deleted, with its history."),
+  RAMADAN_PACK("ramadan_pack", "Ramadan's habits added from Today. value: how many were new."),
+  RAMADAN_SHIFT("ramadan_shift", "Ramadan's start moved from the Umm al-Qura calendar's. value: days, below zero for earlier."),
   HABITS_IMPORTED("habits_imported", "A Loop export brought in. value: habits in it."),
 
   // The game, as a tick won it
@@ -47,6 +49,9 @@ enum class JournalEvent(val code: String, val meaning: String) {
     "A reminder shown. detail: check_in, window_ending, slipping, behind or missed. habit: its habit, empty for the check-in. " +
       "value: the habits left today for the check-in, the minutes left for window_ending, the minutes lost for missed.",
   ),
+  REVIEW_SENT("review_sent", "The Thursday review told in a notification. day: its Thursday."),
+  REVIEW_OPENED("review_opened", "The Thursday review opened. day: its Thursday."),
+  REVIEW_FIX("review_fix", "A habit changed from the review's suggestion. detail: the change, such as lower_count 30>20."),
   REMINDER_HELD("reminder_held", "A reminder due but not shown. detail: its kind, then cap (the most a day reached) or quiet (quiet hours)."),
   REMINDER_OPENED("reminder_opened", "A reminder tapped, which opened the app. detail: its kind."),
   REMINDER_MUTED("reminder_muted", "A habit's reminders muted from a reminder. value: days."),

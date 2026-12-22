@@ -81,6 +81,15 @@ by all apps, whether it was done at a gate or ahead of time:
 - **Missed musts cost their reward**, below zero too: see [Missed musts](#missed-musts).
 - **New day.** What's left in the bank is lost when the day starts over, like the apps' allowances.
   Minutes owed stay owed until habits pay them back.
+- **A day that starts owing has shorter limits.** The debt carried into a day cuts every blocked
+  app's limit by as much, all that day, even once habits pay it back: 25 minutes owed at the day
+  start make a 60-minute limit 35, and a debt bigger than a limit leaves 0. Yesterday's misses,
+  settled as the day starts, count in it (and a late tick that gives them back takes them out);
+  today's cut tomorrow's limits. The time bank card says
+  so ("Today started owing 25 minutes, so every app's limit is that much shorter until tomorrow").
+  The bank keeps what the day started owing (`TimeBank.owedAtStart`), and `BlockingInputs` takes it
+  off every limit with the victory buff or the boss's curse, so the gate, the service and the Limits
+  tab all see the same limit.
 - **At the gate, owed minutes come first.** A habit finished there pays back what's owed, and the
   sheet says so ("10 minutes paid back what the bank owed. 5 minutes banked.") and unlocks the app
   only with what's left; with nothing left, only **Stay focused** remains.
@@ -259,7 +268,9 @@ the game; Habits, the day's habits.
   habit strength (the average Loop score); a tap opens the records. Then the habits that need you,
   in a line that goes to the Habits tab, and the two cards of the Limits screen, the blocking status
   and the time bank. When blocking needs the user (paused, a permission, or no app chosen) or shows
-  a notice, its card comes first.
+  a notice, its card comes first. In Ramadan its card comes first of all, and the month before, after
+  the stats ([Ramadan](#ramadan)); from Thursday evening, the week's review is a card to open until
+  it's read.
 - **Habits**: today's habits as tiles, five to a row (three with a large system font), each like
   its widget: the score ring in its color and a tick once done, faded when it rests today. The ones
   that need you come first. A tap ticks or unticks today (with the reward going in or back out of
@@ -273,7 +284,8 @@ the game; Habits, the day's habits.
   cost and two passes to save it: a **skip pass** (150), which gives the minutes back, keeps the
   streak and stops the boss's heal, and a **shield** (120), which keeps the streak and stops the
   heal. Both can be bought while the bank's only debt is the one this miss left; anything else
-  waits for the shop to open. The miss's notification has the skip pass too.
+  waits for the shop to open. The miss's notification has the skip pass too. Yesterday's misses
+  get a card each with the skip pass only: a shield bought today guards the streak from today on.
 - The clock and the + at the top of the Habits tab open **Past days** and the editor.
 
 ### Past days: the tracker, with add, edit and delete
@@ -326,6 +338,55 @@ Both are worked out from the check marks and the journal each time they open (`h
   habits that grew stronger and weaker the most (up to 3 each), each with the points it gained or
   lost. When the journal began during the period, it says from when. Under the period, whether
   it's ahead of the one before, on the share of musts kept.
+
+### The Thursday review
+
+Every Thursday at 20:00 the week in review comes as a notification, "Musts kept: 82%, up from 70%.
+One to rescue: Walk.", and as a card on Today until it's opened, for two days at most. The records
+have a button to it any time. Its week is the seven days to Thursday, from Friday, so the weekend
+starts with it read.
+
+- **The week against the one before**, on the musts kept, then the records' two tiles.
+- **What went well**, up to three: a boss or the raid beaten, more musts kept than the week before
+  (5 points or more), perfect days, the longest streak going (a week or more), the habit that grew
+  strongest, less time in the blocked apps (when the journal covers both weeks).
+- **The fights** settled that week, won or lost, with their coins.
+- **One to rescue**: the must missed most, twice at least, the weakest of those missed as often,
+  with a change to make it easier to keep, made only with a tap: an hour more for its time of day,
+  a quarter off a counter's count (never a dhikr's set count, 33 or 100), five days a week for a
+  daily one, or a time less for one counted in weeks or months. **Open its page** goes to the habit.
+- **The week's numbers**: the records' four rows.
+
+`WeeklyReview` (`habits/stats`) works it out with the records' rules (`BrainReport.over`, any seven
+days); `ReviewRepository` tells it once and marks it read (`review_sent`, `review_seen` in DataStore,
+`review_sent`, `review_opened` and `review_fix` in the journal).
+
+### Ramadan
+
+A habit can be **only in Ramadan** (the editor's switch under "A bonus, not a must"): out of its
+season it's hidden from Today and the gate, never due and never missed, and its streak and strength
+wait for the next one, the days out of season leaving its score as it was, as skipped days do.
+
+| Season | Its days | For |
+| --- | --- | --- |
+| Ramadan's days | the 1st to the last | fasting, a juz a day |
+| Ramadan's nights | the eve of the 1st to the eve of the last day | tarawih |
+| The last ten nights | the eve of the 21st to the eve of the last day | qiyam, Laylat al-Qadr |
+
+- **The dates** come from the Umm al-Qura calendar that Java knows (`HijrahDate`): Ramadan 1448
+  starts on Monday 8 February 2027 and has 29 days. Where the month starts with the moon seen
+  locally, a day later some years, its card's **Starts a day off here?** moves it a day either way,
+  until its 2nd day (saved in the tracker's file, a `Ramadan` line).
+- **Its card on Today**, from a month before: how many days to go and the day it starts, then
+  "Ramadan · day 12 of 29", and the last ten nights once they come.
+- **Ramadan's habits in one tap**, in a row of their own (رمضان): 🌙 الصيام and 📖 جزء من القرآن on its
+  days, 🕌 التراويح on its nights, 🌌 قيام العشر الأواخر on the last ten, all musts, and 💝 الصدقة as a
+  bonus. Added once each; edited, or deleted, like any other.
+- **Coins count twice** all month: a boss beaten, or the raid, settled in Ramadan pays double; a
+  debt doesn't.
+- `Ramadan`, `Season` and `RamadanPack` are in `habits/season`; `HabitSetup.season` and
+  `HabitSchedule.season` make a habit due only then, so misses, streaks, reminders and the fight all
+  follow.
 
 ### Home-screen widgets
 
@@ -385,10 +446,18 @@ The journal writes each one shown (`reminder_sent`), held back by the cap or the
 
 ### Missed musts
 
-A must with a time of day, due every day or on set weekdays, that isn't done when its time ends is
-**missed**: it's marked not done (Loop's ✗, the third state besides done and not yet), and its
-reward is taken from the time bank, below zero if the bank hasn't got it. Bonus habits, and ones
-due a few times a week or month, are never missed this way: their time of day stays a reminder.
+Every must left undone costs its reward from the time bank, below zero if the bank hasn't got it:
+
+- **With a time of day**, due every day or on set weekdays, it's **missed** as that time ends.
+- **Without one**, as its day ends: at the day start, yesterday's undone musts are missed together.
+- **Due a few times a week or month**, as its week or month ends, once for each time it's short: a
+  gym 3 times a week done once costs its reward twice on Monday morning (or the first day of the
+  user's week). A day skipped in it counts as a time done.
+
+A must missed on a day is marked not done (Loop's ✗, the third state besides done and not yet); a
+week or month short marks no day, as which one it missed isn't known. Bonus habits are never
+missed, nor ones with another of Loop's frequencies (every other day, 3 in 10), whose days roll on
+with no end to settle.
 
 | Then | The minutes | The day |
 | --- | --- | --- |
@@ -396,9 +465,15 @@ due a few times a week or month, are never missed this way: their time of day st
 | **Skipped** (a skip pass, from the quick shop, its notification or the shop) | The minutes come back | A day off: neither counts nor breaks the streak |
 | **Unticked** again | Missed again | Not done |
 
-- **When it's settled**: the reminders' alarm comes as each time of day ends, reminders on or not;
-  then after every tick, when the app starts and each time it's opened. An inexact alarm, so a
-  miss can come a few minutes late.
+- **When it's settled**: the reminders' alarm comes as each time of day ends, and at the day start,
+  reminders on or not; then after every tick, when the app starts and each time it's opened. An
+  inexact alarm, so a miss can come a few minutes late.
+- **Told**: a must whose time of day ended gets a notification of its own, with Done and a skip
+  pass; several missed as the day ended get one for all ("3 musts missed yesterday: −40 min", with
+  their names), which opens the Habits tab. The evening check-in says what the musts left would
+  cost ("Missed, they cost 30 minutes").
+- **Saved the day after**: yesterday's misses keep a card on the Habits tab all day, with a skip
+  pass, and a tick in Past days still gives their minutes back.
 - **Nothing before the first look** is charged: not Loop's history, nor a time of day moved to one
   already over. Only today and yesterday are settled.
 - **A time of day across the day start** (قيام الليل, 23:00–05:00) counts for the day it starts in.
@@ -406,7 +481,8 @@ due a few times a week or month, are never missed this way: their time of day st
   below zero ("owed"), the report's **Lost to missed musts** and the same row on the habit's page.
   The journal writes `habit_missed` and `miss_excused`.
 - The rules are `Misses` and `MissLedger` (`habits/misses`), tested without Android; `MissedHabits`
-  (`repository/`) marks the day, moves the minutes and keeps the ledger in DataStore.
+  (`repository/`) marks the day, moves the minutes and keeps the ledger in DataStore. A week or
+  month short is a `period` line in the ledger, with how many times it's short.
 
 ### Heads-ups before the gate
 
@@ -571,8 +647,6 @@ catch up later.
    screenshot. Hold-to-confirm for `Confirm` tasks.
 7. **Write-back to Loop** through the `.db` merge described above, so check marks made here (by
    hand or at the gate) reach Loop. Until then, a re-import keeps them only on days Loop has no mark.
-8. **Day boundaries.** Progress resets when the day starts. Weekly habits (3/7) are asked daily for now,
-   so use Loop's frequency to tell when a habit is really due.
 
 ## Things to keep in mind
 

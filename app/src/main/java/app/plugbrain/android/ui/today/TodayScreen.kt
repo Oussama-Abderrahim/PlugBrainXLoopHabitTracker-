@@ -79,6 +79,10 @@ fun TodayScreen(
   onShopClick: () -> Unit = {},
   onTrophiesClick: () -> Unit = {},
   onHabitsClick: () -> Unit = {},
+  isReviewReady: Boolean = false,
+  onReviewClick: () -> Unit = {},
+  onAddRamadanPack: () -> Unit = {},
+  onShiftRamadan: (Int) -> Unit = {},
   date: LocalDate = LocalDate.now(),
 ) {
   val notice = state?.let {
@@ -98,6 +102,14 @@ fun TodayScreen(
       if (state != null && statusFirst) {
         item(key = "status") { StatusCard(state.status, notice, onAppsClick, onTurnBackOn) }
       }
+      // Ramadan first while it's on; before it, after the day's numbers.
+      val ramadan = habits?.ramadan
+      if (ramadan?.day != null) {
+        item(key = "ramadan") { RamadanCard(ramadan, onAddPack = onAddRamadanPack, onShift = onShiftRamadan) }
+      }
+      if (isReviewReady) {
+        item(key = "review") { LineCard(stringResource(R.string.review_card_title), stringResource(R.string.review_card_text), onReviewClick) }
+      }
       boss?.let { status ->
         item(key = "boss") { BossCard(status, bossPicture, onOpen = onBossClick, onPickBoss = onPickBoss) }
         status.raid?.let { raid -> item(key = "raid") { RaidCard(raid) } }
@@ -107,13 +119,16 @@ fun TodayScreen(
       }
       habits?.let { today ->
         item(key = "stats") { TodayStats(today, onReportClick) }
+        today.ramadan?.takeIf { it.day == null }?.let { ahead ->
+          item(key = "ramadan") { RamadanCard(ahead, onAddPack = onAddRamadanPack, onShift = onShiftRamadan) }
+        }
         if (today.needsYou.isNotEmpty()) item(key = "needs") { NeedsYouLine(today, onHabitsClick) }
       }
       if (state != null) {
         if (!statusFirst) {
           item(key = "status") { StatusCard(state.status, notice, onAppsClick, onTurnBackOn) }
         }
-        item(key = "bank") { TimeBankCard(bankedMinutes = state.bankedMinutes, onEarnTimeClick = onEarnTimeClick) }
+        item(key = "bank") { TimeBankCard(bankedMinutes = state.bankedMinutes, onEarnTimeClick = onEarnTimeClick, debtCutMinutes = state.debtCutMinutes) }
       }
     }
   }
@@ -186,6 +201,16 @@ private fun TodayStats(habits: TodayHabits, onReportClick: () -> Unit) {
 private fun NeedsYouLine(habits: TodayHabits, onClick: () -> Unit) {
   val names = habits.needsYou.take(NEEDS_YOU_NAMES).joinToString(", ") { it.name }
   val more = habits.needsYou.size - NEEDS_YOU_NAMES
+  LineCard(
+    title = stringResource(R.string.today_needs_you),
+    text = if (more > 0) pluralStringResource(R.plurals.today_needs_you_more, more, names, more) else names,
+    onClick = onClick,
+  )
+}
+
+// A title and a line, as one card to tap, with an arrow to say it opens something.
+@Composable
+private fun LineCard(title: String, text: String, onClick: () -> Unit) {
   Surface(
     shape = RoundedCornerShape(16.dp),
     color = MaterialTheme.colorScheme.surface,
@@ -197,12 +222,8 @@ private fun NeedsYouLine(habits: TodayHabits, onClick: () -> Unit) {
   ) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
       Column(modifier = Modifier.weight(1f)) {
-        Text(text = stringResource(R.string.today_needs_you), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-        Text(
-          text = if (more > 0) pluralStringResource(R.plurals.today_needs_you_more, more, names, more) else names,
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Text(text = title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        Text(text = text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
       }
       Icon(imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }

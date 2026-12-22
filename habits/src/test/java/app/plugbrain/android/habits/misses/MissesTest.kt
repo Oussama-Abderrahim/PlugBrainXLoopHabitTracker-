@@ -4,6 +4,7 @@ import app.plugbrain.android.habits.HabitSetup
 import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.TimeWindow
 import app.plugbrain.android.habits.game.TODAY
+import app.plugbrain.android.habits.game.done
 import app.plugbrain.android.habits.game.marked
 import app.plugbrain.android.habits.game.yesNo
 import app.plugbrain.android.habits.tracker.Checkmark
@@ -22,7 +23,11 @@ class MissesTest {
     private val fajr = yesNo("Fajr")
     private val walk = yesNo("Walk")
     private val dawn = TimeWindow(LocalTime.of(5, 0), LocalTime.of(6, 30))
-    private val misses = Misses { window, day -> window.endsOn(day, zone = ZoneOffset.UTC) }
+    private val misses =
+        Misses(
+            endOf = { window, day -> window.endsOn(day, zone = ZoneOffset.UTC) },
+            dayEnd = { day -> at(day + 1, "00:00") },
+        )
 
     private fun timed(
         reward: Int = 10,
@@ -84,7 +89,7 @@ class MissesTest {
 
         assertEquals(-10, unticked.bankChange)
         assertEquals(
-            listOf(MissChange.Missed(TimedDay(fajr.id, TODAY, 10, isCharged = true, inTime = false), isLater = true)),
+            listOf(MissChange.Missed(TimedDay(fajr.id, TODAY, 10, isCharged = true, inTime = false), 10, isLater = true)),
             unticked.changes,
         )
         assertTrue(unticked.missed.isEmpty())
@@ -100,7 +105,7 @@ class MissesTest {
 
         assertEquals(10, inTime.bankChange)
         assertEquals(
-            listOf(MissChange.Excused(TimedDay(fajr.id, TODAY, 10, isCharged = false, inTime = true), isSkipped = false)),
+            listOf(MissChange.Excused(TimedDay(fajr.id, TODAY, 10, isCharged = false, inTime = true), 10, isSkipped = false)),
             inTime.changes,
         )
         assertEquals(0, inTime.ledger.lost(fajr.id, TODAY))
@@ -124,7 +129,7 @@ class MissesTest {
         val skipped = misses.settle(tracker.marked(fajr, TODAY, Checkmark.SKIP), missed, TODAY, at(TODAY, "08:00"))
         assertEquals(10, skipped.bankChange)
         assertEquals(
-            listOf(MissChange.Excused(TimedDay(fajr.id, TODAY, 10, isCharged = false, inTime = false), isSkipped = true)),
+            listOf(MissChange.Excused(TimedDay(fajr.id, TODAY, 10, isCharged = false, inTime = false), 10, isSkipped = true)),
             skipped.changes,
         )
 
@@ -149,19 +154,79 @@ class MissesTest {
     }
 
     @Test
-    fun `bonus habits, untimed ones, days off and weekly habits are never missed this way`() {
-        val weekly = yesNo("Call", times = 1, perDays = 7)
+    fun `bonus habits, days off and Loop's rolling frequencies are never missed`() {
+        val rolling = yesNo("Run", times = 3, perDays = 10)
         val habits =
-            Tracker(listOf(fajr, walk, weekly))
+            Tracker(listOf(fajr, rolling))
                 .withHabit(fajr, timed(isBonus = true))
-                .withHabit(weekly, timed())
         // TODAY is a Wednesday.
         val offToday = Tracker(listOf(fajr)).withHabit(fajr, timed(weekdays = setOf(DayOfWeek.MONDAY)))
 
-        assertEquals(0, misses.settle(habits, looked, TODAY, at(TODAY, "23:00")).bankChange)
+        assertEquals(0, misses.settle(habits, looked, TODAY + 1, at(TODAY + 1, "08:00")).bankChange)
         assertEquals(0, misses.settle(offToday, looked, TODAY, at(TODAY, "23:00")).bankChange)
         assertNull(Misses.windowOf(habits, walk.id, TODAY))
         assertNull(misses.nextEnd(habits, TODAY, at(TODAY, "00:00")))
+        assertEquals(0, Misses.stakeOf(habits, rolling.id, TODAY))
+        assertEquals(0, Misses.stakeOf(habits, fajr.id, TODAY))
+    }
+
+    @Test
+    fun `a must without a time of day is missed as its day ends, and saved by a tick in the past days`() {
+        val untimed = Tracker(listOf(walk))
+        val evening = misses.settle(untimed, looked, TODAY, at(TODAY, "23:59"))
+        assertEquals(0, evening.bankChange)
+
+        val morning = misses.settle(untimed, evening.ledger, TODAY + 1, at(TODAY + 1, "00:00"))
+
+        assertEquals(-10, morning.bankChange)
+        assertEquals(listOf(TimedDay(walk.id, TODAY, 10, isCharged = true, inTime = false)), morning.toMark)
+        assertEquals(Misses.Settles.AT_DAY_END, Misses.settlesOf(untimed, walk.id, TODAY))
+        assertEquals(at(TODAY + 1, "00:00"), misses.nextEnd(untimed, TODAY, at(TODAY, "12:00")))
+        assertEquals(10, Misses.stakeOf(untimed, walk.id, TODAY))
+
+        val ticked = misses.settle(untimed.marked(walk, TODAY, Checkmark.YES_MANUAL), morning.ledger, TODAY + 1, at(TODAY + 1, "09:00"))
+        assertEquals(10, ticked.bankChange)
+    }
+
+    @Test
+    fun `a weekly must is charged for each time short as its week ends, and a skip counts as a time`() {
+        val gym = yesNo("Gym", times = 3, perDays = 7)
+        // Weeks from Monday: TODAY, a Wednesday, is in the week of 7 December, which ends on Sunday 13.
+        val sunday = TODAY + 4
+        val habits = Tracker(listOf(gym)).withHabit(gym, HabitSetup(HabitTask.Confirm("Gym"), rewardMinutes = 20)).done(gym, listOf(TODAY))
+        val lookedSunday = MissLedger(checkedAt = at(sunday, "12:00"))
+
+        assertNull(Misses.settlesOf(habits, gym.id, TODAY))
+        assertEquals(Misses.Settles.AT_PERIOD_END, Misses.settlesOf(habits, gym.id, sunday))
+
+        val ended = misses.settle(habits, lookedSunday, sunday + 1, at(sunday + 1, "07:00"))
+
+        assertEquals(-40, ended.bankChange)
+        val charged = TimedDay(gym.id, sunday, 20, isCharged = true, inTime = false, short = 2, isPeriod = true)
+        assertEquals(listOf(charged), ended.missed)
+        assertEquals(40, ended.ledger.lost(gym.id, sunday))
+        // No day of the week is marked not done: it's the week that fell short.
+        assertTrue(ended.toMark.isEmpty())
+
+        val skipped = misses.settle(habits.marked(gym, sunday, Checkmark.SKIP), ended.ledger, sunday + 1, at(sunday + 1, "08:00"))
+        assertEquals(20, skipped.bankChange)
+        assertEquals(listOf(MissChange.Excused(charged.copy(short = 1), 20, isSkipped = true)), skipped.changes)
+        assertEquals(20, skipped.ledger.lost(gym.id, sunday))
+    }
+
+    @Test
+    fun `a monthly must met by the end of its month costs nothing`() {
+        val call = yesNo("Call", times = 2, perDays = 30)
+        val lastDay = LocalDate.parse("2026-12-31").toEpochDay()
+        val habits = Tracker(listOf(call)).done(call, listOf(TODAY, TODAY + 1))
+
+        val ended = misses.settle(habits, MissLedger(checkedAt = at(lastDay, "12:00")), lastDay + 1, at(lastDay + 1, "07:00"))
+
+        assertEquals(0, ended.bankChange)
+        assertEquals(
+            TimedDay(call.id, lastDay, 10, isCharged = false, inTime = true, short = 0, isPeriod = true),
+            ended.ledger.of(call.id, lastDay),
+        )
     }
 
     @Test
@@ -186,7 +251,9 @@ class MissesTest {
     @Test
     fun `the next look is when the next time of day ends`() {
         assertEquals(at(TODAY, "06:30"), misses.nextEnd(tracker, TODAY, at(TODAY, "06:00")))
-        assertEquals(at(TODAY + 1, "06:30"), misses.nextEnd(tracker, TODAY, at(TODAY, "06:30")))
+        // Then the walk's day ends, at midnight.
+        assertEquals(at(TODAY + 1, "00:00"), misses.nextEnd(tracker, TODAY, at(TODAY, "06:30")))
+        assertEquals(at(TODAY + 1, "06:30"), misses.nextEnd(Tracker(listOf(fajr)).withHabit(fajr, timed()), TODAY, at(TODAY, "06:30")))
     }
 
     @Test
@@ -198,6 +265,7 @@ class MissesTest {
                     listOf(
                         TimedDay("loop:a,b", TODAY, 10, isCharged = true, inTime = false),
                         TimedDay("loop:c", TODAY - 1, 0, isCharged = false, inTime = true),
+                        TimedDay("loop:d,1", TODAY - 1, 20, isCharged = true, inTime = false, short = 2, isPeriod = true),
                     ),
             )
 

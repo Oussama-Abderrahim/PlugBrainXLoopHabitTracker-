@@ -16,10 +16,14 @@ object HabitScore {
   private const val HALF_LIFE_FACTOR = 13.0
   private const val NUMERICAL_SCALE = 1000.0
 
-  fun compute(habit: LoopHabit, entries: Map<Long, Int>, today: Long): Double = series(habit, entries, today..today).single()
+  fun compute(habit: LoopHabit, entries: Map<Long, Int>, today: Long, isOff: ((Long) -> Boolean)? = null): Double =
+    series(habit, entries, today..today, isOff).single()
 
-  /** The score on each day of [days], oldest first, worked out in one pass: 0 before the first check mark. */
-  fun series(habit: LoopHabit, entries: Map<Long, Int>, days: LongRange): List<Double> {
+  /**
+   * The score on each day of [days], oldest first, worked out in one pass: 0 before the first check
+   * mark. The days [isOff], out of a seasonal habit's season, leave it as it was, as skipped days do.
+   */
+  fun series(habit: LoopHabit, entries: Map<Long, Int>, days: LongRange, isOff: ((Long) -> Boolean)? = null): List<Double> {
     val scores = DoubleArray(days.count())
     val from = entries.keys.minOrNull()?.takeIf { it <= days.last } ?: return scores.toList()
     val frequency = habit.frequencyNumerator.toDouble() / habit.frequencyDenominator
@@ -34,8 +38,8 @@ object HabitScore {
     var score = if (isAtMost) 1.0 else 0.0
     for (day in from..days.last) {
       val value = entries[day] ?: UNKNOWN
-      // A skipped day leaves the score as it was.
-      if (value != Checkmark.SKIP) {
+      // A skipped day, or one out of season, leaves the score as it was.
+      if (value != Checkmark.SKIP && isOff?.invoke(day) != true) {
         window.addLast(value)
         if (window.size > denominator) rollingSum -= contribution(habit, window.removeFirst())
         rollingSum += contribution(habit, value)

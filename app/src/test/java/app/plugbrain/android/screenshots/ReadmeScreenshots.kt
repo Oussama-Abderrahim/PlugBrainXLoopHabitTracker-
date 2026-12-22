@@ -51,6 +51,7 @@ import app.plugbrain.android.habits.HabitTask
 import app.plugbrain.android.habits.TaskProgress
 import app.plugbrain.android.habits.game.Brain
 import app.plugbrain.android.habits.game.HabitHealth
+import app.plugbrain.android.habits.season.Ramadan
 import app.plugbrain.android.habits.stats.ReportSpan
 import app.plugbrain.android.repository.model.PermissionsState
 import app.plugbrain.android.ui.about.AboutSheet
@@ -70,6 +71,7 @@ import app.plugbrain.android.ui.main.presentation.AppToday
 import app.plugbrain.android.ui.main.presentation.DashboardStatus
 import app.plugbrain.android.ui.main.presentation.MainScreenState
 import app.plugbrain.android.ui.report.BrainReportScreen
+import app.plugbrain.android.ui.review.ReviewScreen
 import app.plugbrain.android.ui.shop.ShopScreen
 import app.plugbrain.android.ui.theme.PlugBrainTheme
 import app.plugbrain.android.ui.theme.Primary300
@@ -79,6 +81,7 @@ import app.plugbrain.android.ui.today.TodayHabitsScreen
 import app.plugbrain.android.ui.today.TodayScreen
 import app.plugbrain.android.ui.today.presentation.HabitGroup
 import app.plugbrain.android.ui.today.presentation.HabitTile
+import app.plugbrain.android.ui.today.presentation.RamadanState
 import app.plugbrain.android.ui.today.presentation.TodayHabits
 import app.plugbrain.android.ui.trophies.TrophiesScreen
 import app.plugbrain.android.widgets.HabitWidgetState
@@ -357,6 +360,35 @@ class ReadmeScreenshots {
                     onNext = {},
                     onClose = {},
                     records = ReportSamples.records,
+                )
+            }
+        }
+
+    @Test
+    fun review() =
+        paparazzi.snapshot {
+            framed("Thursday review", "Your week, and one habit to rescue") {
+                ReviewScreen(review = ReportSamples.review, onFix = { _, _, _ -> }, onOpenHabit = {}, onClose = {})
+            }
+        }
+
+    @Test
+    fun ramadan() =
+        paparazzi.snapshot {
+            framed("Ramadan", "Its own habits, and coins count twice", dark = true) {
+                val ramadan = Ramadan.of(1448)
+                TodayScreen(
+                    state = dashboardState(),
+                    habits = todayHabits.copy(ramadan = RamadanState(ramadan, today = ramadan.first + 22, isPackAdded = true)),
+                    onReportClick = {},
+                    boss = BossSamples.fighting,
+                    onEarnTimeClick = {},
+                    onAppsClick = {},
+                    onTurnBackOn = {},
+                    onBatteryOptimizationClick = {},
+                    onBackgroundPopupsClick = {},
+                    isReviewReady = true,
+                    date = LocalDate.ofEpochDay(ramadan.first + 22),
                 )
             }
         }

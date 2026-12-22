@@ -79,7 +79,11 @@ class ReminderPlannerTest {
         assertEquals(emptyList<Reminder>(), planner().plan(at(20, 59), TODAY, checks, log).show)
         val plan = planner().plan(at(21), TODAY, checks, log)
 
-        assertEquals(listOf(Reminder.CheckIn(listOf(ReminderHabit(fajr.id, "الفجر")))), plan.show)
+        // Missed, fajr costs its reward.
+        assertEquals(
+            listOf(Reminder.CheckIn(listOf(ReminderHabit(fajr.id, "الفجر")), stakeMinutes = checks.setup(fajr.id)!!.rewardMinutes)),
+            plan.show,
+        )
         assertEquals(1, plan.log.posted)
         assertTrue(Reminder.CHECK_IN in plan.log.handled)
     }
@@ -131,7 +135,9 @@ class ReminderPlannerTest {
 
         assertEquals(emptyList<Reminder>(), planner().plan(at(21), TODAY, checks, ReminderLog()).show)
         assertEquals(
-            listOf(Reminder.CheckIn(listOf(ReminderHabit(weekly.id, "Call family")))),
+            listOf(
+                Reminder.CheckIn(listOf(ReminderHabit(weekly.id, "Call family")), stakeMinutes = checks.setup(weekly.id)!!.rewardMinutes),
+            ),
             planner().plan(at(21, day = sunday), sunday, checks, ReminderLog()).show,
         )
     }

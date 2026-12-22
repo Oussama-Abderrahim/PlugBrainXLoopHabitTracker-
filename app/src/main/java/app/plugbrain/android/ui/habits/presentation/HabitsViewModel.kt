@@ -10,6 +10,8 @@ import app.plugbrain.android.habits.game.GameEvent
 import app.plugbrain.android.habits.journal.JournalEvent
 import app.plugbrain.android.habits.journal.JournalSource
 import app.plugbrain.android.habits.misses.MissLedger
+import app.plugbrain.android.habits.season.Ramadan
+import app.plugbrain.android.habits.season.RamadanPack
 import app.plugbrain.android.habits.tracker.LoopCsvExport
 import app.plugbrain.android.habits.tracker.Tracker
 import app.plugbrain.android.habits.tracker.mergedWith
@@ -137,16 +139,33 @@ class HabitsViewModel(
   /** Each pass bought from the quick shop to save a miss, and whether it was bought, to tell once. */
   val saved: SharedFlow<Pair<Pass, Boolean>> = _saved
 
-  /** Saves [habitId]'s miss today with [pass], a skip or a shield, from the quick shop. */
-  fun save(habitId: String, pass: Pass) {
+  /** Saves [habitId]'s miss today, or yesterday's, with [pass], a skip or a shield, from the quick shop. */
+  fun save(habitId: String, pass: Pass, isYesterday: Boolean = false) {
     val shop = shop ?: return
     viewModelScope.launch {
       val bought = when (pass) {
-        Pass.SKIP -> shop.buySkip(habitId)
+        Pass.SKIP -> shop.buySkip(habitId, clock.today() - if (isYesterday) 1 else 0)
         Pass.SHIELD -> shop.buyShield(habitId)
         Pass.FREE_NIGHT, Pass.DOUBLE_BANK -> false
       }
       _saved.emit(pass to bought)
+    }
+  }
+
+  /** Adds Ramadan's habits the tracker doesn't have yet, from Today's Ramadan card. */
+  fun addRamadanPack() {
+    viewModelScope.launch {
+      var added = 0
+      repository.update { checks -> RamadanPack.addedTo(checks).also { added = it.habits.size - checks.habits.size } }
+      journal.log(JournalEvent.RAMADAN_PACK, value = added.toLong(), source = JournalSource.TODAY)
+    }
+  }
+
+  /** Moves Ramadan's start by [shift] days from the Umm al-Qura calendar's, for a month started on a local sighting. */
+  fun shiftRamadan(shift: Int) {
+    viewModelScope.launch {
+      repository.update { it.copy(ramadanShift = shift.coerceIn(-Ramadan.MAX_SHIFT, Ramadan.MAX_SHIFT)) }
+      journal.log(JournalEvent.RAMADAN_SHIFT, value = shift.toLong(), source = JournalSource.TODAY)
     }
   }
 

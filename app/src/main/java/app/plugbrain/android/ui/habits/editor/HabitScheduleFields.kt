@@ -12,11 +12,13 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.EventRepeat
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Today
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.plugbrain.android.R
+import app.plugbrain.android.habits.season.Season
 import app.plugbrain.android.ui.designsystem.components.listitem.PlugSelectableCard
 import java.time.DayOfWeek
 import java.time.format.TextStyle
@@ -47,7 +50,8 @@ val TimesPerMonthSnapValues = listOf(1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20)
 
 /**
  * How often the habit is due: every day, on set days, a few times a week or a month, or Loop's own
- * frequency when it's none of those. Then whether it's a must or a bonus.
+ * frequency when it's none of those. Then whether it's a must or a bonus, and whether it's only for
+ * Ramadan: its days, its nights, or the last ten nights.
  */
 @Composable
 internal fun ScheduleSection(
@@ -97,8 +101,35 @@ internal fun ScheduleSection(
       checked = form.isBonus,
       onCheckedChange = { onChange(form.copy(isBonus = it)) },
     )
+    SwitchRow(
+      title = stringResource(R.string.habit_editor_ramadan),
+      description = stringResource(R.string.habit_editor_ramadan_description),
+      checked = form.season != null,
+      onCheckedChange = { onChange(form.copy(season = if (it) Season.RAMADAN_DAYS else null)) },
+    )
+    if (form.season != null) {
+      Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.selectableGroup()) {
+        Season.entries.forEach { season ->
+          PlugSelectableCard(
+            title = seasonTitle(season),
+            icon = if (season == Season.RAMADAN_DAYS) Icons.Rounded.WbSunny else Icons.Rounded.Bedtime,
+            isSelected = form.season == season,
+            onClick = { onChange(form.copy(season = season)) },
+          )
+        }
+      }
+    }
   }
 }
+
+@Composable
+private fun seasonTitle(season: Season): String = stringResource(
+  when (season) {
+    Season.RAMADAN_DAYS -> R.string.habit_editor_ramadan_days
+    Season.RAMADAN_NIGHTS -> R.string.habit_editor_ramadan_nights
+    Season.LAST_TEN_NIGHTS -> R.string.habit_editor_ramadan_last_ten
+  },
+)
 
 @Composable
 private fun howOftenTitle(choice: HowOften, loopFrequency: Pair<Int, Int>): String = when (choice) {

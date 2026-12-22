@@ -10,6 +10,7 @@ import app.plugbrain.android.habits.game.HabitHistory
 import app.plugbrain.android.habits.game.Streak
 import app.plugbrain.android.habits.loop.LoopHabit
 import app.plugbrain.android.habits.misses.Misses
+import app.plugbrain.android.habits.misses.TimedDay
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
 import java.time.DayOfWeek
@@ -37,6 +38,7 @@ class ReminderPicks(
     return Reminder.CheckIn(
       left = ranked.map { habitOf(tracker, it.habitId) },
       streak = streak?.let { (history, days) -> StreakAtStake(habitOf(tracker, history.habitId), days) },
+      stakeMinutes = left.sumOf { Misses.stakeOf(tracker, it.habitId, today) },
     )
   }
 
@@ -50,8 +52,15 @@ class ReminderPicks(
       Reminder.WindowEnding(habitOf(tracker, habit.id), minutesLeft, stake)
     }
 
-  /** The notice that [habitId] was missed on [day], costing [minutes]. */
-  fun missed(tracker: Tracker, habitId: String, minutes: Int, day: Long): Reminder.Missed = Reminder.Missed(habitOf(tracker, habitId), minutes, day)
+  /** The notice that a must was [missed], with what it cost. */
+  fun missed(tracker: Tracker, missed: TimedDay): Reminder.Missed {
+    val ended = when {
+      missed.isPeriod -> Misses.Settles.AT_PERIOD_END
+      Misses.windowOf(tracker, missed.habitId, missed.day) != null -> Misses.Settles.AT_TIME_END
+      else -> Misses.Settles.AT_DAY_END
+    }
+    return Reminder.Missed(habitOf(tracker, missed.habitId), missed.cost, missed.day, ended)
+  }
 
   /**
    * The worst must due today that's slipping or falling behind, the first in the list of the worst.
@@ -110,4 +119,16 @@ class ReminderPicks(
     // Schedules due day by day, for which every day due is left until done.
     private val DAY_BY_DAY = setOf(HabitSchedule.Kind.DAILY, HabitSchedule.Kind.WEEKDAYS)
   }
+}
+
+/**
+ * The notices for musts just [missed]: one each as a time of day ends, but one for all of them when
+ * several end with a day, as they do at the day start, not a pile of them.
+ */
+fun ReminderPicks.missedAll(tracker: Tracker, missed: List<TimedDay>): List<Reminder> {
+  val (timed, dayEnds) = missed.filter { it.cost > 0 }.map { missed(tracker, it) }.partition { it.ended == Misses.Settles.AT_TIME_END }
+  val together = dayEnds.takeIf { it.size > 1 }?.groupBy { it.day }?.map { (day, notices) ->
+    Reminder.MissedDay(notices.map { it.habit }, notices.sumOf { it.minutes }, day)
+  }
+  return timed + (together ?: dayEnds)
 }

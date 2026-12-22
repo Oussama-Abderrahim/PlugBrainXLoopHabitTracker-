@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import app.plugbrain.android.habits.season.Season
 import app.plugbrain.android.ui.habits.editor.HabitForm
 import app.plugbrain.android.ui.habits.editor.HowOften
 import app.plugbrain.android.ui.habits.editor.ScheduleSection
@@ -55,6 +56,26 @@ class HabitScheduleScreenshotTest {
     @Test
     fun habitScheduleWeekdaysMissingDarkTest() {
         paparazzi.snapshot { schedule(weekdays.copy(weekdays = emptySet(), isBonus = false, showErrors = true), darkTheme = true) }
+    }
+
+    // Qiyam, only on Ramadan's last ten nights.
+    @Test
+    fun habitScheduleRamadanTest() {
+        paparazzi.snapshotWithLargeFont {
+            schedule(
+                weekdays.copy(howOften = HowOften.DAILY, isBonus = false, season = Season.LAST_TEN_NIGHTS),
+            )
+        }
+    }
+
+    @Test
+    fun habitScheduleRamadanDarkTest() {
+        paparazzi.snapshot {
+            schedule(
+                weekdays.copy(howOften = HowOften.DAILY, isBonus = false, season = Season.RAMADAN_NIGHTS),
+                darkTheme = true,
+            )
+        }
     }
 
     @Test
