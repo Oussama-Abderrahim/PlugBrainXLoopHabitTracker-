@@ -24,6 +24,7 @@ import app.plugbrain.android.habits.misses.TimedDay
 import app.plugbrain.android.habits.stats.WeeklyReview
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
+import app.plugbrain.android.repository.AwayRepository
 import app.plugbrain.android.repository.HabitTicks
 import app.plugbrain.android.repository.MissedHabits
 import app.plugbrain.android.repository.ReviewRepository
@@ -48,6 +49,7 @@ private const val SLIPPING_ID = 3
 private const val MISSED_ID = 4
 private const val MISSED_DAY_ID = 5
 private const val REVIEW_ID = 6
+private const val WELCOME_ID = 7
 private val REMINDER_IDS = setOf(CHECK_IN_ID, WINDOW_ID, SLIPPING_ID, MISSED_ID, MISSED_DAY_ID, REVIEW_ID)
 private val NUDGE_IDS = setOf(WINDOW_ID, SLIPPING_ID)
 
@@ -88,6 +90,7 @@ class Reminders(
   private val journal: Journal,
   private val misses: MissedHabits,
   private val reviews: ReviewRepository,
+  private val away: AwayRepository,
 ) {
   private val notifications = ReminderNotifications(context)
   private val manager = NotificationManagerCompat.from(context)
@@ -108,7 +111,9 @@ class Reminders(
       var plan: ReminderPlan? = null
       dataStore.updateReminderLog { log -> plannerOf(settings, clock).plan(clock.now(), today, checks, log).also { plan = it }.log }
       plan?.let { show(it, today) }
-      reviews.takeToTell()?.let { post(reviewOf(it), silently = ReminderTimes(settings, clock.dayStart(clock.now())).isQuiet(clock.now())) }
+      val silently = ReminderTimes(settings, clock.dayStart(clock.now())).isQuiet(clock.now())
+      reviews.takeToTell()?.let { post(reviewOf(it), silently) }
+      away.takeToTell()?.let { post(Reminder.Welcome(it.daysAway, it.held), silently) }
     }
     schedule(settings)
   }
@@ -243,6 +248,7 @@ private fun idOf(reminder: Reminder): Int = when (reminder) {
   is Reminder.Missed -> MISSED_ID
   is Reminder.MissedDay -> MISSED_DAY_ID
   is Reminder.Review -> REVIEW_ID
+  is Reminder.Welcome -> WELCOME_ID
 }
 
 private fun habitOf(reminder: Reminder): ReminderHabit? = when (reminder) {
@@ -250,7 +256,7 @@ private fun habitOf(reminder: Reminder): ReminderHabit? = when (reminder) {
   is Reminder.WindowEnding -> reminder.habit
   is Reminder.Slipping -> reminder.habit
   is Reminder.Missed -> reminder.habit
-  is Reminder.MissedDay, is Reminder.Review -> null
+  is Reminder.MissedDay, is Reminder.Review, is Reminder.Welcome -> null
 }
 
 // For the journal: the habits left for the check-in, the minutes left before a time of day ends,
@@ -262,6 +268,7 @@ private fun valueOf(reminder: Reminder): Long? = when (reminder) {
   is Reminder.Missed -> reminder.minutes.toLong()
   is Reminder.MissedDay -> reminder.minutes.toLong()
   is Reminder.Review -> reminder.keptPercent?.toLong()
+  is Reminder.Welcome -> reminder.daysAway.toLong()
 }
 
 // The review, as its notification tells it.

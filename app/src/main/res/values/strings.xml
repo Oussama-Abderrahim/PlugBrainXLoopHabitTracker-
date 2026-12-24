@@ -692,6 +692,45 @@
     <string name="ramadan_start_later">%1$s, a day later</string>
     <string name="ramadan_start_earlier">%1$s, a day earlier</string>
     <string name="ramadan_start_close">Close</string>
+    <string name="game_back_on_pace">Back on pace: three days as before the trip. Keep it going!</string>
+    <plurals name="welcome_title">
+        <item quantity="one">Welcome back after %d day away</item>
+        <item quantity="other">Welcome back after %d days away</item>
+    </plurals>
+    <plurals name="welcome_streak">
+        <item quantity="one">%1$s %2$d day</item>
+        <item quantity="other">%1$s %2$d days</item>
+    </plurals>
+    <string name="welcome_text">This week each habit has a missed day to spare. Three days at your old pace and you\'re back.</string>
+    <string name="welcome_text_held">Your streaks waited: %1$s. This week each habit has a missed day to spare. Three days at your old pace and you\'re back.</string>
+    <string name="away_action">Away</string>
+    <string name="away_until">✈️ Away until %1$s</string>
+    <string name="away_text">Musts still cost their minutes and heal the boss. Streaks and strength wait for you.</string>
+    <string name="away_back">I\'m back</string>
+    <string name="away_change">Change</string>
+    <string name="away_title">Days away</string>
+    <string name="away_explain">Travel, holidays: days when habits are hard. Musts still cost their minutes and heal the boss, but days away don\'t break a streak, nor count in a habit\'s strength. Back home, a comeback week gives each habit a missed day to spare.</string>
+    <string name="away_retroactive">Forgot to set them? Days can start up to two weeks back.</string>
+    <string name="away_add">Set days away</string>
+    <string name="away_none">No days away.</string>
+    <plurals name="away_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="away_stretch">%1$s · %2$s</string>
+    <string name="away_remove">Take off %1$s</string>
+    <string name="away_now">now</string>
+    <string name="away_set">Set</string>
+    <string name="away_cancel">Cancel</string>
+    <string name="away_refused">Days away start two weeks back at most, and last two months at most.</string>
+    <string name="comeback_title">🌱 Welcome back · day %1$d of %2$d</string>
+    <string name="comeback_first">Your streaks waited for you. Start with the easiest habit: each one has a missed day to spare this week.</string>
+    <plurals name="comeback_progress">
+        <item quantity="one">%1$d day at your pace of the %2$d to make, %3$d%% of musts as before the trip. Today: %4$d done, %5$d needed.</item>
+        <item quantity="other">%1$d days at your pace of the %2$d to make, %3$d%% of musts as before the trip. Today: %4$d done, %5$d needed.</item>
+    </plurals>
+    <string name="comeback_done">🎉 Back on pace: three days as before the trip. Keep it going.</string>
+    <string name="comeback_held">Still going: %1$s</string>
     <string name="review_title">Your week</string>
     <string name="review_wins">What went well</string>
     <string name="review_no_wins">Nothing stood out this week. A new one starts tomorrow.</string>

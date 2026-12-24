@@ -2,6 +2,7 @@ package app.plugbrain.android.habits.game
 
 import app.plugbrain.android.habits.DueState
 import app.plugbrain.android.habits.HabitSchedule
+import app.plugbrain.android.habits.away.Away
 import app.plugbrain.android.habits.tracker.Checkmark
 import app.plugbrain.android.habits.tracker.Tracker
 import java.time.DayOfWeek
@@ -21,6 +22,11 @@ enum class Outcome {
 /**
  * One habit's check marks read against its schedule, from its first check mark: a habit isn't due
  * before it was tracked.
+ *
+ * A day away ([app.plugbrain.android.habits.away.Away]) not done, or a week or month short with days
+ * away in it, is neither kept nor missed: it waits. In the comeback week after days away, the first
+ * day or period missed waits too, a chance to get going again. The misses still cost their minutes
+ * and heal the boss: that's the misses' and the fight's, not the streak's.
  */
 class HabitHistory(
   tracker: Tracker,
@@ -28,6 +34,8 @@ class HabitHistory(
   private val firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
 ) {
   private val entries: Map<Long, Int> = tracker.entries[habitId].orEmpty()
+
+  private val away: List<LongRange> = tracker.away
 
   val schedule: HabitSchedule = tracker.schedule(habitId) ?: HabitSchedule.EVERY_DAY
 
@@ -51,7 +59,12 @@ class HabitHistory(
   }
 
   /** The last day it was done, skipped or ticked by Loop, up to [today]. */
-  fun lastActive(today: Long): Long? = entries.filter { (day, value) -> day <= today && value != Checkmark.NO }.keys.maxOrNull()
+  fun lastActive(today: Long): Long? {
+    val marked = entries.filter { (day, value) -> day <= today && value != Checkmark.NO }.keys.maxOrNull()
+    // Days away count as active: the habit waited, it wasn't dropped.
+    val lastAway = away.filter { it.first <= today }.maxOfOrNull { minOf(it.last, today) }
+    return listOfNotNull(marked, lastAway).maxOrNull()
+  }
 
   /**
    * How each day, or each week or month for a habit counted in them, went from its [start] to
@@ -63,8 +76,21 @@ class HabitHistory(
   /** [outcomes], each with its day or period. */
   fun datedOutcomes(today: Long): List<DatedOutcome> {
     val first = start ?: return emptyList()
-    return if (isPeriodic) periodOutcomes(first, today) else dayOutcomes(first, today)
+    val outcomes = if (isPeriodic) periodOutcomes(first, today) else dayOutcomes(first, today)
+    return withComebacks(outcomes.map { if (it.outcome == Outcome.MISSED && it.days.isAway()) it.copy(outcome = Outcome.NEUTRAL) else it }, today)
   }
+
+  // Each comeback week's first miss waits, once the days away it follows are over.
+  private fun withComebacks(outcomes: List<DatedOutcome>, today: Long): List<DatedOutcome> {
+    val forgiven = away.filter { it.last < today }.mapNotNull { stretch ->
+      val week = Away.comebackAfter(stretch)
+      outcomes.indexOfFirst { it.outcome == Outcome.MISSED && it.days.first <= week.last && week.first <= it.days.last }.takeIf { it >= 0 }
+    }.toSet()
+    return if (forgiven.isEmpty()) outcomes else outcomes.mapIndexed { i, dated -> if (i in forgiven) dated.copy(outcome = Outcome.NEUTRAL) else dated }
+  }
+
+  // Whether any of these days is a day away not done.
+  private fun LongRange.isAway(): Boolean = any { day -> away.any { day in it } && !isDone(day) }
 
   private fun dayOutcomes(first: Long, today: Long): List<DatedOutcome> =
     (first..today).map { day ->

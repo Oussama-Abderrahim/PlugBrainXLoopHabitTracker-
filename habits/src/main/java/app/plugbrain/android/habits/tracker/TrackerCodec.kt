@@ -23,6 +23,7 @@ import java.time.format.DateTimeParseException
  * Entry,<habit id>,<epoch day>,<value>
  * Shield,<habit id>,<epoch day>
  * Ramadan,<days its start is moved by>
+ * Away,<first epoch day>,<last epoch day>
  * ```
  *
  * Weekdays are ISO numbers, Monday 1, separated by spaces ("1 3 5"). Version 1 files have neither
@@ -38,6 +39,7 @@ object TrackerCodec {
   private const val ENTRY = "Entry"
   private const val SHIELD = "Shield"
   private const val RAMADAN = "Ramadan"
+  private const val AWAY = "Away"
   private const val COUNTER = "COUNTER"
   private const val CONFIRM = "CONFIRM"
   private const val BONUS = "BONUS"
@@ -51,6 +53,7 @@ object TrackerCodec {
     }
     tracker.shields.forEach { (id, days) -> days.forEach { day -> append(csvLine(listOf(SHIELD, id, day.toString()))) } }
     if (tracker.ramadanShift != 0) append(csvLine(listOf(RAMADAN, tracker.ramadanShift.toString())))
+    tracker.away.forEach { append(csvLine(listOf(AWAY, it.first.toString(), it.last.toString()))) }
   }
 
   /** @throws IllegalArgumentException when [text] isn't a tracker save file. */
@@ -67,7 +70,11 @@ object TrackerCodec {
       .mapNotNull { row -> row.getOrNull(2)?.toLongOrNull()?.let { row[1] to it } }
       .groupBy({ it.first }, { it.second })
     val shift = rows.firstOrNull { it.firstOrNull() == RAMADAN }?.getOrNull(1)?.toIntOrNull() ?: 0
-    return Tracker(habits, entries, setups, shields, shift)
+    val away = rows.filter { it.firstOrNull() == AWAY }
+      .mapNotNull { row -> row.getOrNull(1)?.toLongOrNull()?.let { first -> row.getOrNull(2)?.toLongOrNull()?.let { first..it } } }
+      .filterNot { it.isEmpty() }
+      .sortedBy { it.first }
+    return Tracker(habits, entries, setups, shields, shift, away)
   }
 
   @Suppress("MagicNumber") // The column order of an Entry line.

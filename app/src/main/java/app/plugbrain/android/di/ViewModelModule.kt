@@ -11,6 +11,7 @@ import app.plugbrain.android.repository.BossRepository
 import app.plugbrain.android.repository.MissedHabits
 import app.plugbrain.android.repository.blockingInputs
 import app.plugbrain.android.stats.JournalRepository
+import app.plugbrain.android.ui.away.AwayViewModel
 import app.plugbrain.android.ui.boss.BossViewModel
 import app.plugbrain.android.ui.boss.draft.BossDraftViewModel
 import app.plugbrain.android.ui.challenges.presentation.GateViewModel
@@ -77,6 +78,7 @@ val viewModelModule = module {
   viewModel { BossViewModel(get(), get()) }
   viewModel { TrophiesViewModel(get()) }
   viewModel { ReviewViewModel(get()) }
+  viewModel { AwayViewModel(get(), get()) }
   viewModel { OnboardingViewModel(get(), get()) }
   viewModel { DataViewModel(get(), get(), get(), get()) }
   viewModel {

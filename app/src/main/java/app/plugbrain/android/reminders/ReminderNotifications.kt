@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.res.Resources
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -14,6 +15,7 @@ import app.plugbrain.android.habits.game.HabitHealth
 import app.plugbrain.android.habits.misses.Misses
 import app.plugbrain.android.ui.main.MainActivity
 import app.plugbrain.android.ui.review.ReviewActivity
+import app.plugbrain.android.ui.today.isolated
 
 private const val INTENT_FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
 
@@ -56,8 +58,9 @@ class ReminderNotifications(private val context: Context) {
       },
     )
     is Reminder.Missed -> missed(reminder)
-    is Reminder.MissedDay -> missedDay(reminder)
+    is Reminder.MissedDay -> plain(reminder, missedDayMessage(resources, reminder), toHabits = true)
     is Reminder.Review -> review(reminder)
+    is Reminder.Welcome -> plain(reminder, welcomeMessage(resources, reminder))
     is Reminder.Slipping -> nudge(
       reminder,
       resources.getString(
@@ -112,18 +115,6 @@ class ReminderNotifications(private val context: Context) {
     )
   }
 
-  // "3 musts missed yesterday: −30 min", with their names; it opens the Habits tab, where each can
-  // be saved.
-  private fun missedDay(reminder: Reminder.MissedDay): NotificationCompat.Builder {
-    val count = reminder.habits.size
-    val names = reminder.habits.joinToString(resources.getString(R.string.reminder_names_separator)) { it.name }
-    val text = resources.getString(R.string.reminder_missed_day_text, names)
-    return builder(NUDGES_CHANNEL, reminder.kind, toHabits = true)
-      .setContentTitle(resources.getQuantityString(R.plurals.reminder_missed_day, count, count, reminder.minutes))
-      .setContentText(text)
-      .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-  }
-
   // "Your week in review": the musts kept, against the week before, and the one to rescue; it opens
   // the review.
   private fun review(reminder: Reminder.Review): NotificationCompat.Builder {
@@ -145,11 +136,18 @@ class ReminderNotifications(private val context: Context) {
       .setContentIntent(PendingIntent.getActivity(context, reminder.kind.hashCode(), intent, INTENT_FLAGS))
   }
 
+  // A title and a text, opening the app, on the Habits tab [toHabits].
+  private fun plain(reminder: Reminder, message: Pair<String, String>, toHabits: Boolean = false): NotificationCompat.Builder =
+    builder(CHECK_IN_CHANNEL.takeIf { reminder is Reminder.Welcome } ?: NUDGES_CHANNEL, reminder.kind, toHabits)
+      .setContentTitle(message.first)
+      .setContentText(message.second)
+      .setStyle(NotificationCompat.BigTextStyle().bigText(message.second))
+
   private fun nudge(reminder: Reminder, title: String, text: String): NotificationCompat.Builder {
     val habit = when (reminder) {
       is Reminder.WindowEnding -> reminder.habit
       is Reminder.Slipping -> reminder.habit
-      is Reminder.CheckIn, is Reminder.Missed, is Reminder.MissedDay, is Reminder.Review -> null
+      is Reminder.CheckIn, is Reminder.Missed, is Reminder.MissedDay, is Reminder.Review, is Reminder.Welcome -> null
     }
     val builder = builder(NUDGES_CHANNEL, reminder.kind).setContentTitle(title).setContentText(text)
     habit?.let {
@@ -188,4 +186,23 @@ class ReminderNotifications(private val context: Context) {
     /** The kind of reminder tapped to open the app. */
     const val EXTRA_OPENED = "app.plugbrain.android.reminders.OPENED"
   }
+}
+
+// "3 musts missed yesterday: −30 min", with their names; it opens the Habits tab, where each can be
+// saved.
+private fun missedDayMessage(resources: Resources, reminder: Reminder.MissedDay): Pair<String, String> {
+  val count = reminder.habits.size
+  val names = reminder.habits.joinToString(resources.getString(R.string.reminder_names_separator)) { it.name }
+  return resources.getQuantityString(R.plurals.reminder_missed_day, count, count, reminder.minutes) to
+    resources.getString(R.string.reminder_missed_day_text, names)
+}
+
+// "Welcome back": the streaks that waited, the missed day each has to spare, and the pace to get
+// back to.
+private fun welcomeMessage(resources: Resources, reminder: Reminder.Welcome): Pair<String, String> {
+  val held = reminder.held.joinToString(resources.getString(R.string.reminder_names_separator)) {
+    resources.getQuantityString(R.plurals.welcome_streak, it.days, isolated(it.name), it.days)
+  }
+  val text = if (held.isEmpty()) resources.getString(R.string.welcome_text) else resources.getString(R.string.welcome_text_held, held)
+  return resources.getQuantityString(R.plurals.welcome_title, reminder.daysAway, reminder.daysAway) to text
 }

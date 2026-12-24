@@ -49,6 +49,10 @@ enum class JournalEvent(val code: String, val meaning: String) {
     "A reminder shown. detail: check_in, window_ending, slipping, behind or missed. habit: its habit, empty for the check-in. " +
       "value: the habits left today for the check-in, the minutes left for window_ending, the minutes lost for missed.",
   ),
+  AWAY_SET("away_set", "Days set away, ahead or after the fact. value: how many. detail: first..last epoch days."),
+  AWAY_REMOVED("away_removed", "A stretch of days away taken off. value: how many. detail: first..last epoch days."),
+  AWAY_BACK("away_back", "Back early: the stretch away ends the day before."),
+  BACK_ON_PACE("back_on_pace", "Three days at the pace kept before days away: the comeback made."),
   REVIEW_SENT("review_sent", "The Thursday review told in a notification. day: its Thursday."),
   REVIEW_OPENED("review_opened", "The Thursday review opened. day: its Thursday."),
   REVIEW_FIX("review_fix", "A habit changed from the review's suggestion. detail: the change, such as lower_count 30>20."),

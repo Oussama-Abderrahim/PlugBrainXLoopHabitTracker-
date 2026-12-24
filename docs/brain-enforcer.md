@@ -339,6 +339,31 @@ Both are worked out from the check marks and the journal each time they open (`h
   lost. When the journal began during the period, it says from when. Under the period, whether
   it's ahead of the one before, on the share of musts kept.
 
+### Days away, and the comeback week
+
+Travel and holidays make habits hard. The plane at the top of Today and the Habits tab opens **Days
+away**, to set a stretch ahead, or after the fact up to two weeks back, for a trip not set in time;
+two months at most. While away, a card says until when, with **I'm back** to end it today.
+
+- **The penalties stay.** A must missed away is marked ✗, costs its minutes from the time bank and
+  heals the boss, as any day.
+- **Streaks wait.** A day away not done neither counts nor breaks a streak, and a week or month
+  short with days away in it doesn't either. Strength (the score) stays as it was on those days, as
+  on a skipped day, and the habit isn't taken as dropped for its health. Perfect days in a row wait
+  too. A habit done away counts, as any day.
+- **Set after the fact**, the streaks the trip broke come back as they were: everything is worked
+  out from the check marks and the days away each time. The minutes already lost stay lost.
+- **The comeback week**, the seven days after: each habit has one missed day (or week) to spare,
+  which doesn't break its streak, a chance to get going again. And a card on Today asks for three
+  days at the pace kept before leaving (the share of musts done in the four weeks before, days away
+  left out), with a bar of the three, what today needs, and the streaks that waited. The first day
+  says to start with the easiest habit; the third day at pace says "Back on pace", as a toast too.
+- **Welcome back**: on the first or second day back, a notification says how long you were away,
+  which streaks waited, and what the week asks.
+- `Away`, `Comeback` (`habits/away`) hold the rules, `HabitHistory` makes days away and the
+  comeback's spare day wait, `AwayRepository` saves the stretches in the tracker's file (`Away`
+  lines), and the journal writes `away_set`, `away_removed`, `away_back` and `back_on_pace`.
+
 ### The Thursday review
 
 Every Thursday at 20:00 the week in review comes as a notification, "Musts kept: 82%, up from 70%.

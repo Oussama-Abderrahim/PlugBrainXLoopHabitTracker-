@@ -1,6 +1,7 @@
 package app.plugbrain.android.reminders
 
 import app.plugbrain.android.datastore.model.ReminderLog
+import app.plugbrain.android.habits.away.HeldStreak
 import app.plugbrain.android.habits.game.HabitHealth
 import app.plugbrain.android.habits.misses.Misses
 
@@ -77,6 +78,15 @@ sealed interface Reminder {
     override val kind: String get() = REVIEW
   }
 
+  /** Back from [daysAway] away: the streaks [held] through them, the longest first. */
+  data class Welcome(
+    val daysAway: Int,
+    val held: List<HeldStreak>,
+  ) : Reminder {
+    override val key: String get() = WELCOME
+    override val kind: String get() = WELCOME
+  }
+
   /** A habit slipping, or falling behind ([HabitHealth.BEHIND]). */
   data class Slipping(
     val habit: ReminderHabit,
@@ -93,6 +103,7 @@ sealed interface Reminder {
     const val MISSED_PREFIX = "missed:"
     const val MISSED_DAY = "missed_day"
     const val REVIEW = "review"
+    const val WELCOME = "welcome"
   }
 }
 

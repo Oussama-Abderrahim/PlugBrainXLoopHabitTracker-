@@ -67,6 +67,7 @@ fun gameMessage(resources: Resources, event: GameEvent): String = when (event) {
   is FullRow -> event.tag?.let { resources.getString(R.string.game_full_row, it, event.xp) }
     ?: resources.getString(R.string.game_full_row_untagged, event.xp)
   GameEvent.PerfectDay -> resources.getString(R.string.game_perfect_day, BrainGame.PERFECT_DAY_XP)
+  GameEvent.BackOnPace -> resources.getString(R.string.game_back_on_pace)
   is GameEvent.BossBeaten -> resources.getQuantityString(R.plurals.game_boss_beaten, event.daysToSpare, bossName(event.bossId), event.daysToSpare, event.coins)
   is GameEvent.BossEscaped -> resources.getQuantityString(R.plurals.game_boss_escaped, abs(event.coins), bossName(event.bossId), event.coins)
   is GameEvent.LevelUp -> resources.getString(R.string.game_level_up, event.level, rankName(resources, Ladder(event.level).rank))

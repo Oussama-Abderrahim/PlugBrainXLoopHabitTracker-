@@ -3,6 +3,8 @@ package app.plugbrain.android.ui.today.presentation
 import app.plugbrain.android.habits.Due
 import app.plugbrain.android.habits.DueState
 import app.plugbrain.android.habits.HabitSchedule
+import app.plugbrain.android.habits.away.Comeback
+import app.plugbrain.android.habits.away.awayOn
 import app.plugbrain.android.habits.boss.Stakes
 import app.plugbrain.android.habits.game.Brain
 import app.plugbrain.android.habits.game.BrainGame
@@ -46,9 +48,17 @@ data class TodayHabits(
   val isDoubleBank: Boolean = false,
   val missedYesterday: List<HabitTile> = emptyList(),
   val ramadan: RamadanState? = null,
+  val away: AwayState? = null,
+  val comeback: Comeback? = null,
 ) {
   /** The musts missed today, once each, for the quick shop. */
   val missedMusts: List<HabitTile> get() = groups.flatMap { it.tiles }.filter { it.isMissed && !it.isBonus }.distinctBy { it.id }
+}
+
+/** Away on [today], for its card: the [stretch] away it's in. */
+data class AwayState(val stretch: LongRange, val today: Long) {
+  /** The days left away, today included. */
+  val daysLeft: Int get() = (stretch.last - today + 1).toInt()
 }
 
 /**
@@ -170,6 +180,8 @@ fun todayHabits(
       tiles.firstOrNull { it.id == missed.habitId }?.copy(isDone = false, isMissed = true, lostMinutes = missed.cost)
     },
     ramadan = RamadanState.of(tracker, today),
+    away = tracker.awayOn(today)?.let { AwayState(it, today) },
+    comeback = Comeback.of(tracker, today, firstDayOfWeek),
   )
 }
 

@@ -35,6 +35,8 @@ import app.plugbrain.android.stats.Journal
 import app.plugbrain.android.ui.about.AboutSheet
 import app.plugbrain.android.ui.about.openSettingsFor
 import app.plugbrain.android.ui.applimits.AppLimitSheet
+import app.plugbrain.android.ui.away.AwaySheet
+import app.plugbrain.android.ui.away.AwayViewModel
 import app.plugbrain.android.ui.boss.BossActivity
 import app.plugbrain.android.ui.boss.BossPictures
 import app.plugbrain.android.ui.boss.draft.BossDraftActivity
@@ -87,6 +89,7 @@ class MainActivity : ComponentActivity() {
   private val habitsViewModel: HabitsViewModel by viewModel()
   private val dataViewModel: DataViewModel by viewModel()
   private val remindersViewModel: RemindersViewModel by viewModel()
+  private val awayViewModel: AwayViewModel by viewModel()
   private val journal: Journal by inject()
   private val watch: BlockingWatch by inject()
   private val overdueCharges: OverdueCharges by inject()
@@ -164,6 +167,10 @@ class MainActivity : ComponentActivity() {
         habitsViewModel.won.collect { Toast.makeText(this@MainActivity, gameMessage(resources, it), Toast.LENGTH_SHORT).show() }
       }
     }
+    // Days away refused: too far back, or too many.
+    lifecycleScope.launch {
+      repeatOnLifecycle(Lifecycle.State.STARTED) { awayViewModel.refused.collect { showToast(R.string.away_refused) } }
+    }
     // What the quick shop did for a miss.
     lifecycleScope.launch {
       repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -185,6 +192,8 @@ class MainActivity : ComponentActivity() {
   private fun Home() {
     var tab by rememberSaveable { mutableStateOf(HomeTab.Today) }
     var explainedPermission by rememberSaveable { mutableStateOf<RequiredPermission?>(null) }
+    var isShowingAway by rememberSaveable { mutableStateOf(false) }
+    val onAway = { isShowingAway = true }
     askedTab.value?.let { asked ->
       LaunchedEffect(asked) {
         tab = asked
@@ -193,10 +202,24 @@ class MainActivity : ComponentActivity() {
     }
     HomeTabs(selected = tab, onSelect = { tab = it }) {
       when (tab) {
-        HomeTab.Today -> Today(onTurnBackOn = { explainedPermission = it }, onHabits = { tab = HomeTab.Habits })
-        HomeTab.Habits -> Habits()
+        HomeTab.Today -> Today(onTurnBackOn = { explainedPermission = it }, onHabits = { tab = HomeTab.Habits }, onAway = onAway)
+        HomeTab.Habits -> Habits(onAway = onAway)
         HomeTab.Limits -> Dashboard(onTurnBackOn = { explainedPermission = it })
       }
+    }
+
+    if (isShowingAway) {
+      AwaySheet(
+        stretches = awayViewModel.stretches.collectAsState().value,
+        today = awayViewModel.today(),
+        onSet = awayViewModel::set,
+        onRemove = awayViewModel::remove,
+        onBack = {
+          awayViewModel.back()
+          isShowingAway = false
+        },
+        onDismiss = { isShowingAway = false },
+      )
     }
 
     // The same sheet as onboarding: where to find PlugBrain, then the system settings screen.
@@ -217,7 +240,7 @@ class MainActivity : ComponentActivity() {
   }
 
   @Composable
-  private fun Today(onTurnBackOn: (RequiredPermission) -> Unit, onHabits: () -> Unit) {
+  private fun Today(onTurnBackOn: (RequiredPermission) -> Unit, onHabits: () -> Unit, onAway: () -> Unit) {
     val state by mainScreenViewModel.mainScreenState.collectAsState()
     val habits by habitsViewModel.today.collectAsState()
     TodayScreen(
@@ -235,6 +258,8 @@ class MainActivity : ComponentActivity() {
       onReviewClick = { startActivity(ReviewActivity.intent(this)) },
       onAddRamadanPack = habitsViewModel::addRamadanPack,
       onShiftRamadan = habitsViewModel::shiftRamadan,
+      onAway = onAway,
+      onBack = awayViewModel::back,
       // The gate's screen without an app: habits done there only fill the time bank.
       onEarnTimeClick = { navigateTo(ChallengeActivity::class.java) },
       onAppsClick = { navigateTo(AppsSelectionActivity::class.java) },
@@ -245,7 +270,7 @@ class MainActivity : ComponentActivity() {
   }
 
   @Composable
-  private fun Habits() {
+  private fun Habits(onAway: () -> Unit) {
     val habits by habitsViewModel.today.collectAsState()
     val state by mainScreenViewModel.mainScreenState.collectAsState()
     val boss by habitsViewModel.boss.collectAsState()
@@ -257,6 +282,8 @@ class MainActivity : ComponentActivity() {
       onNewHabit = { startActivity(HabitEditorActivity.intent(this, habitId = null)) },
       quickShop = boss?.let { QuickShop(coins = it.coins, bankMinutes = state?.bankedMinutes ?: 0) },
       onSave = habitsViewModel::save,
+      onAway = onAway,
+      onBack = awayViewModel::back,
     )
   }
 

@@ -4,6 +4,7 @@ import app.plugbrain.android.habits.Due
 import app.plugbrain.android.habits.Habit
 import app.plugbrain.android.habits.HabitSchedule
 import app.plugbrain.android.habits.HabitSetup
+import app.plugbrain.android.habits.away.isAway
 import app.plugbrain.android.habits.loop.LoopHabit
 import app.plugbrain.android.habits.season.Ramadan
 import java.time.DayOfWeek
@@ -24,7 +25,8 @@ object Checkmark {
  * The habits, from Loop Habit Tracker or made here, their check marks by habit id and epoch day, and
  * how each is done in the app ([setups], for the habits set up here). [shields] are the days a
  * shield was bought in the shop for a habit, by habit id. [ramadanShift] moves Ramadan from the Umm
- * al-Qura calendar's dates, for the seasonal habits ([Ramadan]). Immutable: every change returns a
+ * al-Qura calendar's dates, for the seasonal habits ([Ramadan]). [away] are the stretches of days
+ * away, oldest first ([app.plugbrain.android.habits.away.Away]). Immutable: every change returns a
  * new one.
  */
 data class Tracker(
@@ -33,6 +35,7 @@ data class Tracker(
   val setups: Map<String, HabitSetup> = emptyMap(),
   val shields: Map<String, List<Long>> = emptyMap(),
   val ramadanShift: Int = 0,
+  val away: List<LongRange> = emptyList(),
 ) {
   /** The habits to show, in Loop's order: archived ones stay saved but hidden. */
   val activeHabits: List<LoopHabit> get() = habits.filterNot { it.isArchived }.sortedBy { it.position }
@@ -74,17 +77,20 @@ data class Tracker(
   fun toggled(habitId: String, day: Long): Tracker =
     withValue(habitId, day, if (value(habitId, day) == Checkmark.YES_MANUAL) null else Checkmark.YES_MANUAL)
 
-  /** [habitId]'s score on [today], from 0 to 1, as Loop works it out; out of its season, it stays as it was. */
+  /**
+   * [habitId]'s score on [today], from 0 to 1, as Loop works it out; out of its season, and on days
+   * away it wasn't done, it stays as it was.
+   */
   fun score(habitId: String, today: Long): Double {
     val habit = habit(habitId) ?: return 0.0
-    return HabitScore.compute(habit, entries[habitId].orEmpty(), today, isOff = offSeason(habitId))
+    return HabitScore.compute(habit, entries[habitId].orEmpty(), today, isOff = offDays(habitId))
   }
 }
 
 /** [habitId]'s score on each of [days], oldest first. */
 fun Tracker.scores(habitId: String, days: LongRange): List<Double> {
   val habit = habit(habitId) ?: return List(days.count()) { 0.0 }
-  return HabitScore.series(habit, entries[habitId].orEmpty(), days, isOff = offSeason(habitId))
+  return HabitScore.series(habit, entries[habitId].orEmpty(), days, isOff = offDays(habitId))
 }
 
 /** Whether [habitId] is in its season on [day]: always for a habit without one. */
@@ -94,6 +100,15 @@ fun Tracker.isInSeason(habitId: String, day: Long): Boolean =
 /** The active habits in season on [day]: a seasonal one is hidden the rest of the year. */
 fun Tracker.habitsOn(day: Long): List<LoopHabit> = activeHabits.filter { isInSeason(it.id, day) }
 
-// The days out of [habitId]'s season, which leave its score as it was; null for a habit without one.
-private fun Tracker.offSeason(habitId: String): ((Long) -> Boolean)? =
-  setup(habitId)?.season?.let { season -> { day: Long -> !Ramadan.isIn(season, day, ramadanShift) } }
+// The days that leave [habitId]'s score as it was: out of its season, and away without it done.
+// Null when there are none.
+private fun Tracker.offDays(habitId: String): ((Long) -> Boolean)? {
+  val season = setup(habitId)?.season
+  return if (season == null && away.isEmpty()) {
+    null
+  } else {
+    { day: Long ->
+      (season != null && !Ramadan.isIn(season, day, ramadanShift)) || (isAway(day) && value(habitId, day) != Checkmark.YES_MANUAL)
+    }
+  }
+}

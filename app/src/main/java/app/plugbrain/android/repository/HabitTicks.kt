@@ -92,6 +92,7 @@ class HabitTicks(
   private suspend fun logGame(event: GameEvent, day: Long) = when (event) {
     is FullRow -> journal.log(JournalEvent.FULL_ROW, value = event.xp.toLong(), detail = event.tag.orEmpty(), day = day)
     GameEvent.PerfectDay -> journal.log(JournalEvent.PERFECT_DAY, value = BrainGame.PERFECT_DAY_XP.toLong(), day = day)
+    GameEvent.BackOnPace -> journal.log(JournalEvent.BACK_ON_PACE, day = day)
     else -> Unit
   }
 

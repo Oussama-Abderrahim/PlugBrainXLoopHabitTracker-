@@ -10,6 +10,7 @@ import app.plugbrain.android.habits.MyHabits
 import app.plugbrain.android.habits.tracker.isInSeason
 import app.plugbrain.android.reminders.Reminders
 import app.plugbrain.android.repository.AppLimitsRepository
+import app.plugbrain.android.repository.AwayRepository
 import app.plugbrain.android.repository.BossRepository
 import app.plugbrain.android.repository.ChallengeSource
 import app.plugbrain.android.repository.HabitChallengeRepository
@@ -72,7 +73,8 @@ val repositoryModule = module {
     ShopRepository(get(), get(), get(), get(), get(), get(), journal = get(), missedMinutes = { habitId, day -> misses.ledger.first().lost(habitId, day) })
   }
   single { HomeWidgets(androidContext(), get(), get(), get(), get(), get()) }
-  single { Reminders(androidContext(), get(), get(), get(), get(), get(), get(), get()) }
+  single { Reminders(androidContext(), get(), get(), get(), get(), get(), get(), get(), get()) }
+  single { AwayRepository(get(), get(), get(), journal = get()) }
   single {
     val journal = get<JournalRepository>()
     ReviewRepository(

@@ -3,6 +3,7 @@ package app.plugbrain.android.habits.game
 import app.plugbrain.android.habits.DueState
 import app.plugbrain.android.habits.HabitSetup
 import app.plugbrain.android.habits.HabitTask
+import app.plugbrain.android.habits.away.Comeback
 import app.plugbrain.android.habits.loop.LoopHabit
 import app.plugbrain.android.habits.tracker.Tracker
 import java.time.DayOfWeek
@@ -28,6 +29,7 @@ class BrainGame(
   private val histories = habits.associate { it.id to HabitHistory(tracker, it.id, firstDayOfWeek) }
   private val tickXp = habits.associate { it.id to xpOf(tracker.setup(it.id)) }
   private val musts = tracker.activeHabits.filter { !it.isNumerical && tracker.setup(it.id)?.isBonus != true }
+  private val away = tracker.away.flatMap { it }.toSet()
 
   /** What [day] earned. */
   fun day(day: Long): GameDay {
@@ -38,7 +40,7 @@ class BrainGame(
       .filter { (_, row) -> row.size >= MIN_ROW && row.all { due[it] == DueState.DONE } }
       .map { (key, row) -> FullRow(key, row.first().category.trim().ifEmpty { null }, row.size) }
     val isPerfect = due.size >= MIN_PERFECT && due.values.all { it == DueState.DONE }
-    return GameDay(earned, rows, isPerfect)
+    return GameDay(earned, rows, isPerfect, mustsDue = due.size, mustsDone = due.values.count { it == DueState.DONE })
   }
 
   /**
@@ -55,7 +57,8 @@ class BrainGame(
       xp += game.xp
       perfectDays = when {
         game.isPerfect -> perfectDays + 1
-        day == today -> perfectDays
+        // Today isn't over, and a day away waits, as a streak does.
+        day == today || day in away -> perfectDays
         else -> 0
       }
     }
@@ -95,16 +98,23 @@ class BrainGame(
       return buildList {
         addAll(dayAfter.fullRows.filterNot { row -> dayBefore.fullRows.any { it.key == row.key } })
         if (dayAfter.isPerfect && !dayBefore.isPerfect) add(GameEvent.PerfectDay)
+        val wasBack = Comeback.of(before, day, firstDayOfWeek)?.isBackOnPace == true
+        if (!wasBack && Comeback.of(after, day, firstDayOfWeek)?.isBackOnPace == true) add(GameEvent.BackOnPace)
       }
     }
   }
 }
 
-/** What one day earned: [tickXp] for the habits done, its full rows, and whether it was perfect. */
+/**
+ * What one day earned: [tickXp] for the habits done, its full rows, and whether it was perfect, with
+ * the [mustsDone] of the [mustsDue] that day.
+ */
 data class GameDay(
   val tickXp: Int,
   val fullRows: List<FullRow>,
   val isPerfect: Boolean,
+  val mustsDue: Int = 0,
+  val mustsDone: Int = 0,
 ) {
   val xp: Int get() = tickXp + fullRows.sumOf { it.xp } + if (isPerfect) BrainGame.PERFECT_DAY_XP else 0
 }
@@ -112,6 +122,9 @@ data class GameDay(
 /** Something won or lost, to tell. */
 sealed interface GameEvent {
   data object PerfectDay : GameEvent
+
+  /** Three days at the pace kept before days away: the comeback made. */
+  data object BackOnPace : GameEvent
 
   /** The boss [bossId] fell with [daysToSpare] left, for [coins]. */
   data class BossBeaten(val bossId: String, val coins: Int, val daysToSpare: Int) : GameEvent

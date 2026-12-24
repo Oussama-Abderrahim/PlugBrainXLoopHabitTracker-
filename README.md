@@ -46,6 +46,7 @@ want more of in your day.
 - 📿 **Habits are the toll.** Past an app's daily limit, the gate asks for a habit you can do on the spot: 100 tasbih on the counter, 20 push-ups, one tap or volume press each. Done, and the app opens.
 - 🏦 **A time bank.** Every habit earns minutes, at the gate or ahead of time: the morning adhkar, the prayer, the wird, the workout. Spend them at the gate on the app you want. They're gone when the day starts over.
 - ⏰ **Every must has a deadline.** One with a time of day, when it ends; any other, when its day ends; a few times a week or month, when its week or month ends, for each time short. Undone, it costs its minutes. Ticked later? It counts as done in time, and they come back.
+- ✈️ **Days away.** Travelling? Set the days, ahead or up to two weeks after the fact. Missed musts still cost their minutes, but your streaks wait. Back home, a comeback week spares one missed day per habit and cheers you back to your old pace.
 - 📉 **Debt bites.** Start a day owing the time bank, and every app's limit is cut by the debt until tomorrow, even once it's paid back.
 - ✅ **Done is done.** A habit done today isn't asked for again. When every habit for now is done, only banked time opens the app.
 - 🔒 **No loosening on the spot.** A new app limit only applies from tomorrow, and so does a new start of the day. Today's limit is today's limit.

@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Flight
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -77,6 +78,8 @@ fun TodayHabitsScreen(
   modifier: Modifier = Modifier,
   quickShop: QuickShop? = null,
   onSave: (habitId: String, pass: Pass, isYesterday: Boolean) -> Unit = { _, _, _ -> },
+  onAway: () -> Unit = {},
+  onBack: () -> Unit = {},
   date: LocalDate = LocalDate.now(),
 ) {
   val onTile: (HabitTile) -> Unit = { tile -> onToggle(tile.id) }
@@ -84,6 +87,9 @@ fun TodayHabitsScreen(
     modifier = modifier.fillMaxSize(),
     topBar = {
       DatedTopBar(title = stringResource(R.string.habits_title), date = date) {
+        IconButton(onClick = onAway) {
+          Icon(imageVector = Icons.Rounded.Flight, contentDescription = stringResource(R.string.away_action), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         IconButton(onClick = onPastDays) {
           Icon(imageVector = Icons.Rounded.History, contentDescription = stringResource(R.string.habits_past_days), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -100,6 +106,7 @@ fun TodayHabitsScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier.padding(innerPadding),
       ) {
+        habits.away?.let { away -> item(key = "away") { AwayCard(away, onBack = onBack, onChange = onAway) } }
         if (quickShop != null) {
           items(habits.missedMusts, key = { "missed:" + it.id }) { tile -> SaveMissCard(tile, quickShop, isYesterday = false, onSave) }
           items(habits.missedYesterday, key = { "yesterday:" + it.id }) { tile -> SaveMissCard(tile, quickShop, isYesterday = true, onSave) }

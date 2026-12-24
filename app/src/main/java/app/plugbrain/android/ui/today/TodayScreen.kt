@@ -17,8 +17,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Flight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -83,6 +85,8 @@ fun TodayScreen(
   onReviewClick: () -> Unit = {},
   onAddRamadanPack: () -> Unit = {},
   onShiftRamadan: (Int) -> Unit = {},
+  onAway: () -> Unit = {},
+  onBack: () -> Unit = {},
   date: LocalDate = LocalDate.now(),
 ) {
   val notice = state?.let {
@@ -91,7 +95,13 @@ fun TodayScreen(
   val statusFirst = state != null && (state.status !is DashboardStatus.Active || notice != null)
   Scaffold(
     modifier = modifier.fillMaxSize(),
-    topBar = { DatedTopBar(title = stringResource(R.string.today_title), date = date) },
+    topBar = {
+      DatedTopBar(title = stringResource(R.string.today_title), date = date) {
+        IconButton(onClick = onAway) {
+          Icon(imageVector = Icons.Rounded.Flight, contentDescription = stringResource(R.string.away_action), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+      }
+    },
     containerColor = MaterialTheme.colorScheme.background,
   ) { innerPadding ->
     LazyColumn(
@@ -102,6 +112,8 @@ fun TodayScreen(
       if (state != null && statusFirst) {
         item(key = "status") { StatusCard(state.status, notice, onAppsClick, onTurnBackOn) }
       }
+      habits?.away?.let { away -> item(key = "away") { AwayCard(away, onBack = onBack, onChange = onAway) } }
+      habits?.comeback?.let { comeback -> item(key = "comeback") { ComebackCard(comeback, doneToday = habits.doneCount, dueToday = habits.totalCount) } }
       // Ramadan first while it's on; before it, after the day's numbers.
       val ramadan = habits?.ramadan
       if (ramadan?.day != null) {

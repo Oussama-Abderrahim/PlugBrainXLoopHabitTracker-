@@ -6,6 +6,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import app.plugbrain.android.habits.DueState
+import app.plugbrain.android.habits.away.Comeback
+import app.plugbrain.android.habits.away.HeldStreak
 import app.plugbrain.android.habits.game.Brain
 import app.plugbrain.android.habits.game.HabitHealth
 import app.plugbrain.android.habits.season.Ramadan
@@ -19,6 +21,7 @@ import app.plugbrain.android.ui.theme.PlugBrainTheme
 import app.plugbrain.android.ui.today.QuickShop
 import app.plugbrain.android.ui.today.TodayHabitsScreen
 import app.plugbrain.android.ui.today.TodayScreen
+import app.plugbrain.android.ui.today.presentation.AwayState
 import app.plugbrain.android.ui.today.presentation.HabitGroup
 import app.plugbrain.android.ui.today.presentation.HabitTile
 import app.plugbrain.android.ui.today.presentation.RamadanState
@@ -170,6 +173,37 @@ class TodayScreenScreenshotTest {
                 darkTheme = true,
             ) { TimeBankCard(bankedMinutes = 8, onEarnTimeClick = {}, debtCutMinutes = 25) }
         }
+    }
+
+    // Back two days ago from a week away: one day at the old pace so far, the streaks that waited.
+    private val comeback =
+        Comeback(
+            stretch = 20_430L..20_436L,
+            week = 20_437L..20_443L,
+            today = 20_438L,
+            pace = 0.8f,
+            daysOnPace = 1,
+            held = listOf(HeldStreak("الفجر 🕌", 34), HeldStreak("📖 الورد الأول", 12), HeldStreak("🚶 Walk", 9)),
+        )
+
+    @Test
+    fun todayComebackTest() {
+        paparazzi.snapshotWithLargeFont { today(active, habits = habits.copy(comeback = comeback)) }
+    }
+
+    @Test
+    fun todayComebackDarkTest() {
+        paparazzi.snapshot { today(active, darkTheme = true, habits = habits.copy(comeback = comeback.copy(daysOnPace = 3))) }
+    }
+
+    @Test
+    fun todayAwayTest() {
+        paparazzi.snapshotWithLargeFont { today(active, habits = habits.copy(away = AwayState(20_440L..20_444L, today = 20_441L))) }
+    }
+
+    @Test
+    fun habitsTabAwayDarkTest() {
+        paparazzi.snapshot { habitsTab(missedMorning.copy(away = AwayState(20_440L..20_444L, today = 20_441L)), darkTheme = true) }
     }
 
     @Test

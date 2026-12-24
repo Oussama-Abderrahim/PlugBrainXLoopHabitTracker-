@@ -196,6 +196,23 @@ do them Thursday evening", and "seasonal event for Ramadan".
 | Out of season a habit is **hidden, not due, its score frozen** | "Seasonal habits need to be switched on and off cleanly, without hurting streaks" |
 | **Ramadan's habits in one tap**, and **coins count twice** all month | The seasonal event's own habits and double rewards; double coins, not minutes, as Ramadan is for less phone |
 
+## Days away and the comeback week
+
+Asked: "There are cases like holidays or travel where some habits become hard to do, so we should
+still keep the penalties for the musts, and still lose time, but not break streaks (give a chance
+when coming back to resume the pace, with encouragement as usually we lose the steam after a
+travel)", and "Make it possible to be retroactive in case I didn't set it on time".
+
+| Decision | Why |
+| --- | --- |
+| **Misses away cost** their minutes, are marked ✗ and heal the boss | "keep the penalties for the musts, and still lose time" |
+| **Days away wait**: no streak broken, strength frozen, not counted absent for health, perfect days in a row kept | "but not break streaks"; strength and health falling through a trip would say the same thing the streak no longer says |
+| Set **up to two weeks back**, ahead with no limit but a year, **two months long** at most | "retroactive in case I didn't set it on time"; further back would rewrite history, longer would be a pause, not a trip |
+| **A comeback week**: one missed day of each habit spared | "give a chance when coming back to resume the pace": the first days back are the hardest |
+| Its goal: **three days at the pace kept before leaving** | "resume the pace": your own pace, not a perfect day |
+| A **welcome back** notification, the comeback card, a toast when back on pace | "with encouragement as usually we lose the steam after a travel" |
+| Stretches are saved **in the tracker's file**, with the habits | Streaks, strength and the export read them from the same place as the check marks |
+
 ## Screens
 
 - **Today is the first tab**: Ramadan's card while it's on, the Thursday review until it's read,
